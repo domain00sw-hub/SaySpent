@@ -224,6 +224,9 @@ public class MainActivity extends Activity {
         public void ask(final String text, final String l) { runOnUiThread(() -> { lang = l == null || l.isEmpty() ? "ko-KR" : l; turnMode = true; say(text, true); }); }   // 물어본 뒤 듣기 (대화 모드)
 
         @JavascriptInterface
+        public boolean isNight() { return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES; }
+
+        @JavascriptInterface
         public void speak(final String text) { runOnUiThread(() -> say(text, false)); }
 
         @JavascriptInterface
@@ -249,6 +252,9 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() { super.onPause(); if (active) stopListen(true); try { if (tts != null) tts.stop(); } catch (Exception ignored) {} }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); js("window.onSystemTheme && window.onSystemTheme()"); }
 
     @Override
     protected void onDestroy() { try { if (tts != null) tts.shutdown(); } catch (Exception ignored) {} super.onDestroy(); }
