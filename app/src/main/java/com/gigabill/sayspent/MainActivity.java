@@ -63,17 +63,42 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
         setContentView(web);
         web.loadUrl("file:///android_asset/app.html");
+        // 상냥한 여자 목소리: 구글 음성 엔진의 한국어 여성 음성(ism·kob)을 골라 씀
+        String eng = null;
+        try { getPackageManager().getPackageInfo("com.google.android.tts", 0); eng = "com.google.android.tts"; } catch (Exception ignored) {}
         tts = new TextToSpeech(this, st -> {
             if (st != TextToSpeech.SUCCESS) return;
             int r = tts.setLanguage(Locale.KOREAN);
             ttsOk = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
-            tts.setSpeechRate(1.05f);
+            pickVoice();
+            tts.setSpeechRate(0.95f);
+            tts.setPitch(1.08f);
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 public void onStart(String id) {}
                 public void onDone(String id) { if ("ask".equals(id) && listenAfter) { listenAfter = false; ui.postDelayed(MainActivity.this::beginListen, 250); } }
                 public void onError(String id) { onDone(id); }
             });
-        });
+        }, eng);
+    }
+
+    private void pickVoice() {
+        try {
+            java.util.Set<android.speech.tts.Voice> vs = tts.getVoices();
+            if (vs == null) return;
+            android.speech.tts.Voice best = null; int bs = -1;
+            for (android.speech.tts.Voice v : vs) {
+                if (v.getLocale() == null || !"ko".equals(v.getLocale().getLanguage())) continue;
+                String n = v.getName().toLowerCase(Locale.ROOT);
+                if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                int sc = 0;
+                if (n.contains("ism")) sc += 50; else if (n.contains("kob")) sc += 40; else if (n.contains("female") || n.contains("여")) sc += 30;
+                if (n.contains("koc") || n.contains("kod") || n.contains("male") && !n.contains("female")) sc -= 100;
+                if (!v.isNetworkConnectionRequired()) sc += 10;
+                sc += v.getQuality() / 100;
+                if (sc > bs) { bs = sc; best = v; }
+            }
+            if (best != null) tts.setVoice(best);
+        } catch (Exception ignored) {}
     }
 
     private void say(String text, boolean thenListen) {
