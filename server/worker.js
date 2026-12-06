@@ -1,7 +1,7 @@
 // SaySpent AI 분류 서버 (Cloudflare Worker)
 // 앱이 사전에 없는 단어('기타')만 보내면, Claude가 대항목·소항목·품목을 정해서 돌려줘요.
 // 필요한 설정: Secret ANTHROPIC_API_KEY, (선택) APP_TOKEN, (선택) MODEL
-const CATS = ['식비','카페·간식','술·유흥','장보기','편의점','교통','자동차','쇼핑','생활용품','주거·관리비','통신·구독','의료·건강','운동','미용','교육','육아','반려동물','문화·여가','여행·숙박','경조사·선물','보험·세금','기부','사업','기타'];
+const CATS = ['외식','카페·간식','술·유흥','장보기','편의점','교통','자동차','쇼핑','생활용품','주거·관리비','통신·구독','의료·건강','운동','미용','교육','육아','반려동물','문화·여가','여행·숙박','경조사·선물','보험·세금','기부','사업','기타'];
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, X-App-Token' };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS } });
 
