@@ -556,9 +556,16 @@ function lPaint(){
   if (lRev) el.insertAdjacentHTML('beforeend', `<div style="display:flex;gap:8px;margin-top:4px;flex:none"><button id="lAppend" style="display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 0;min-width:0;height:50px;border-radius:14px;background:transparent;font-size:15px;font-weight:700;font-family:inherit;white-space:nowrap;padding:0 8px;line-height:1;border:1.5px dashed #F2683A;color:#F2683A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>이어서 말하기</span></button><button id="lAddRow" style="display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 0;min-width:0;height:50px;border-radius:14px;background:transparent;font-size:15px;font-weight:700;font-family:inherit;white-space:nowrap;padding:0 8px;line-height:1;border:1.5px dashed #5B6170;color:#E5E7EB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>직접 추가</span></button></div>`);
   el.scrollTop = 1e6;
 }
-let APP = null;
+let APP = null, HEARD = '';   // HEARD: 이번 녹음에서 들은 글자 (구글이 앞부분을 빼먹어도 지키려고)
+function merge(prev, cur){ prev = (prev || '').trim(); cur = (cur || '').trim(); if (!prev) return cur; if (!cur) return prev;
+  if (cur.includes(prev)) return cur;                 // 평소처럼 뒤에 이어짐
+  if (prev.includes(cur)) return prev;                // 앞부분이 잠깐 빠진 중간 결과 → 이미 들은 걸 그대로
+  for (let n = Math.min(prev.length, cur.length); n >= 3; n--) if (prev.endsWith(cur.slice(0, n))) return prev + cur.slice(n);   // 겹치는 데서 이어 붙이기
+  const head = cur.slice(0, Math.min(6, cur.length)), at = prev.indexOf(head); if (at > 0) return prev.slice(0, at) + cur;      // 앞부분이 빠지고 뒤만 새로 옴
+  if (prev.slice(0, 2) === cur.slice(0, 2)) return cur; // 같은 말을 고쳐서 다시 들은 것
+  return prev + ' ' + cur; }
 const sig = r => (r.sub || '') + '|' + (r.amt || 0), keep = r => !DELS.has(sig(r));   // 이어서 말하기: 앞에서 정리한 카드·글자
-function listen(m, append, resume){ mode = m; amtIdx = -1; PAUSED = false; PAUSING = false; if (!append) DELS = new Set();
+function listen(m, append, resume){ mode = m; amtIdx = -1; HEARD = ''; PAUSED = false; PAUSING = false; if (!append) DELS = new Set();
   APP = append ? { rows: LR.slice(), text: $('lText').value.trim(), date: LD } : null;
   lN = append ? LR.length : 0; $('lText').value = append ? APP.text : ''; if (!append){ LR = []; LD = null; } lMode(false, resume); pauseUi(); lPaint();
   if (window.Android && Android.listen){ $('lSheet').classList.add('on'); if (Android.hush) Android.hush(); Android.listen('ko-KR'); }
@@ -628,7 +635,7 @@ $('lPause').onclick = () => {
 $('lCancel').onclick = () => { if ((PAUSED || PAUSING) && LR.length && !confirm('지금까지 말한 걸 지울까요?')) return; PAUSED = PAUSING = false; recOn(false); if (amtIdx >= 0 || memoIdx >= 0){ amtIdx = -1; memoIdx = -1; if (window.Android && Android.cancel) Android.cancel(); lMode(true); lPaint(); return; } if (APP){ const a = APP; APP = null; if (window.Android && Android.cancel) Android.cancel(); $('lText').value = a.text; LR = a.rows; LD = a.date; lMode(true); lPaint(); return; } if (window.Android && Android.cancel) Android.cancel(); $('lSheet').classList.remove('on'); };
 $('micBtn').onclick = () => { if (cur !== 'sCart'){ const d = load('ss.draft', null); if (d && d.rows && d.rows.length && Date.now() - (d.at || 0) < 6 * 3600e3){ mode = 'spend'; $('lText').value = d.text || ''; LR = d.rows; LD = d.date || null; $('lSheet').classList.add('on'); toast('저장 안 한 카드에 이어서 들을게요'); listen('spend', true); return; } }   // 저장 안 한 카드가 있으면 그 뒤에 이어서 녹음
   try { localStorage.removeItem('ss.draft'); } catch (e) {} listen(cur === 'sCart' ? 'cart' : 'spend'); };
-window.onVoicePartial = t => { if (PAUSED || PAUSING) return; if (memoIdx >= 0){ const x = $('lCards').querySelectorAll('.mmo')[memoIdx]; if (x && t) x.value = t; return; } if (amtIdx >= 0 || lRev) return; if (!(t || '').trim() && $('lText').value.trim()) return; /* 끊겨도 글자는 그대로 */ if (APP){ $('lText').value = APP.text + (t ? ' / ' + t : ''); LR = APP.rows.concat(lParse(t).filter(keep)); if (!LD) LD = APP.date; lPaint(); return; } $('lText').value = t || ''; LR = lParse(t).filter(keep); lPaint(); };
+window.onVoicePartial = t => { if (PAUSED || PAUSING) return; if (memoIdx >= 0){ const x = $('lCards').querySelectorAll('.mmo')[memoIdx]; if (x && t) x.value = t; return; } if (amtIdx >= 0 || lRev) return; if (!(t || '').trim() && $('lText').value.trim()) return; /* 끊겨도 글자는 그대로 */ HEARD = merge(HEARD, t); t = HEARD; if (APP){ $('lText').value = APP.text + (t ? ' / ' + t : ''); LR = APP.rows.concat(lParse(t).filter(keep)); if (!LD) LD = APP.date; lPaint(); return; } $('lText').value = t || ''; LR = lParse(t).filter(keep); lPaint(); };
 window.onVoiceState = st => { if (st === 'off' && !PAUSED && !PAUSING && amtIdx < 0 && memoIdx < 0 && !lRev && !APP && !$('lText').value.trim()) $('lSheet').classList.remove('on'); };
 window.onVoiceLevel = v => { const n = Math.max(0, Math.min(1, (v + 1) / 10)); if (n > lvl) lvl = n; };
 $('typeBtn').onclick = () => { mode = cur === 'sCart' ? 'cart' : 'spend'; $('tIn').placeholder = mode === 'cart' ? '우유 3천원 계란 6900원' : '스타벅스 5천원, 택시 12000원'; $('tIn').value = ''; $('tSheet').classList.add('on'); setTimeout(() => $('tIn').focus(), 50); };
@@ -636,12 +643,13 @@ $('tCancel').onclick = () => $('tSheet').classList.remove('on');
 $('tOk').onclick = () => { const v = $('tIn').value.trim(); $('tSheet').classList.remove('on'); if (v) handle(v); };
 function handle(t){ review(t); }
 window.onVoice = t => {
-  if (PAUSING){ PAUSING = false; PAUSED = true; const a = APP; APP = null; const nt = (t || '').trim();
+  if (PAUSING){ PAUSING = false; PAUSED = true; const a = APP; APP = null; HEARD = merge(HEARD, t); const nt = HEARD;
     if (a){ $('lText').value = a.text + (nt ? ' / ' + nt : ''); LR = a.rows.concat(nt ? lParse(nt).filter(keep) : []); LD = LD || a.date; } else if (nt){ $('lText').value = nt; LR = lParse(nt).filter(keep); }
     pauseUi(); $('lRecT').textContent = '일시 중지됨 · 계속을 누르면 이어서 녹음해요'; lPaint(); return; }
   if (memoIdx >= 0){ const i = memoIdx; memoIdx = -1; if ((t || '').trim() && LR[i]) LR[i].memo = t.trim(); lMode(true); lPaint(); return; }
   if (amtIdx >= 0){ const i = amtIdx; amtIdx = -1; const A = amounts(/원/.test(t || '') ? t : (t || '') + '원'); if (A.length) LR[i].amt = A[0].v; else if (t) toast('금액을 못 알아들었어요. 칸에 직접 넣어 주세요'); lMode(true); lPaint(); if (A.length) nextMiss(i, true); return; }
-  if (lOn()){ if (t != null && t.trim()) $('lText').value = t; const v = $('lText').value.trim();
+  if (lOn() && !lRev && amtIdx < 0 && memoIdx < 0){ HEARD = merge(HEARD, t); t = HEARD; }
+  if (lOn()){ if (t != null && t.trim() && !APP) $('lText').value = t; const v = $('lText').value.trim();
     if (APP){ const a = APP; if (!(t || '').trim()){ APP = null; $('lText').value = a.text; LR = a.rows; LD = a.date; lMode(true); lPaint(); return; } }   // 이어서 말했는데 아무 말 없으면 그대로
     if (!v){ $('lSheet').classList.remove('on'); return; }
     if (APP){ const a = APP; APP = null; const nt = (t || '').trim() || v.slice(a.text.length).replace(/^\s*\/\s*/, '');
