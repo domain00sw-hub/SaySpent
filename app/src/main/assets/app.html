@@ -266,15 +266,19 @@ function subOf(seg){
   const br = seg.match(BRAND); if (br) return br[1] === '스벅' ? '스타벅스' : br[1];
   const at = seg.match(/([가-힣A-Za-z0-9]+?)(?:에서|서)\s/); if (at && !FILL.test(at[1])) return at[1];
   const w = seg.replace(/[0-9,\.]+|[일이삼사오육칠팔구십백천만]+\s*원.*$/g, ' ').replace(/(에서|으로|로|를|을|은|는|이랑|랑|하고|에|도)(?=\s|$)/g, ' ').split(/\s+/).filter(x => x && !FILL.test(x) && !/^[일이삼사오육칠팔구십백천만]+$/.test(x) && !/^([0-9]+|[한두세네]|다섯|여섯|일곱|여덟|아홉|열|몇)\s*(마리|개|병|봉지?|팩|캔|잔|장|권|벌|켤레|인분|박스|통|근|키로|킬로|그램|리터)$/.test(x));
-  return w.length ? w[w.length - 1] : '';
+  const nv = w.filter(x => !VERB.test(x));   // "마셨거든·샀어·주고" 같은 말은 빼고
+  const kw = nv.filter(x => catFind(x + ' '));   // 항목 사전에 있는 낱말을 먼저
+  const pick = kw.length ? kw : nv;
+  return pick.length ? pick[pick.length - 1] : '';
 }
+const VERB = /(샀|썼|냈|했|먹|마셨|마시|탔|들었|나왔|줬|주고|넣었|봤|갔|왔|시켰|시켜|사줬|쐈|계산|결제|지불|보냈)|(고|서|어|었|았|거든|는데|니까|해서|요|다|지|네|게|켜|해|봐|줘|음|함)$/;
 // 품목: 가게 이름 뒤에 말한 물건 ("스타벅스에서 아메리카노 4500원" → 아메리카노)
 function itemOf(seg, store){
   if (!seg || !store) return '';
   const key = store === '스타벅스' && seg.indexOf('스타벅스') < 0 ? '스벅' : store, at = seg.indexOf(key); if (at < 0) return '';
   const rest = seg.slice(at + key.length).replace(/^(에서|서|에|가서|가|에서는)/, ' ');
   const w = rest.replace(/[0-9][0-9,\.]*\s*(만|천)?\s*원.*$|(?<![가-힣])[일이삼사오육칠팔구십백천만]+\s*원.*$/g, ' ').replace(/(으로|로|를|을|은|는|이랑|랑|하고|도)(?=\s|$)/g, ' ').split(/\s+/)
-    .filter(x => x && x.length >= 2 && !FILL.test(x) && !/(고|서|어|었|았|음|요|다|지|네|게|켜|해|봐|줘)$/.test(x) && !/^([0-9]+|[한두세네]|다섯|여섯|열)\s*(잔|개|마리|병|봉지?|팩|캔|장|인분)$/.test(x) && !/^[일이삼사오육칠팔구십백천만]+$/.test(x));
+    .filter(x => x && x.length >= 2 && !FILL.test(x) && !VERB.test(x) && !/^(내가|제가|우리|동료|동료들|친구들|가족|사람들)/.test(x) && !/(고|서|어|었|았|음|요|다|지|네|게|켜|해|봐|줘)$/.test(x) && !/^([0-9]+|[한두세네]|다섯|여섯|열)\s*(잔|개|마리|병|봉지?|팩|캔|장|인분)$/.test(x) && !/^[일이삼사오육칠팔구십백천만]+$/.test(x));
   return w.join(' ');
 }
 function parseAll(t){
@@ -452,7 +456,7 @@ function lPaint(){
   if (false){}
   else if (!LR.length){ el.innerHTML = `<div style="color:#6B7280;text-align:center;padding:26px 0;font-size:14px">${lRev ? '알아들은 항목이 없어요. 다시 말해 주세요.' : (mode === 'cart' ? '예) 우유 삼천원, 계란 육천구백원' : '예) 스타벅스 오천원, 택시 만이천원, 점심 김밥천국 팔천원') + '<br><br>말하는 대로 여기에 카드로 정리돼요'}</div>`; }
   else el.innerHTML = LR.map((r, i) => { const c = catOf(r.cat), miss = !r.amt;
-    return `<div class="lc${i >= lN ? ' nw' : ''}${miss ? ' miss' : ''}${lRev ? ' rev' : ''}" data-i="${i}">${lRev ? `<select class="chs" style="background:${c[1]};color:${c[2]}">${catOpts(c[0])}</select>` : `<span class="ch" style="background:${c[1]};color:${c[2]}">${esc(c[0])}</span>`}${lRev ? `<span style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px"><input class="nmi" value="${esc(r.sub || c[0])}" style="width:100%;height:32px"><input class="itm" value="${esc(r.item || '')}" placeholder="품목 (예: 아메리카노)" style="width:100%;height:28px;font-size:13.5px;font-weight:500;text-align:left;background:transparent"></span>` : ''}<span class="nm"${lRev ? ' style="display:none"' : ''}>${esc(r.sub || c[0])}${r.item ? ` <span style="color:#9AA0AB;font-weight:500">· ${esc(r.item)}</span>` : ''}${r.memo ? `<small style="display:block;font-size:12px;color:#9AA0AB;font-weight:400">${esc(r.memo)}</small>` : ''}</span>`
+    return `<div class="lc${i >= lN ? ' nw' : ''}${miss ? ' miss' : ''}${lRev ? ' rev' : ''}" data-i="${i}">${lRev ? `<select class="chs" style="background:${c[1]};color:${c[2]}">${catOpts(c[0])}</select>` : `<span class="ch" style="background:${c[1]};color:${c[2]}">${esc(c[0])}</span>`}${lRev ? `<span style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px"><input class="nmi" value="${esc(r.sub || c[0])}" style="width:100%;height:32px"><input class="itm" value="${esc(r.item || '')}" placeholder="품목" style="width:100%;height:28px;font-size:13.5px;font-weight:500;text-align:left;background:transparent"></span>` : ''}<span class="nm"${lRev ? ' style="display:none"' : ''}>${esc(r.sub || c[0])}${r.item ? ` <span style="color:#9AA0AB;font-weight:500">· ${esc(r.item)}</span>` : ''}${r.memo ? `<small style="display:block;font-size:12px;color:#9AA0AB;font-weight:400">${esc(r.memo)}</small>` : ''}</span>`
       + (lRev ? `<input inputmode="numeric" value="${r.amt ? Math.round(r.amt).toLocaleString('ko-KR') : ''}" placeholder="금액?">` + (miss ? '<button class="mk" aria-label="금액 말하기">🎤</button>' : '') + '<button class="x" aria-label="빼기">✕</button>'
               : `<b style="font-size:17px;color:${miss ? '#F87171' : '#fff'}">${miss ? '금액?' : won(r.amt)}</b>`) + '</div>'; }).join('');
   lN = LR.length; const tot = LR.reduce((s, r) => s + (r.amt || 0), 0);
