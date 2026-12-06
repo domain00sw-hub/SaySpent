@@ -15,6 +15,9 @@ import android.os.Looper;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import java.util.Locale;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
@@ -37,6 +40,14 @@ public class MainActivity extends Activity {
     private String lang = "ko-KR";
     private boolean muted = false;
 
+    // 앱이 먼저 말 걸기 · 정리한 내용 읽어 주기 (폰에 들어 있는 읽어 주는 목소리)
+    private TextToSpeech tts;
+    private boolean ttsOk = false;
+    private boolean listenAfter = false;
+    // 대화 모드: 한 번 대답하고 잠깐 조용하면 알아서 넘김 (생각하며 쉬는 건 기다려 줌)
+    private boolean turnMode = false;
+    private int quietErr = 0;
+
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -52,6 +63,24 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
         setContentView(web);
         web.loadUrl("file:///android_asset/app.html");
+        tts = new TextToSpeech(this, st -> {
+            if (st != TextToSpeech.SUCCESS) return;
+            int r = tts.setLanguage(Locale.KOREAN);
+            ttsOk = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
+            tts.setSpeechRate(1.05f);
+            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                public void onStart(String id) {}
+                public void onDone(String id) { if ("ask".equals(id) && listenAfter) { listenAfter = false; ui.postDelayed(MainActivity.this::beginListen, 250); } }
+                public void onError(String id) { onDone(id); }
+            });
+        });
+    }
+
+    private void say(String text, boolean thenListen) {
+        if (!ttsOk || text == null || text.isEmpty()) { if (thenListen) beginListen(); return; }
+        listenAfter = thenListen;
+        Bundle b = new Bundle();
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, b, thenListen ? "ask" : "tell");
     }
 
     private void setBar(String hex, boolean light) {
@@ -89,6 +118,7 @@ public class MainActivity extends Activity {
             return;
         }
         acc.setLength(0);
+        quietErr = 0;
         active = true;
         startedAt = System.currentTimeMillis();
         mute(true);
@@ -175,6 +205,10 @@ public class MainActivity extends Activity {
         public void onError(int err) {
             if (!active) return;
             if (err == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { stopListen(false); return; }
+            if (turnMode && (err == SpeechRecognizer.ERROR_NO_MATCH || err == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)) {
+                if (acc.length() > 0) { stopListen(true); return; }          // 대답하고 조용해짐 → 넘김
+                if (++quietErr >= 3) { stopListen(true); return; }         // 한참 아무 말 없음 → 빈 대답
+            }
             restartSoon(err == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? 600 : 200);   // 조용해서 끊겨도 다시 들어요
         }
     };
@@ -184,13 +218,22 @@ public class MainActivity extends Activity {
         public void setBar(final String hex, final boolean light) { runOnUiThread(() -> MainActivity.this.setBar(hex, light)); }
 
         @JavascriptInterface
-        public void listen(final String l) { runOnUiThread(() -> { lang = l == null || l.isEmpty() ? "ko-KR" : l; beginListen(); }); }
+        public void listen(final String l) { runOnUiThread(() -> { lang = l == null || l.isEmpty() ? "ko-KR" : l; turnMode = false; beginListen(); }); }
+
+        @JavascriptInterface
+        public void ask(final String text, final String l) { runOnUiThread(() -> { lang = l == null || l.isEmpty() ? "ko-KR" : l; turnMode = true; say(text, true); }); }   // 물어본 뒤 듣기 (대화 모드)
+
+        @JavascriptInterface
+        public void speak(final String text) { runOnUiThread(() -> say(text, false)); }
+
+        @JavascriptInterface
+        public void hush() { runOnUiThread(() -> { listenAfter = false; try { if (tts != null) tts.stop(); } catch (Exception ignored) {} }); }
 
         @JavascriptInterface
         public void done() { runOnUiThread(() -> stopListen(true)); }      // '완료' 버튼
 
         @JavascriptInterface
-        public void cancel() { runOnUiThread(() -> stopListen(false)); }   // '취소' 버튼
+        public void cancel() { runOnUiThread(() -> { listenAfter = false; try { if (tts != null) tts.stop(); } catch (Exception ignored) {} stopListen(false); }); }   // '취소' 버튼
 
         @JavascriptInterface
         public void toast(final String msg) { runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show()); }
@@ -205,7 +248,10 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onPause() { super.onPause(); if (active) stopListen(true); }
+    protected void onPause() { super.onPause(); if (active) stopListen(true); try { if (tts != null) tts.stop(); } catch (Exception ignored) {} }
+
+    @Override
+    protected void onDestroy() { try { if (tts != null) tts.shutdown(); } catch (Exception ignored) {} super.onDestroy(); }
 
     @Override
     public void onBackPressed() {

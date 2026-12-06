@@ -54,6 +54,9 @@ button{font-family:inherit;cursor:pointer}
 .btn{flex:1;height:52px;border-radius:26px;border:1.5px solid #D5D8DE;background:#fff;font-size:16px;font-weight:700;color:#15171C}
 .btn.pri{background:#F2683A;border-color:#F2683A;color:#fff;flex:2}
 .btn.del{color:#E5484D;border-color:#F3C4C5}
+.rw{display:grid;grid-template-columns:1.15fr 1.3fr 1fr 36px;gap:6px;align-items:center}
+.rw select,.rw input{height:44px;border:1.5px solid #E3E5E9;border-radius:10px;padding:0 8px;font-size:15px;font-family:inherit;background:#fff;color:#15171C;width:100%;min-width:0}
+.rw button{width:36px;height:36px;border:0;border-radius:18px;background:#F5F6F8;color:#7A808C;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{height:36px;padding:0 12px;border-radius:18px;border:1.5px solid #E3E5E9;background:#fff;font-size:14px}
 .chips button.on{border-color:#F2683A;background:#FFF0E6;color:#C2410C;font-weight:700}
@@ -116,12 +119,15 @@ button{font-family:inherit;cursor:pointer}
 <div class="sheet" id="sheet"><div class="card">
   <div style="font-size:13px;color:#5B6170;font-weight:700" id="shHead">이렇게 정리했어요</div>
   <div class="said" id="said"></div>
-  <div class="f"><label>어디에</label><input id="fName"></div>
+  <div style="display:grid;grid-template-columns:1.15fr 1.3fr 1fr 36px;gap:6px;font-size:12.5px;color:#5B6170;padding:0 2px"><span>대항목</span><span>소항목</span><span>금액 (원)</span><span></span></div>
+  <div id="rows" style="display:flex;flex-direction:column;gap:6px"></div>
+  <button id="rowAdd" style="height:40px;border:1.5px dashed #D5D8DE;border-radius:12px;background:#fff;color:#5B6170;font-size:14px">＋ 줄 추가</button>
   <div class="row2">
-    <div class="f"><label>내가 쓴 돈 (원)</label><input id="fAmt" inputmode="numeric"></div>
     <div class="f"><label>날짜</label><input id="fDate" type="date"></div>
+    <div class="f"><label>합계</label><input id="fSum" readonly style="font-weight:700;background:#F5F6F8"></div>
   </div>
-  <div class="f"><label>항목</label><div class="chips" id="fCat"></div></div>
+  <div class="btns"><button class="btn del" id="fDel">지우기</button><button class="btn" id="fCancel">닫기</button><button class="btn pri" id="fSave">저장</button></div>
+</div></div>
   <div class="f"><label>메모</label><div style="display:flex;gap:8px"><input id="fMemo" placeholder="예: 친구랑 반반" style="flex:1"><button id="memoMic" class="rnd" style="width:46px;height:46px" aria-label="메모 말로 쓰기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2683A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></div>
   <div class="btns"><button class="btn del" id="fDel">지우기</button><button class="btn" id="fCancel">닫기</button><button class="btn pri" id="fSave">저장</button></div>
 </div></div>
@@ -131,6 +137,7 @@ button{font-family:inherit;cursor:pointer}
   <div style="text-align:center;font-size:15px;color:#C9CDD5" id="lHead">듣고 있어요</div>
   <div style="display:flex;justify-content:center;padding:10px 0"><div id="lDot" style="width:104px;height:104px;border-radius:52px;background:#F2683A;display:flex;align-items:center;justify-content:center;transition:box-shadow .12s"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div></div>
   <div style="text-align:center;font-size:13.5px;color:#9AA0AB;line-height:1.6" id="lHint">천천히 생각하면서 말해도 돼요.<br>다 말했으면 <b style="color:#fff">완료</b>를 누르세요.</div>
+  <div id="lLog" style="display:flex;flex-direction:column;gap:6px;max-height:34%;overflow-y:auto;font-size:14px;line-height:1.45"></div>
   <textarea id="lText" readonly style="flex:1;min-height:80px;background:#22252C;color:#fff;border:0;border-radius:16px;padding:16px;font-size:19px;line-height:1.55;font-weight:500;font-family:inherit;resize:none;outline:none"></textarea>
   <div class="btns" id="lBtnsA"><button class="btn" id="lCancel" style="background:transparent;color:#fff;border-color:#3A3F4A">취소</button><button class="btn pri" id="lDone">완료</button></div>
   <div class="btns" id="lBtnsB" style="display:none"><button class="btn" id="lClose" style="background:transparent;color:#fff;border-color:#3A3F4A;flex:.8">닫기</button><button class="btn" id="lRetry" style="background:transparent;color:#fff;border-color:#F2683A">다시 입력</button><button class="btn pri" id="lOk">확인</button></div>
@@ -206,23 +213,44 @@ function amounts(t){
   while ((m = re.exec(t))){ const v = koNum(m[1]); if (v > 0) out.push({ v, at: m.index }); }
   return out;
 }
-function parse(t){
-  const r = { text: t, name: '', amt: 0, total: 0, cat: '기타', date: sel, memo: '' };
-  const A = amounts(t);
-  const half = /반반|나눠|더치|n빵|엔빵/.test(t);
-  if (A.length >= 2){ const big = Math.max(...A.map(a => a.v)), small = Math.min(...A.map(a => a.v)); r.total = big; r.amt = half || /(듬|냈|부담|내가)/.test(t) ? small : A[A.length - 1].v; }
-  else if (A.length === 1){ r.total = A[0].v; r.amt = half ? Math.round(A[0].v / 2) : A[0].v; }
-  if (half) r.memo = '반반 (전체 ' + won(r.total) + ')';
-  if (/친구/.test(t)) r.memo = '친구' + (r.memo ? '랑 ' + r.memo : '');
-  for (const c of CATS) if (c[3] && c[3].test(t)){ r.cat = c[0]; break; }
-  const p = t.match(/([가-힣A-Za-z0-9]+?)(?:에서|서\s)/);
-  const brand = t.match(/(스타벅스|스벅|이디야|투썸|메가커피|빽다방|맥도날드|이마트|홈플러스|롯데마트|코스트코|쿠팡|다이소|올리브영|편의점|GS25|CU)/);
-  r.name = brand ? (brand[1] === '스벅' ? '스타벅스' : brand[1]) : p ? p[1].replace(/^(오늘|어제|친구랑|나)/, '') : '';
-  if (!r.name){ const w = t.replace(/(오늘|어제|나|친구랑|썼어|썼다|샀어|먹었어|원|[0-9,\.]+)/g, ' ').trim().split(/\s+/)[0]; r.name = w || r.cat; }
-  const d = new Date(); if (/어제/.test(t)) d.setDate(d.getDate() - 1); if (/그저께|그제/.test(t)) d.setDate(d.getDate() - 2);
-  if (/오늘|어제|그저께|그제/.test(t)) r.date = ymd(d);
-  return r;
+// 대화에서 대항목 · 소항목 · 금액만 뽑기 (여러 개 말해도 줄마다 따로)
+const BRAND = /(스타벅스|스벅|이디야|투썸|메가커피|빽다방|컴포즈|파리바게뜨|뚜레쥬르|베스킨|배스킨|맥도날드|버거킹|롯데리아|이마트24|이마트|홈플러스|롯데마트|코스트코|트레이더스|노브랜드|쿠팡이츠|쿠팡|배민|다이소|올리브영|무신사|GS25|CU|세븐일레븐|넷플릭스|유튜브|CGV|메가박스|카카오T)/;
+const FILL = /^(오늘|어제|그저께|그제|나|내가|우리|저|제가|친구|친구랑|와이프랑|아내랑|남편이랑|가족이랑|애들|그리고|그다음|다음에|또|하고|랑|이랑|에서|정도|쯤|약|한|좀|그냥|아까|방금|점심에|저녁에|아침에|원어치|썼어|썼고|샀어|샀고|먹었어|먹었고|냈어|결제|했어|했고|들었어|나왔어|총|전부|다|이|그|저기|거기)$/;
+const catFind = t => { for (const c of CATS) if (c[3] && c[3].test(t)) return c[0]; return null; };
+function subOf(seg){
+  const br = seg.match(BRAND); if (br) return br[1] === '스벅' ? '스타벅스' : br[1];
+  const at = seg.match(/([가-힣A-Za-z0-9]+?)(?:에서|서)\s/); if (at && !FILL.test(at[1])) return at[1];
+  const w = seg.replace(/[0-9,\.]+|[일이삼사오육칠팔구십백천만]+\s*원.*$/g, ' ').replace(/(에서|으로|로|를|을|은|는|이랑|랑|하고|에|도)(?=\s|$)/g, ' ').split(/\s+/).filter(x => x && !FILL.test(x) && !/^[일이삼사오육칠팔구십백천만]+$/.test(x));
+  return w.length ? w[w.length - 1] : '';
 }
+function parseAll(t){
+  const A = amounts(t), half = /반반|나눠|더치|n빵|엔빵/.test(t), rows = [];
+  let memo = '';
+  if (!A.length) return { rows: [{ cat: catFind(t) || '기타', sub: subOf(t + ' '), amt: 0, memo: '' }], memo, date: dateOf(t), text: t };
+  // "만원 썼어, 반반 내서 5천원 듬" 처럼 같은 걸 두 번 말한 건 하나로
+  const mine = A.length === 2 && A[1].v < A[0].v && /(듬|냈|내서|부담|내가|나는)/.test(t.slice(A[0].at)) && !BRAND.test(t.slice(t.indexOf('원', A[0].at)));
+  if (half && mine){ const big = Math.max(A[0].v, A[1].v), small = Math.min(A[0].v, A[1].v);
+    rows.push({ cat: catFind(t) || '기타', sub: subOf(t.slice(0, A[0].at + 1)) || subOf(t), amt: small, memo: null }); memo = '반반 (전체 ' + won(big) + ')'; }
+  else {
+    let from = 0;
+    A.forEach((a, k) => { const end = (k + 1 < A.length) ? A[k + 1].at : t.length; const seg = t.slice(from, a.at) + ' ';
+      const segAll = t.slice(from, end); let amt = a.v;
+      let rm = '';
+      if (/반반|나눠|더치|n빵|엔빵/.test(segAll)){ rm = '반반 (전체 ' + won(a.v) + ')'; amt = Math.round(a.v / 2); }
+      const segOwn = t.slice(from, (t.indexOf('원', a.at) + 1) || t.length);
+      if (/친구/.test(segOwn)) rm = '친구' + (rm ? '랑 ' + rm : '');
+      rows.push({ cat: catFind(seg) || catFind(segAll) || catFind(t) || '기타', sub: subOf(seg) || subOf(segAll + ' '), amt, memo: rm });
+      from = t.indexOf('원', a.at) + 1 || a.at + 1; });
+  }
+  if (memo && /친구/.test(t)) memo = '친구랑 ' + memo;
+  rows.forEach(r => { if (!r.sub) r.sub = r.cat; if (r.memo == null) r.memo = memo; });
+  return { rows, memo, date: dateOf(t), text: t };
+}
+function dateOf(t){ const d = new Date(); if (/어제/.test(t)) d.setDate(d.getDate() - 1); if (/그저께|그제/.test(t)) d.setDate(d.getDate() - 2); return /오늘|어제|그저께|그제/.test(t) ? ymd(d) : sel; }
+function parse(t){ const P = parseAll(t), r = P.rows[0]; return { text: t, name: r.sub, amt: r.amt, cat: r.cat, date: P.date, memo: P.memo, rows: P.rows }; }
+// 금액을 말하듯이: 15000 → "1만 5천원"
+const sayRows = rs => rs.map(x => `${x.cat.replace('·', ' ')}, ${x.sub}, ${wonSay(x.amt)}`).join('. ');
+function wonSay(n){ n = Math.round(n); const m = Math.floor(n / 10000), r = n % 10000, c = Math.floor(r / 1000), rest = r % 1000; let s = ''; if (m) s += m + '만 '; if (c) s += c + '천'; if (rest) s += (c ? ' ' : '') + rest; return (s.trim() || '0') + '원'; }
 
 // ── 달력
 function paintCal(){
@@ -250,27 +278,37 @@ $('mPrev').onclick = () => { view.setMonth(view.getMonth() - 1); paintCal(); };
 $('mNext').onclick = () => { view.setMonth(view.getMonth() + 1); paintCal(); };
 $('dayList').addEventListener('click', e => { const b = e.target.closest('.it'); if (b) openSheet(E.find(x => x.id === b.dataset.id)); });
 
-// ── 확인 시트
+// ── 확인 시트: 대항목 · 소항목 · 금액 줄들
 let draft = null;
-function chips(cur){ $('fCat').innerHTML = CATS.map(c => `<button data-c="${c[0]}" class="${c[0] === cur ? 'on' : ''}">${c[0]}</button>`).join(''); }
-$('fCat').addEventListener('click', e => { const b = e.target.closest('button'); if (b) chips(b.dataset.c); });
-function openSheet(r){
+const catOpts = cur => CATS.map(c => `<option${c[0] === cur ? ' selected' : ''}>${c[0]}</option>`).join('');
+function rowHtml(r){ return `<div class="rg" style="display:flex;flex-direction:column;gap:4px;padding-bottom:6px;border-bottom:1px solid #EEF0F3"><div class="rw"><select>${catOpts(r.cat || '기타')}</select><input class="sb" value="${esc(r.sub || '')}" placeholder="스타벅스"><input class="am" inputmode="numeric" value="${r.amt ? Math.round(r.amt) : ''}" placeholder="0"><button aria-label="이 줄 빼기">✕</button></div><input class="mm" value="${esc(r.memo || '')}" placeholder="메모 (예: 친구랑 반반)" style="height:38px;border:1.5px solid #EEF0F3;border-radius:10px;padding:0 10px;font-size:14px;font-family:inherit;color:#15171C"></div>`; }
+function sumRows(){ let t = 0; $('rows').querySelectorAll('.am').forEach(i => t += parseInt(i.value.replace(/\D/g, '')) || 0); $('fSum').value = won(t); }
+$('rows').addEventListener('input', sumRows);
+$('rows').addEventListener('click', e => { const b = e.target.closest('button'); if (b && $('rows').children.length > 1){ b.closest('.rg').remove(); sumRows(); } });
+$('rowAdd').onclick = () => { $('rows').insertAdjacentHTML('beforeend', rowHtml({ cat: '기타', sub: '', amt: 0, memo: '' })); sumRows(); };
+function openSheet(r, speakBack){
   draft = r; editId = r.id || null;
+  const rows = r.rows || [{ cat: r.cat, sub: r.name, amt: r.amt, memo: r.memo }];
   $('shHead').textContent = editId ? '기록 고치기' : '이렇게 정리했어요 · 맞으면 저장';
   $('said').style.display = r.text ? '' : 'none'; $('said').textContent = r.text ? '“' + r.text + '”' : '';
-  $('fName').value = r.name || ''; $('fAmt').value = r.amt ? String(Math.round(r.amt)) : ''; $('fDate').value = r.date || sel; $('fMemo').value = r.memo || '';
-  chips(r.cat || '기타'); $('fDel').style.display = editId ? '' : 'none'; $('sheet').classList.add('on');
+  $('rows').innerHTML = rows.map(rowHtml).join(''); $('rowAdd').style.display = editId ? 'none' : '';
+  $('fDate').value = r.date || sel; sumRows();
+  $('fDel').style.display = editId ? '' : 'none'; $('sheet').classList.add('on');
+  if (speakBack && window.Android && Android.speak){ const ok = rows.filter(x => x.amt);
+    Android.speak(typeof speakBack === 'string' ? speakBack : ok.length ? sayRows(ok) + '. 맞으면 저장을 눌러 주세요.' : '금액을 못 알아들었어요. 금액을 넣어 주세요.'); }
 }
-const closeSheet = () => $('sheet').classList.remove('on');
+const closeSheet = () => { $('sheet').classList.remove('on'); if (window.Android && Android.hush) Android.hush(); };
 $('fCancel').onclick = closeSheet;
 $('fSave').onclick = () => {
-  const amt = parseInt($('fAmt').value.replace(/\D/g, '')) || 0;
-  if (!amt){ toast('금액을 넣어 주세요'); return; }
-  const cat = ($('fCat').querySelector('.on') || {}).dataset ? $('fCat').querySelector('.on').dataset.c : '기타';
-  const rec = { id: editId || ('e' + Date.now()), name: $('fName').value.trim() || cat, amt, date: $('fDate').value || sel, cat, memo: $('fMemo').value.trim(), text: draft && draft.text || '', t: editId ? (E.find(x => x.id === editId) || {}).t || Date.now() : Date.now() };
-  E = E.filter(x => x.id !== rec.id); E.push(rec); save('ss.items', E);
-  sel = rec.date; const d = new Date(sel + 'T00:00:00'); view = new Date(d.getFullYear(), d.getMonth(), 1);
-  closeSheet(); paintCal(); paintHis(); toast('저장했어요');
+  const R = [...$('rows').children].map(el => ({ cat: el.querySelector('select').value, sub: el.querySelector('.sb').value.trim(), amt: parseInt(el.querySelector('.am').value.replace(/\D/g, '')) || 0, memo: el.querySelector('.mm').value.trim() })).filter(x => x.amt);
+  if (!R.length){ toast('금액을 넣어 주세요'); return; }
+  const date = $('fDate').value || sel, now = Date.now();
+  R.forEach((x, k) => { const id = k === 0 && editId ? editId : 'e' + now + '_' + k;
+    const t0 = k === 0 && editId ? ((E.find(y => y.id === editId) || {}).t || now) : now + k;
+    E = E.filter(y => y.id !== id); E.push({ id, cat: x.cat, name: x.sub || x.cat, amt: x.amt, date, memo: x.memo, text: draft && draft.text || '', t: t0 }); });
+  save('ss.items', E);
+  sel = date; const d = new Date(sel + 'T00:00:00'); view = new Date(d.getFullYear(), d.getMonth(), 1);
+  closeSheet(); paintCal(); paintHis(); toast(R.length > 1 ? R.length + '개 저장했어요' : '저장했어요');
 };
 $('fDel').onclick = () => { if (!confirm('이 기록을 지울까요?')) return; E = E.filter(x => x.id !== editId); save('ss.items', E); closeSheet(); paintCal(); paintHis(); };
 
@@ -321,25 +359,65 @@ let lRev = false;
 function lMode(review){ lRev = review; $('lBtnsA').style.display = review ? 'none' : ''; $('lBtnsB').style.display = review ? '' : 'none'; $('lText').readOnly = !review;
   $('lDot').style.opacity = review ? '.35' : '1'; $('lHint').innerHTML = review ? '들은 내용이에요. 틀린 글자는 눌러서 고칠 수 있어요.' : '천천히 생각하면서 말해도 돼요.<br>다 말했으면 <b style="color:#fff">완료</b>를 누르세요.'; }
 function listen(m){ mode = m; $('lHead').textContent = m === 'cart' ? '담은 물건과 가격을 말하세요' : m === 'memo' ? '메모를 말하세요' : '어디에 얼마 썼는지 말하세요'; $('lText').value = ''; lMode(false);
-  if (window.Android && Android.listen){ $('lSheet').classList.add('on'); Android.listen('ko-KR'); } else $('typeBtn').onclick(); }
+  if (window.Android && Android.listen){ $('lSheet').classList.add('on');
+    if (m === 'spend' && Android.ask){ $('lHead').textContent = '오늘은 어떤 항목 정리할까요?'; Android.ask('오늘은 어떤 항목 정리할까요?', 'ko-KR'); } else Android.listen('ko-KR'); }
+  else $('typeBtn').onclick(); }
 $('lRetry').onclick = () => listen(mode);
 $('lClose').onclick = () => $('lSheet').classList.remove('on');
 $('lOk').onclick = () => { const t = $('lText').value.trim(); $('lSheet').classList.remove('on'); if (t) handle(t); };
-$('micBtn').onclick = () => listen(cur === 'sCart' ? 'cart' : 'spend');
-$('memoMic').onclick = () => listen('memo');
+$('micBtn').onclick = () => cur === 'sCart' ? listen('cart') : (window.Android && Android.ask ? talkStart() : listen('spend'));
+
+// ── 대화형 기록: 앱이 묻고 → 대답 → 빠진 금액은 다시 묻고 → 메모 → "더 있어요?" → 다 모아서 저장 화면
+const T = { on: false, rows: [], step: '', idx: -1, fresh: [], text: [], tries: 0 };
+const NO = /^(없|아니|아뇨|노|괜찮|됐|그만|끝|다 했|다했|없어|없습니다|없어요)/;
+function log(who, t){ $('lLog').insertAdjacentHTML('beforeend', `<div style="align-self:${who === 'q' ? 'flex-start' : 'flex-end'};max-width:86%;padding:8px 12px;border-radius:14px;background:${who === 'q' ? '#2B2F38' : '#F2683A'};color:#fff">${esc(t)}</div>`); $('lLog').scrollTop = 1e6; }
+function ask(q, step){ T.step = step; $('lHead').textContent = q; $('lText').value = ''; lMode(false); $('lBtnsA').style.display = ''; log('q', q); Android.ask(q, 'ko-KR'); }
+function talkStart(){ Object.assign(T, { on: true, rows: [], step: '', idx: -1, fresh: [], text: [], tries: 0 }); mode = 'talk'; $('lLog').innerHTML = ''; $('lSheet').classList.add('on'); ask('오늘은 어떤 항목 정리할까요?', 'first'); }
+function talkNext(){
+  const i = T.rows.findIndex(r => !r.amt && !r.skip);
+  if (i >= 0){ T.idx = i; return ask(`${T.rows[i].sub} 얼마 쓰셨어요?`, 'amount'); }
+  if (T.fresh.length){ const ok = T.fresh.filter(r => r.amt); return ask((ok.length ? sayRows(ok) + '. ' : '') + '메모 남길 거 있으세요?', 'memo'); }
+  ask('더 쓰신 거 있으세요?', 'more');
+}
+function talkEnd(){
+  T.on = false; $('lSheet').classList.remove('on'); mode = 'spend';
+  const rows = T.rows.filter(r => r.amt || r.sub);
+  if (!rows.length){ toast('정리할 내용이 없어요'); return; }
+  const tot = rows.reduce((s, r) => s + (r.amt || 0), 0);
+  openSheet({ rows, date: T.date || sel, text: T.text.join(' / ') }, `모두 ${rows.length}개, 합계 ${wonSay(tot)}이에요. 저장을 눌러 주세요.`);
+}
+function talkHear(t){
+  t = (t || '').trim(); if (t) log('a', t);
+  if (T.step === 'first' || T.step === 'more'){
+    if (!t || (T.step === 'more' && NO.test(t))) return talkEnd();
+    if (T.step === 'first' && !t){ return talkEnd(); }
+    T.text.push(t); const P = parseAll(t); if (!T.date && /오늘|어제|그저께|그제/.test(t)) T.date = P.date;
+    T.fresh = P.rows; T.rows.push(...P.rows); return talkNext();
+  }
+  if (T.step === 'amount'){
+    const A = amounts(t.match(/원/) ? t : t + '원');
+    if (A.length){ T.rows[T.idx].amt = A[0].v; T.tries = 0; return talkNext(); }
+    if (!t || ++T.tries >= 2){ T.tries = 0; T.rows[T.idx].skip = true; return talkNext(); }   // 두 번 못 알아들으면 금액은 저장 화면에서 직접
+    return ask('금액만 말씀해 주세요. 예를 들어 오천원.', 'amount');
+  }
+  if (T.step === 'memo'){
+    if (t && !NO.test(t)) T.fresh.forEach(r => r.memo = (r.memo ? r.memo + ' · ' : '') + t);
+    T.fresh = []; return talkNext();
+  }
+}
 $('lDone').onclick = () => { if (window.Android && Android.done) Android.done(); };
-$('lCancel').onclick = () => { if (window.Android && Android.cancel) Android.cancel(); $('lSheet').classList.remove('on'); };
+$('lCancel').onclick = () => { if (window.Android && Android.cancel) Android.cancel(); if (T.on && T.rows.length){ T.on = false; return talkEnd(); } T.on = false; $('lSheet').classList.remove('on'); };
 window.onVoicePartial = t => { if (!lRev) $('lText').value = t || ''; };
-window.onVoiceState = st => { if (st === 'off' && !lRev && !$('lText').value.trim()) $('lSheet').classList.remove('on'); };
+window.onVoiceState = st => { if (T.on) return; if (st === 'off' && !lRev && !$('lText').value.trim()) $('lSheet').classList.remove('on'); };
 window.onVoiceLevel = v => { const g = Math.max(0, Math.min(30, (v + 2) * 2.5)); $('lDot').style.boxShadow = `0 0 0 ${g}px #F2683A44`; };
 $('typeBtn').onclick = () => { mode = cur === 'sCart' ? 'cart' : 'spend'; $('tIn').placeholder = mode === 'cart' ? '우유 3천원 계란 6900원' : '오늘 친구랑 스벅에서 만원 썼어, 반반 내서 5천원 듬'; $('tIn').value = ''; $('tSheet').classList.add('on'); setTimeout(() => $('tIn').focus(), 50); };
 $('tCancel').onclick = () => $('tSheet').classList.remove('on');
 $('tOk').onclick = () => { const v = $('tIn').value.trim(); $('tSheet').classList.remove('on'); if (v) handle(v); };
-function handle(t){ if (mode === 'cart') cartAdd(t); else if (mode === 'memo'){ const m = $('fMemo'); m.value = (m.value ? m.value + ' ' : '') + t; } else openSheet(parse(t)); }
-window.onVoice = t => { if ($('lSheet').classList.contains('on')){ if (t != null) $('lText').value = t; if ($('lText').value.trim()) lMode(true); else $('lSheet').classList.remove('on'); } else if (t) handle(t); };
+function handle(t){ if (mode === 'cart') cartAdd(t); else openSheet(parse(t), true); }
+window.onVoice = t => { if (T.on){ talkHear(t); return; } if ($('lSheet').classList.contains('on')){ if (t != null) $('lText').value = t; if ($('lText').value.trim()) lMode(true); else $('lSheet').classList.remove('on'); } else if (t) handle(t); };
 window.onBack = () => { for (const id of ['lSheet', 'tSheet', 'sheet']) if ($(id).classList.contains('on')){ $(id).classList.remove('on'); return true; } if (cur !== 'sCal'){ go('sCal'); return true; } return false; };
 function toast(m){ if (window.Android && Android.toast) Android.toast(m); else console.log(m); }
-window.__parse = parse; window.__amounts = amounts;
+window.__parse = parse; window.__all = parseAll; window.__amounts = amounts;
 paintCal(); paintCart(); paintHis();
 })();
 </script>
