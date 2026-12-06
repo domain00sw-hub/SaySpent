@@ -259,7 +259,7 @@ function amounts(t){
 }
 // 대화에서 대항목 · 소항목 · 금액만 뽑기 (여러 개 말해도 줄마다 따로)
 const BRAND = /(스타벅스|스벅|이디야|투썸|메가커피|빽다방|컴포즈|파리바게뜨|뚜레쥬르|베스킨|배스킨|맥도날드|버거킹|롯데리아|이마트24|이마트|홈플러스|롯데마트|코스트코|트레이더스|노브랜드|쿠팡이츠|쿠팡|배민|다이소|올리브영|무신사|GS25|CU|세븐일레븐|넷플릭스|유튜브|CGV|메가박스|카카오T)/;
-const FILL = /^(어|음|아|그|저기|있잖아|오늘|어제|그저께|그제|나|내가|우리|저|제가|친구|친구랑|와이프랑|아내랑|남편이랑|가족이랑|애들|그리고|그다음|다음에|또|하고|랑|이랑|에서|정도|쯤|약|한|좀|그냥|아까|방금|점심에|저녁에|아침에|원어치|썼어|썼고|샀어|샀고|먹었어|먹었고|냈어|결제|했어|했고|들었어|나왔어|총|전부|다|이|그|저기|거기)$/;
+const FILL = /^(인당|1인당|각자|한사람당|한 사람당|어|음|아|그|저기|있잖아|오늘|어제|그저께|그제|나|내가|우리|저|제가|친구|친구랑|와이프랑|아내랑|남편이랑|가족이랑|애들|그리고|그다음|다음에|또|하고|랑|이랑|에서|정도|쯤|약|한|좀|그냥|아까|방금|점심에|저녁에|아침에|원어치|썼어|썼고|샀어|샀고|먹었어|먹었고|냈어|결제|했어|했고|들었어|나왔어|총|전부|다|이|그|저기|거기)$/;
 let LEARN = load('ss.learn', {});   // 고친 분류를 기억 (단어 → 대항목)
 const catFind = t => { for (const w in LEARN) if (w && t.indexOf(w) >= 0) return LEARN[w]; for (const c of CATS) if (c[3] && c[3].test(t)) return c[0]; return null; };
 function learn(rows){ rows.forEach(r => { [r.item, r.sub].forEach(w => { w = (w || '').trim(); if (w.length >= 2 && r.cat && r.cat !== '기타' && r._fix) LEARN[w] = r.cat; }); }); save('ss.learn', LEARN); }
@@ -272,7 +272,7 @@ function subOf(seg){
   const pick = kw.length ? kw : nv;
   return pick.length ? pick[pick.length - 1] : '';
 }
-const VERB = /(샀|썼|냈|했|먹|마셨|마시|탔|들었|나왔|줬|주고|넣었|봤|갔|왔|시켰|시켜|사줬|쐈|계산|결제|지불|보냈)|(고|서|어|었|았|거든|는데|니까|해서|요|다|지|네|게|켜|해|봐|줘|음|함)$/;
+const VERB = /(인당|1인당|각자|내기|하기로|기로|샀|썼|냈|했|먹|마셨|마시|탔|들었|나왔|줬|주고|넣었|봤|갔|왔|시켰|시켜|사줬|쐈|계산|결제|지불|보냈)|(고|서|어|었|았|거든|는데|니까|해서|요|다|지|네|게|켜|해|봐|줘|음|함)$/;
 // 품목: 가게 이름 뒤에 말한 물건 ("스타벅스에서 아메리카노 4500원" → 아메리카노)
 function itemOf(seg, store){
   if (!seg || !store) return '';
@@ -298,6 +298,7 @@ function parseAll(t){
       if (/반반|나눠|더치|n빵|엔빵/.test(segAll)){ rm = '반반 (전체 ' + won(a.v) + ')'; amt = Math.round(a.v / 2); }
       const segOwn = t.slice(from, (t.indexOf('원', a.at) + 1) || t.length);
       if (/친구/.test(segOwn)) rm = '친구' + (rm ? '랑 ' + rm : '');
+      if (/인당|1인당|각자|한\s?사람당/.test(segAll) || /^\s*원?\s*씩/.test(t.slice((t.indexOf('원', a.at) + 1) || t.length))) rm = (rm ? rm + ' · ' : '') + '1인당';
       rows.push({ cat: catFind(seg) || catFind(segOwn) || (A.length === 1 ? catFind(t) : null) || '기타', sub: subOf(seg) || subOf(segAll + ' '), amt, memo: rm, seg: segOwn });
       from = t.indexOf('원', a.at) + 1 || a.at + 1; });
   }
