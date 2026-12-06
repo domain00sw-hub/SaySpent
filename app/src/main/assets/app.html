@@ -66,7 +66,7 @@ button{font-family:inherit;cursor:pointer}
 .lc input{width:96px;flex:none;height:38px;border:0;border-radius:10px;background:transparent;color:#fff;font-size:17px;font-weight:700;text-align:right;font-family:inherit;outline:none;padding:0 4px}
 .lc.rev input{background:#2E323B}
 .lc.miss input{background:#3A2226}.lc.miss input::placeholder{color:#F87171}
-.lc{min-width:0}.lc .nmi{flex:1 1 0;width:0;min-width:0;text-align:left;font-size:16px;font-weight:600}
+.lc{min-width:0}.lc .itm{flex:none}.lc .nmi{flex:1 1 0;width:0;min-width:0;text-align:left;font-size:16px;font-weight:600}
 .lc .chs{flex:none;max-width:96px;height:32px;border:0;border-radius:9px;padding:0 6px;font-size:13px;font-weight:700;font-family:inherit;-webkit-appearance:none;appearance:none;text-align:center}
 .lc .mk,.lc .x{flex:none;width:34px;height:34px;border:0;border-radius:17px;background:#2E323B;color:#C9CDD5;font-size:14px;display:flex;align-items:center;justify-content:center}
 .lc .mk{background:#F2683A;color:#fff}
@@ -200,7 +200,7 @@ const CATS = [   // 2026-12-06: 예상되는 항목 전부 · 위에서부터 �
   ['장보기','#FEF3C7','#A16207',/(생선|수산|횟감|고등어|갈치|오징어|새우|조개|정육|소고기|돼지고기|닭고기|반찬|김치|과자|두부|양파|대파|마늘|감자|고구마|사과|배추|마트|장보기|장 봤|장봤|이마트|홈플러스|롯데마트|코스트코|트레이더스|하나로|노브랜드|시장|채소|야채|과일|우유|계란|두부|고기 샀|쌀|반찬|식재료|마켓컬리|컬리|오아시스)/],
   ['편의점','#ECFCCB','#4D7C0F',/(편의점|GS25|지에스|CU|씨유|세븐일레븐|이마트24|미니스톱)/],
   ['교통','#E9F0FF','#1D4ED8',/(택시|버스|지하철|기차|KTX|SRT|전철|교통카드|티머니|카카오T|따릉이|킥보드|비행기|항공|고속버스|시외버스)/],
-  ['자동차','#E0E7FF','#4338CA',/(주유|기름|휘발유|경유|충전|톨게이트|통행료|하이패스|주차|세차|정비|엔진오일|타이어|자동차|차 수리|카센터|자동차보험)/],
+  ['자동차','#E0E7FF','#4338CA',/(내차|내 차|차에|주유|기름|휘발유|휘발류|휘발이|경유|충전|톨게이트|통행료|하이패스|주차|세차|정비|엔진오일|타이어|자동차|차 수리|카센터|자동차보험)/],
   ['쇼핑','#F3E8FF','#7E22CE',/(쇼핑|옷|신발|가방|쿠팡|다이소|올리브영|화장품|무신사|지그재그|백화점|아울렛|장난감|문구|전자제품|가전|노트북|핸드폰 샀|이어폰|액세서리|시계|안경|11번가|지마켓|G마켓|옥션|네이버쇼핑|알리|테무)/],
   ['생활용품','#E6F6F8','#0E7490',/(생필품|휴지|세제|샴푸|치약|칫솔|청소|주방|그릇|수건|이불|생활용품|건전지|전구|철물)/],
   ['주거·관리비','#F1F5F9','#334155',/(관리비|월세|전세|이자|대출|전기|가스|수도|난방|도시가스|전기세|수도세|인테리어|수리|이사)/],
@@ -263,6 +263,15 @@ function subOf(seg){
   const w = seg.replace(/[0-9,\.]+|[일이삼사오육칠팔구십백천만]+\s*원.*$/g, ' ').replace(/(에서|으로|로|를|을|은|는|이랑|랑|하고|에|도)(?=\s|$)/g, ' ').split(/\s+/).filter(x => x && !FILL.test(x) && !/^[일이삼사오육칠팔구십백천만]+$/.test(x) && !/^([0-9]+|[한두세네]|다섯|여섯|일곱|여덟|아홉|열|몇)\s*(마리|개|병|봉지?|팩|캔|잔|장|권|벌|켤레|인분|박스|통|근|키로|킬로|그램|리터)$/.test(x));
   return w.length ? w[w.length - 1] : '';
 }
+// 품목: 가게 이름 뒤에 말한 물건 ("스타벅스에서 아메리카노 4500원" → 아메리카노)
+function itemOf(seg, store){
+  if (!seg || !store) return '';
+  const key = store === '스타벅스' && seg.indexOf('스타벅스') < 0 ? '스벅' : store, at = seg.indexOf(key); if (at < 0) return '';
+  const rest = seg.slice(at + key.length).replace(/^(에서|서|에|가서|가|에서는)/, ' ');
+  const w = rest.replace(/[0-9][0-9,\.]*\s*(만|천)?\s*원.*$|(?<![가-힣])[일이삼사오육칠팔구십백천만]+\s*원.*$/g, ' ').replace(/(으로|로|를|을|은|는|이랑|랑|하고|도)(?=\s|$)/g, ' ').split(/\s+/)
+    .filter(x => x && x.length >= 2 && !FILL.test(x) && !/(고|서|어|었|았|함|음|요|다|지|네|게)$/.test(x) && !/^([0-9]+|[한두세네]|다섯|여섯|열)\s*(잔|개|마리|병|봉지?|팩|캔|장|인분)$/.test(x) && !/^[일이삼사오육칠팔구십백천만]+$/.test(x));
+  return w.join(' ');
+}
 function parseAll(t){
   const A = amounts(t), half = /반반|나눠|더치|n빵|엔빵/.test(t), rows = [];
   let memo = '';
@@ -279,7 +288,7 @@ function parseAll(t){
       if (/반반|나눠|더치|n빵|엔빵/.test(segAll)){ rm = '반반 (전체 ' + won(a.v) + ')'; amt = Math.round(a.v / 2); }
       const segOwn = t.slice(from, (t.indexOf('원', a.at) + 1) || t.length);
       if (/친구/.test(segOwn)) rm = '친구' + (rm ? '랑 ' + rm : '');
-      rows.push({ cat: catFind(seg) || catFind(segAll) || catFind(t) || '기타', sub: subOf(seg) || subOf(segAll + ' '), amt, memo: rm });
+      rows.push({ cat: catFind(seg) || catFind(segAll) || catFind(t) || '기타', sub: subOf(seg) || subOf(segAll + ' '), amt, memo: rm, seg: segOwn });
       from = t.indexOf('원', a.at) + 1 || a.at + 1; });
   }
   if (memo && /친구/.test(t)) memo = '친구랑 ' + memo;
@@ -341,7 +350,7 @@ function saveRows(R, date, text, eid){
   const now = Date.now();
   R.forEach((x, k) => { const id = k === 0 && eid ? eid : 'e' + now + '_' + k;
     const t0 = k === 0 && eid ? ((E.find(y => y.id === eid) || {}).t || now) : now + k;
-    E = E.filter(y => y.id !== id); E.push({ id, cat: x.cat, name: x.sub || x.cat, amt: x.amt, date, memo: x.memo || '', text: text || '', t: t0 }); });
+    E = E.filter(y => y.id !== id); E.push({ id, cat: x.cat, name: (x.sub || x.cat) + (x.item && x.item.trim() ? ' · ' + x.item.trim() : ''), amt: x.amt, date, memo: x.memo || '', text: text || '', t: t0 }); });
   save('ss.items', E);
   sel = date; const d = new Date(sel + 'T00:00:00'); view = new Date(d.getFullYear(), d.getMonth(), 1);
   paintCal(); paintHis(); toast(R.length > 1 ? R.length + '개 저장했어요' : '저장했어요'); say('저장했어요.');
@@ -418,7 +427,7 @@ function lMode(review){ lRev = review; recOn(!review); $('lBtnsA').style.display
   $('lDot').style.opacity = review ? '.35' : '1'; $('lDot').style.boxShadow = 'none';
   $('lHead').textContent = review ? '항목·가격 확인하고 저장' : mode === 'cart' ? '담은 물건과 가격을 말하세요' : '어디에 얼마 썼는지 말하세요';
   $('lHint').textContent = review ? (LR.some(r => !r.amt) ? '빨간 칸에 금액을 넣어 주세요' : '틀린 글자는 눌러서 고쳐요') : '한 번에 여러 개 말해도 돼요'; }
-function lParse(t){ t = t || ''; const P = parseAll(t); LD = /오늘|어제|그저께|그제/.test(t) ? P.date : null;
+function lParse(t){ t = (t || '').replace(/휘발류|휘발이/g, '휘발유'); const P = parseAll(t); LD = /오늘|어제|그저께|그제/.test(t) ? P.date : null;
   const R = P.rows.filter(r => r.amt || (r.sub && r.sub.trim() && r.sub !== '기타'));
   const A = amounts(t);   // 마지막 금액 뒤에 이름만 말한 것도 카드로 (금액은 빨간 칸)
   if (A.length){ const last = A[A.length - 1];
@@ -430,7 +439,7 @@ function lParse(t){ t = t || ''; const P = parseAll(t); LD = /오늘|어제|그�
       if ((sub && sub.length >= 2 && !verb) || cat){ const lr = R[R.length - 1];
         if (lr && lr.amt && (amtFirst || !lr.sub || FILL.test(lr.sub))){ lr.sub = sub || cat; if (cat && (lr.cat === '기타' || !lr.cat)) lr.cat = cat; else if (cat) lr.cat = cat; }   // "만원짜리 피자" → 피자 10,000
         else R.push({ cat: cat || '기타', sub: sub || cat, amt: 0, memo: '' }); } } }
-  R.forEach(r => { if (r.cat === '기타'){ const c = catFind((r.sub || '') + ' '); if (c) r.cat = c; } });
+  R.forEach(r => { if (r.cat === '기타'){ const c = catFind((r.sub || '') + ' '); if (c) r.cat = c; } if (r.item == null) r.item = itemOf(r.seg, r.sub); });
   return R; }
 function lPaint(){
   const el = $('lCards');
@@ -438,7 +447,7 @@ function lPaint(){
   if (false){}
   else if (!LR.length){ el.innerHTML = `<div style="color:#6B7280;text-align:center;padding:26px 0;font-size:14px">${lRev ? '알아들은 항목이 없어요. 다시 말해 주세요.' : (mode === 'cart' ? '예) 우유 삼천원, 계란 육천구백원' : '예) 스타벅스 오천원, 택시 만이천원, 점심 김밥천국 팔천원') + '<br><br>말하는 대로 여기에 카드로 정리돼요'}</div>`; }
   else el.innerHTML = LR.map((r, i) => { const c = catOf(r.cat), miss = !r.amt;
-    return `<div class="lc${i >= lN ? ' nw' : ''}${miss ? ' miss' : ''}${lRev ? ' rev' : ''}" data-i="${i}">${lRev ? `<select class="chs" style="background:${c[1]};color:${c[2]}">${catOpts(c[0])}</select>` : `<span class="ch" style="background:${c[1]};color:${c[2]}">${esc(c[0])}</span>`}${lRev ? `<input class="nmi" value="${esc(r.sub || c[0])}">` : ''}<span class="nm"${lRev ? ' style="display:none"' : ''}>${esc(r.sub || c[0])}${r.memo ? `<small style="display:block;font-size:12px;color:#9AA0AB;font-weight:400">${esc(r.memo)}</small>` : ''}</span>`
+    return `<div class="lc${i >= lN ? ' nw' : ''}${miss ? ' miss' : ''}${lRev ? ' rev' : ''}" data-i="${i}">${lRev ? `<select class="chs" style="background:${c[1]};color:${c[2]}">${catOpts(c[0])}</select>` : `<span class="ch" style="background:${c[1]};color:${c[2]}">${esc(c[0])}</span>`}${lRev ? `<span style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px"><input class="nmi" value="${esc(r.sub || c[0])}" style="width:100%;height:32px"><input class="itm" value="${esc(r.item || '')}" placeholder="품목 (예: 아메리카노)" style="width:100%;height:28px;font-size:13.5px;font-weight:500;text-align:left;background:transparent"></span>` : ''}<span class="nm"${lRev ? ' style="display:none"' : ''}>${esc(r.sub || c[0])}${r.item ? ` <span style="color:#9AA0AB;font-weight:500">· ${esc(r.item)}</span>` : ''}${r.memo ? `<small style="display:block;font-size:12px;color:#9AA0AB;font-weight:400">${esc(r.memo)}</small>` : ''}</span>`
       + (lRev ? `<input inputmode="numeric" value="${r.amt ? Math.round(r.amt).toLocaleString('ko-KR') : ''}" placeholder="금액?">` + (miss ? '<button class="mk" aria-label="금액 말하기">🎤</button>' : '') + '<button class="x" aria-label="빼기">✕</button>'
               : `<b style="font-size:17px;color:${miss ? '#F87171' : '#fff'}">${miss ? '금액?' : won(r.amt)}</b>`) + '</div>'; }).join('');
   lN = LR.length; const tot = LR.reduce((s, r) => s + (r.amt || 0), 0);
@@ -452,9 +461,9 @@ function review(t, talk){ $('lText').value = t; LR = lParse(t); $('lSheet').clas
   if (keyAfter){ keyAfter = false; talk = false; setTimeout(keyEdit, 60); }
   if (talk){ const n = LR.length, m = LR.filter(r => !r.amt).length; say(!n ? '잘 못 들었어요. 다시 말씀해 주세요.' : m ? n + '개 정리했어요. 빨간 칸 금액만 알려 주세요.' : n + '개 정리했어요. 맞으면 저장해 주세요.'); } }
 $('lText').addEventListener('input', () => { if (!lRev) return; LR = lParse($('lText').value); lMode(true); lPaint(); });
-$('lCards').addEventListener('input', e => { const c = e.target.closest('.lc'); if (!c) return; if (e.target.classList.contains('nmi')){ LR[+c.dataset.i].sub = e.target.value; return; } if (e.target.classList.contains('chs')) return; const v = parseInt(e.target.value.replace(/\D/g, '')) || 0; LR[+c.dataset.i].amt = v;
+$('lCards').addEventListener('input', e => { const c = e.target.closest('.lc'); if (!c) return; if (e.target.classList.contains('nmi')){ LR[+c.dataset.i].sub = e.target.value; return; } if (e.target.classList.contains('itm')){ LR[+c.dataset.i].item = e.target.value; return; } if (e.target.classList.contains('chs')) return; const v = parseInt(e.target.value.replace(/\D/g, '')) || 0; LR[+c.dataset.i].amt = v;
   c.classList.toggle('miss', !v); const tot = LR.reduce((s, r) => s + (r.amt || 0), 0); $('lSum').textContent = won(tot); });
-$('lCards').addEventListener('change', e => { const c = e.target.closest('.lc'); if (c && e.target.classList.contains('chs')) LR[+c.dataset.i].cat = e.target.value; if (!e.target.classList.contains('nmi')) lPaint(); });
+$('lCards').addEventListener('change', e => { const c = e.target.closest('.lc'); if (c && e.target.classList.contains('chs')) LR[+c.dataset.i].cat = e.target.value; if (!e.target.classList.contains('nmi') && !e.target.classList.contains('itm')) lPaint(); });
 $('lCards').addEventListener('click', e => { const c = e.target.closest('.lc'); if (!c) return; const i = +c.dataset.i;
   if (e.target.closest('.x')){ LR.splice(i, 1); lMode(true); lPaint(); }
   else if (e.target.closest('.mk') && window.Android && Android.ask){ amtIdx = i; $('lHead').textContent = (LR[i].sub || '이것') + ' 금액만 말하세요'; $('lHint').textContent = '예) 오천원'; $('lDot').style.opacity = '1'; recOn(true); Android.ask('', 'ko-KR'); } });
