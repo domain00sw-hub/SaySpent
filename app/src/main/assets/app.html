@@ -194,18 +194,18 @@ button{font-family:inherit;cursor:pointer}
 (function(){
 const $ = id => document.getElementById(id);
 const CATS = [   // 2026-12-06: 예상되는 항목 전부 · 위에서부터 먼저 맞는 항목으로
-  ['식비','#E8F7EF','#15803D',/(점심|저녁|아침|밥|식당|치킨|피자|김밥|국밥|찌개|짜장|짬뽕|고기|삼겹|족발|보쌈|떡볶이|라면|분식|햄버거|맥도날드|버거킹|롯데리아|버거|배달|배민|요기요|쿠팡이츠|식사|회식|국수|냉면|초밥|회|돈까스|중국집|한식|일식|양식|도시락|샌드위치|해장국|설렁탕|칼국수)/],
-  ['카페·간식','#FFF0E6','#C2410C',/(스벅|스타벅스|커피|카페|이디야|투썸|메가|빽다방|컴포즈|라떼|아메리카노|빵|베이커리|파리바게뜨|뚜레쥬르|케이크|디저트|아이스크림|베라|배스킨|과자|간식|음료|주스|빙수|도넛|던킨)/],
+  ['식비','#E8F7EF','#15803D',/(짜장면|짬뽕|탕수육|돈까스|돈가스|냉면|칼국수|순대|순댓국|해장국|감자탕|설렁탕|곰탕|갈비|불고기|비빔밥|백반|한식|중식|일식|양식|초밥|스시|파스타|스테이크|샐러드|샌드위치|서브웨이|도시락|배달|배민|요기요|쿠팡이츠|쌀국수|마라탕|훠궈|부대찌개|김치찌개|된장찌개|제육|닭갈비|찜닭|곱창|막창|라볶이|김밥천국|본죽|죽|점심|저녁|아침|밥|식당|치킨|피자|김밥|국밥|찌개|짜장|짬뽕|고기|삼겹|족발|보쌈|떡볶이|라면|분식|햄버거|맥도날드|버거킹|롯데리아|버거|배달|배민|요기요|쿠팡이츠|식사|회식|국수|냉면|초밥|돈까스|중국집|한식|일식|양식|도시락|샌드위치|해장국|설렁탕|칼국수)/],
+  ['카페·간식','#FFF0E6','#C2410C',/(카푸치노|에스프레소|모카|프라푸치노|스무디|버블티|공차|밀크티|녹차|와플|마카롱|도넛|던킨|크리스피|붕어빵|호떡|아이스크림|배스킨|설빙|빙수|과자 사|스벅|스타벅스|커피|카페|이디야|투썸|메가|빽다방|컴포즈|라떼|아메리카노|빵|베이커리|파리바게뜨|뚜레쥬르|케이크|디저트|아이스크림|베라|배스킨|과자|간식|음료|주스|빙수|도넛|던킨)/],
   ['술·유흥','#FDE8EE','#BE185D',/(술|맥주|소주|와인|막걸리|양주|호프|포차|이자카야|바에서|노래방|룸|클럽|당구|피시방|PC방)/],
-  ['장보기','#FEF3C7','#A16207',/(생선|수산|횟감|고등어|갈치|오징어|새우|조개|정육|소고기|돼지고기|닭고기|반찬|김치|과자|두부|양파|대파|마늘|감자|고구마|사과|배추|마트|장보기|장 봤|장봤|이마트|홈플러스|롯데마트|코스트코|트레이더스|하나로|노브랜드|시장|채소|야채|과일|우유|계란|두부|고기 샀|쌀|반찬|식재료|마켓컬리|컬리|오아시스)/],
+  ['장보기','#FEF3C7','#A16207',/(콩나물|숙주|시금치|상추|깻잎|오이|호박|애호박|당근|버섯|파프리카|토마토|양배추|브로콜리|미역|멸치|어묵|햄|소시지|치즈|요거트|요구르트|버터|밀가루|설탕|소금|간장|된장|고추장|식용유|참기름|라면|국수|쌀|잡곡|바나나|딸기|귤|포도|수박|참외|복숭아|키위|오렌지|레몬|닭|삼겹살 샀|목살|한우|돼지|떡|빵가루|냉동|만두|계란|달걀|생수|물 샀|음료|주스|콜라|사이다|생선|수산|횟감|고등어|갈치|오징어|새우|조개|정육|소고기|돼지고기|닭고기|반찬|김치|과자|두부|양파|대파|마늘|감자|고구마|사과|배추|마트|장보기|장 봤|장봤|이마트|홈플러스|롯데마트|코스트코|트레이더스|하나로|노브랜드|시장|채소|야채|과일|우유|계란|두부|고기 샀|쌀|반찬|식재료|마켓컬리|컬리|오아시스)/],
   ['편의점','#ECFCCB','#4D7C0F',/(편의점|GS25|지에스|CU|씨유|세븐일레븐|이마트24|미니스톱)/],
-  ['교통','#E9F0FF','#1D4ED8',/(택시|버스|지하철|기차|KTX|SRT|전철|교통카드|티머니|카카오T|따릉이|킥보드|비행기|항공|고속버스|시외버스)/],
+  ['교통','#E9F0FF','#1D4ED8',/(택시비|버스비|차비|교통비|고속도로|택시|버스|지하철|기차|KTX|SRT|전철|교통카드|티머니|카카오T|따릉이|킥보드|비행기|항공|고속버스|시외버스)/],
   ['자동차','#E0E7FF','#4338CA',/(내차|내 차|차에|주유|기름|휘발유|휘발류|휘발이|경유|충전|톨게이트|통행료|하이패스|주차|세차|정비|엔진오일|타이어|자동차|차 수리|카센터|자동차보험)/],
-  ['쇼핑','#F3E8FF','#7E22CE',/(쇼핑|옷|신발|가방|쿠팡|다이소|올리브영|화장품|무신사|지그재그|백화점|아울렛|장난감|문구|전자제품|가전|노트북|핸드폰 샀|이어폰|액세서리|시계|안경|11번가|지마켓|G마켓|옥션|네이버쇼핑|알리|테무)/],
+  ['쇼핑','#F3E8FF','#7E22CE',/(티셔츠|바지|청바지|원피스|자켓|패딩|코트|양말|속옷|모자|안경|시계|운동화|구두|슬리퍼|지갑|향수|립스틱|선크림|다이소|이케아|11번가|지마켓|옥션|알리|테무|쇼핑|옷|신발|가방|쿠팡|다이소|올리브영|화장품|무신사|지그재그|백화점|아울렛|장난감|문구|전자제품|가전|노트북|핸드폰 샀|이어폰|액세서리|시계|안경|11번가|지마켓|G마켓|옥션|네이버쇼핑|알리|테무)/],
   ['생활용품','#E6F6F8','#0E7490',/(생필품|휴지|세제|샴푸|치약|칫솔|청소|주방|그릇|수건|이불|생활용품|건전지|전구|철물)/],
   ['주거·관리비','#F1F5F9','#334155',/(관리비|월세|전세|이자|대출|전기|가스|수도|난방|도시가스|전기세|수도세|인테리어|수리|이사)/],
   ['통신·구독','#EEF2FF','#3730A3',/(통신|핸드폰 요금|휴대폰 요금|요금제|인터넷|티비|IPTV|넷플릭스|유튜브|디즈니|티빙|웨이브|쿠팡플레이|멜론|지니|스포티파이|구독|애플|구글 플레이|앱 결제|클라우드)/],
-  ['의료·건강','#FEE2E2','#B91C1C',/(병원|의원|약국|약|치과|한의원|안과|피부과|검진|건강검진|진료|수술|입원|영양제|비타민|안약|마스크|정형외과|내과|소아과)/],
+  ['의료·건강','#FEE2E2','#B91C1C',/(감기약|진통제|파스|밴드|한약|물리치료|병원|의원|약국|약|치과|한의원|안과|피부과|검진|건강검진|진료|수술|입원|영양제|비타민|안약|마스크|정형외과|내과|소아과)/],
   ['운동','#DCFCE7','#166534',/(헬스|피티|PT|필라테스|요가|수영|골프|테니스|배드민턴|등산|운동|스크린|체육관|클라이밍|볼링)/],
   ['미용','#FCE7F3','#9D174D',/(미용실|헤어|커트|컷트|파마|염색|네일|피부관리|마사지|왁싱|이발|바버)/],
   ['교육','#E0F2FE','#0369A1',/(학원|과외|학원비|교재|책|도서|강의|수업|학교|등록금|수강|인강|자격증|시험)/],
@@ -250,13 +250,18 @@ function koNum(s){
 }
 function amounts(t){
   const out = [], re = /((?:\d[\d,\.]*|[일이삼사오육칠팔구십백천만한두세네]|다섯|여섯|일곱|여덟|아홉|\s)+)\s*원/g; let m;
-  while ((m = re.exec(t))){ const v = koNum(m[1]); if (v > 0) out.push({ v, at: m.index }); }
+  while ((m = re.exec(t))){ let n = m[1], at = m.index;
+    while (n && at > 0 && /[가-힣]/.test(t[at - 1]) && /^[가-힣]/.test(n)){ n = n.slice(1); at++; }   // "탕수육 이만원"의 '육'은 숫자가 아님
+    const sp = n.match(/^\s*/)[0].length; n = n.slice(sp); at += sp;
+    const v = koNum(n); if (v > 0) out.push({ v, at }); }
   return out;
 }
 // 대화에서 대항목 · 소항목 · 금액만 뽑기 (여러 개 말해도 줄마다 따로)
 const BRAND = /(스타벅스|스벅|이디야|투썸|메가커피|빽다방|컴포즈|파리바게뜨|뚜레쥬르|베스킨|배스킨|맥도날드|버거킹|롯데리아|이마트24|이마트|홈플러스|롯데마트|코스트코|트레이더스|노브랜드|쿠팡이츠|쿠팡|배민|다이소|올리브영|무신사|GS25|CU|세븐일레븐|넷플릭스|유튜브|CGV|메가박스|카카오T)/;
 const FILL = /^(어|음|아|그|저기|있잖아|오늘|어제|그저께|그제|나|내가|우리|저|제가|친구|친구랑|와이프랑|아내랑|남편이랑|가족이랑|애들|그리고|그다음|다음에|또|하고|랑|이랑|에서|정도|쯤|약|한|좀|그냥|아까|방금|점심에|저녁에|아침에|원어치|썼어|썼고|샀어|샀고|먹었어|먹었고|냈어|결제|했어|했고|들었어|나왔어|총|전부|다|이|그|저기|거기)$/;
-const catFind = t => { for (const c of CATS) if (c[3] && c[3].test(t)) return c[0]; return null; };
+let LEARN = load('ss.learn', {});   // 고친 분류를 기억 (단어 → 대항목)
+const catFind = t => { for (const w in LEARN) if (w && t.indexOf(w) >= 0) return LEARN[w]; for (const c of CATS) if (c[3] && c[3].test(t)) return c[0]; return null; };
+function learn(rows){ rows.forEach(r => { [r.item, r.sub].forEach(w => { w = (w || '').trim(); if (w.length >= 2 && r.cat && r.cat !== '기타' && r._fix) LEARN[w] = r.cat; }); }); save('ss.learn', LEARN); }
 function subOf(seg){
   const br = seg.match(BRAND); if (br) return br[1] === '스벅' ? '스타벅스' : br[1];
   const at = seg.match(/([가-힣A-Za-z0-9]+?)(?:에서|서)\s/); if (at && !FILL.test(at[1])) return at[1];
@@ -269,7 +274,7 @@ function itemOf(seg, store){
   const key = store === '스타벅스' && seg.indexOf('스타벅스') < 0 ? '스벅' : store, at = seg.indexOf(key); if (at < 0) return '';
   const rest = seg.slice(at + key.length).replace(/^(에서|서|에|가서|가|에서는)/, ' ');
   const w = rest.replace(/[0-9][0-9,\.]*\s*(만|천)?\s*원.*$|(?<![가-힣])[일이삼사오육칠팔구십백천만]+\s*원.*$/g, ' ').replace(/(으로|로|를|을|은|는|이랑|랑|하고|도)(?=\s|$)/g, ' ').split(/\s+/)
-    .filter(x => x && x.length >= 2 && !FILL.test(x) && !/(고|서|어|었|았|함|음|요|다|지|네|게)$/.test(x) && !/^([0-9]+|[한두세네]|다섯|여섯|열)\s*(잔|개|마리|병|봉지?|팩|캔|장|인분)$/.test(x) && !/^[일이삼사오육칠팔구십백천만]+$/.test(x));
+    .filter(x => x && x.length >= 2 && !FILL.test(x) && !/(고|서|어|었|았|음|요|다|지|네|게|켜|해|봐|줘)$/.test(x) && !/^([0-9]+|[한두세네]|다섯|여섯|열)\s*(잔|개|마리|병|봉지?|팩|캔|장|인분)$/.test(x) && !/^[일이삼사오육칠팔구십백천만]+$/.test(x));
   return w.join(' ');
 }
 function parseAll(t){
@@ -435,7 +440,7 @@ function lParse(t){ t = (t || '').replace(/휘발류|휘발이/g, '휘발유'); 
     let tail = raw.replace(/^\s*(어치|치|짜리|정도|쯤|씩|에|을|를|으로|로|이|가)/, ' ');
     tail = tail.replace(/[,\.]|그리고|하고/g, ' ').replace(/[가-힣]*(샀|썼|냈|했|먹었|마셨|탔|들었|나왔|줬|넣었|결제|계산|지불|보냈)[가-힣]*/g, ' ').trim();
     if (tail.length >= 2){ const sub = subOf(tail + ' '), cat = catFind(tail);
-      const verb = sub && (/(고|서|어|었|았|함|음|요|다|지|네|게)$/.test(sub) || /^(사|주고|가서|와서|봤|장|돈|카드|현금)$/.test(sub));
+      const verb = sub && (/(고|서|어|었|았|음|요|다|지|네|게|켜|해|봐|줘)$/.test(sub) || /^(사|주고|가서|와서|봤|장|돈|카드|현금)$/.test(sub));
       if ((sub && sub.length >= 2 && !verb) || cat){ const lr = R[R.length - 1];
         if (lr && lr.amt && (amtFirst || !lr.sub || FILL.test(lr.sub))){ lr.sub = sub || cat; if (cat && (lr.cat === '기타' || !lr.cat)) lr.cat = cat; else if (cat) lr.cat = cat; }   // "만원짜리 피자" → 피자 10,000
         else R.push({ cat: cat || '기타', sub: sub || cat, amt: 0, memo: '' }); } } }
@@ -463,7 +468,7 @@ function review(t, talk){ $('lText').value = t; LR = lParse(t); $('lSheet').clas
 $('lText').addEventListener('input', () => { if (!lRev) return; LR = lParse($('lText').value); lMode(true); lPaint(); });
 $('lCards').addEventListener('input', e => { const c = e.target.closest('.lc'); if (!c) return; if (e.target.classList.contains('nmi')){ LR[+c.dataset.i].sub = e.target.value; return; } if (e.target.classList.contains('itm')){ LR[+c.dataset.i].item = e.target.value; return; } if (e.target.classList.contains('chs')) return; const v = parseInt(e.target.value.replace(/\D/g, '')) || 0; LR[+c.dataset.i].amt = v;
   c.classList.toggle('miss', !v); const tot = LR.reduce((s, r) => s + (r.amt || 0), 0); $('lSum').textContent = won(tot); });
-$('lCards').addEventListener('change', e => { const c = e.target.closest('.lc'); if (c && e.target.classList.contains('chs')) LR[+c.dataset.i].cat = e.target.value; if (!e.target.classList.contains('nmi') && !e.target.classList.contains('itm')) lPaint(); });
+$('lCards').addEventListener('change', e => { const c = e.target.closest('.lc'); if (c && e.target.classList.contains('chs')){ LR[+c.dataset.i].cat = e.target.value; LR[+c.dataset.i]._fix = true; } if (!e.target.classList.contains('nmi') && !e.target.classList.contains('itm')) lPaint(); });
 $('lCards').addEventListener('click', e => { const c = e.target.closest('.lc'); if (!c) return; const i = +c.dataset.i;
   if (e.target.closest('.x')){ LR.splice(i, 1); lMode(true); lPaint(); }
   else if (e.target.closest('.mk') && window.Android && Android.ask){ amtIdx = i; $('lHead').textContent = (LR[i].sub || '이것') + ' 금액만 말하세요'; $('lHint').textContent = '예) 오천원'; $('lDot').style.opacity = '1'; recOn(true); Android.ask('', 'ko-KR'); } });
@@ -479,7 +484,7 @@ $('lOk').onclick = () => {
   if (mode === 'cart'){ const t = $('lText').value.trim(); $('lSheet').classList.remove('on'); if (t) cartAdd(t); return; }
   if (!LR.length){ toast('정리된 항목이 없어요'); return; }
   if (LR.some(r => !r.amt)){ toast('빨간 칸 금액을 넣거나 ✕로 빼 주세요'); return; }
-  saveRows(LR, LD || sel, $('lText').value.trim(), null); $('lSheet').classList.remove('on'); };
+  learn(LR); saveRows(LR, LD || sel, $('lText').value.trim(), null); $('lSheet').classList.remove('on'); };
 $('lDone').onclick = () => { if (window.Android && Android.done) Android.done(); };
 $('lCancel').onclick = () => { recOn(false); if (window.Android && Android.cancel) Android.cancel(); $('lSheet').classList.remove('on'); };
 $('micBtn').onclick = () => listen(cur === 'sCart' ? 'cart' : 'spend');
