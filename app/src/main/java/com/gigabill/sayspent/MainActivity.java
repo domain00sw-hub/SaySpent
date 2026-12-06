@@ -2,7 +2,10 @@ package com.gigabill.sayspent;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.ResolveInfo;
+import java.util.List;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.media.AudioManager;
@@ -97,12 +100,20 @@ public class MainActivity extends Activity {
         if (!active) return;
         try {
             if (rec != null) { rec.destroy(); rec = null; }
-            rec = SpeechRecognizer.createSpeechRecognizer(this);
+            ComponentName g = googleService();   // 처음 구글 음성 창과 같은 '구글' 인식기를 씀 (폰 기본 인식기는 한국어 금액을 잘 틀림)
+            rec = g != null ? SpeechRecognizer.createSpeechRecognizer(this, g) : SpeechRecognizer.createSpeechRecognizer(this);
             rec.setRecognitionListener(listener);
             Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
             i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
+            i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false);
+            i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                ArrayList<String> bias = new ArrayList<>(java.util.Arrays.asList("원", "만원", "천원", "만 원", "천 원", "백원", "반반", "썼어", "샀어", "결제", "스타벅스", "이마트", "쿠팡", "편의점", "택시", "점심", "저녁", "끝"));
+                i.putExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, bias);
+            }
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 4000);
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 4000);
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 6000);
@@ -114,6 +125,21 @@ public class MainActivity extends Activity {
         if (!active) return;
         if (System.currentTimeMillis() - startedAt > 3 * 60 * 1000) { stopListen(true); return; }   // 3분 넘으면 알아서 마무리
         ui.postDelayed(this::startOnce, ms);
+    }
+
+    // 후보 여러 개 중 금액(숫자·원·만·천)이 들어간 것을 먼저 고름
+    private static String best(ArrayList<String> r) {
+        if (r == null || r.isEmpty()) return "";
+        for (String c : r) if (c != null && c.matches(".*([0-9]|원|만|천).*")) return c;
+        return r.get(0);
+    }
+
+    private ComponentName googleService() {
+        try {
+            List<ResolveInfo> L = getPackageManager().queryIntentServices(new Intent("android.speech.RecognitionService"), 0);
+            for (ResolveInfo ri : L) if (ri.serviceInfo != null && ri.serviceInfo.packageName.startsWith("com.google.android")) return new ComponentName(ri.serviceInfo.packageName, ri.serviceInfo.name);
+        } catch (Exception ignored) {}
+        return null;
     }
 
     private static final java.util.regex.Pattern END = java.util.regex.Pattern.compile("\\s*(끝|끝이야|끝났어|완료|그만|엔드|end|End|END)[.!]?\\s*$");
@@ -143,8 +169,7 @@ public class MainActivity extends Activity {
             if (END.matcher(p).find()) { /* 결과에서 처리 */ }
         }
         public void onResults(Bundle b) {
-            ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-            String p = r != null && !r.isEmpty() ? r.get(0) : "";
+            String p = best(b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION));
             boolean end = END.matcher(p).find();
             if (end) p = END.matcher(p).replaceAll("");
             if (!p.trim().isEmpty()) { if (acc.length() > 0) acc.append(' '); acc.append(p.trim()); }
