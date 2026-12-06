@@ -1,10 +1,17 @@
 package com.gigabill.sayspent;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.media.AudioManager;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
@@ -13,11 +20,19 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 import java.util.ArrayList;
-import java.util.Locale;
 
 public class MainActivity extends Activity {
-    private static final int REQ_VOICE = 7;
+    private static final int REQ_MIC = 8;
     private WebView web;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+
+    // 길게 듣기: 말이 끊겨도 '완료'를 누르거나 "끝"이라고 말할 때까지 계속 들어요
+    private SpeechRecognizer rec;
+    private boolean active = false;
+    private final StringBuilder acc = new StringBuilder();
+    private long startedAt = 0;
+    private String lang = "ko-KR";
+    private boolean muted = false;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -45,41 +60,135 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {}
     }
 
+    private void js(String code) { ui.post(() -> web.evaluateJavascript(code, null)); }
+    private static String q(String t) { return t == null ? "null" : "\"" + t.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ") + "\""; }
+
+    // 다시 들을 때마다 '띵' 소리가 나지 않게 잠깐 소리 줄이기
+    private void mute(boolean on) {
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            int d = on ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE;
+            if (on == muted) return;
+            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, d, 0);
+            am.adjustStreamVolume(AudioManager.STREAM_SYSTEM, d, 0);
+            muted = on;
+        } catch (Exception ignored) {}
+    }
+
+    private void beginListen() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+            return;
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            Toast.makeText(this, "이 폰에서 음성 인식을 쓸 수 없어요. 연필 버튼으로 써 주세요", Toast.LENGTH_LONG).show();
+            js("window.onVoiceState && window.onVoiceState('off')");
+            return;
+        }
+        acc.setLength(0);
+        active = true;
+        startedAt = System.currentTimeMillis();
+        mute(true);
+        js("window.onVoiceState && window.onVoiceState('on')");
+        startOnce();
+    }
+
+    private void startOnce() {
+        if (!active) return;
+        try {
+            if (rec != null) { rec.destroy(); rec = null; }
+            rec = SpeechRecognizer.createSpeechRecognizer(this);
+            rec.setRecognitionListener(listener);
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 4000);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 4000);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 6000);
+            rec.startListening(i);
+        } catch (Exception e) { restartSoon(400); }
+    }
+
+    private void restartSoon(long ms) {
+        if (!active) return;
+        if (System.currentTimeMillis() - startedAt > 3 * 60 * 1000) { stopListen(true); return; }   // 3분 넘으면 알아서 마무리
+        ui.postDelayed(this::startOnce, ms);
+    }
+
+    private static final java.util.regex.Pattern END = java.util.regex.Pattern.compile("\\s*(끝|끝이야|끝났어|완료|그만|엔드|end|End|END)[.!]?\\s*$");
+
+    private void stopListen(boolean deliver) {
+        active = false;
+        ui.removeCallbacksAndMessages(null);
+        try { if (rec != null) { rec.cancel(); rec.destroy(); } } catch (Exception ignored) {}
+        rec = null;
+        mute(false);
+        String t = acc.toString().trim();
+        js("window.onVoiceState && window.onVoiceState('off')");
+        if (deliver && !t.isEmpty()) js("window.onVoice && window.onVoice(" + q(t) + ")");
+    }
+
+    private final RecognitionListener listener = new RecognitionListener() {
+        public void onReadyForSpeech(Bundle b) {}
+        public void onBeginningOfSpeech() {}
+        public void onRmsChanged(float v) { js("window.onVoiceLevel && window.onVoiceLevel(" + v + ")"); }
+        public void onBufferReceived(byte[] b) {}
+        public void onEndOfSpeech() {}
+        public void onEvent(int t, Bundle b) {}
+        public void onPartialResults(Bundle b) {
+            ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+            String p = r != null && !r.isEmpty() ? r.get(0) : "";
+            js("window.onVoicePartial && window.onVoicePartial(" + q((acc + " " + p).trim()) + ")");
+            if (END.matcher(p).find()) { /* 결과에서 처리 */ }
+        }
+        public void onResults(Bundle b) {
+            ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+            String p = r != null && !r.isEmpty() ? r.get(0) : "";
+            boolean end = END.matcher(p).find();
+            if (end) p = END.matcher(p).replaceAll("");
+            if (!p.trim().isEmpty()) { if (acc.length() > 0) acc.append(' '); acc.append(p.trim()); }
+            js("window.onVoicePartial && window.onVoicePartial(" + q(acc.toString()) + ")");
+            if (end) stopListen(true); else restartSoon(150);
+        }
+        public void onError(int err) {
+            if (!active) return;
+            if (err == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { stopListen(false); return; }
+            restartSoon(err == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? 600 : 200);   // 조용해서 끊겨도 다시 들어요
+        }
+    };
+
     class Bridge {
         @JavascriptInterface
         public void setBar(final String hex, final boolean light) { runOnUiThread(() -> MainActivity.this.setBar(hex, light)); }
 
         @JavascriptInterface
-        public void listen(final String lang) {
-            runOnUiThread(() -> {
-                Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang == null || lang.isEmpty() ? Locale.getDefault().toLanguageTag() : lang);
-                i.putExtra(RecognizerIntent.EXTRA_PROMPT, "어디에 얼마 썼는지 말해 주세요");
-                try { startActivityForResult(i, REQ_VOICE); }
-                catch (Exception e) { Toast.makeText(MainActivity.this, "이 폰에서 음성 입력을 찾을 수 없어요", Toast.LENGTH_LONG).show(); web.evaluateJavascript("window.onVoice && window.onVoice(null)", null); }
-            });
-        }
+        public void listen(final String l) { runOnUiThread(() -> { lang = l == null || l.isEmpty() ? "ko-KR" : l; beginListen(); }); }
+
+        @JavascriptInterface
+        public void done() { runOnUiThread(() -> stopListen(true)); }      // '완료' 버튼
+
+        @JavascriptInterface
+        public void cancel() { runOnUiThread(() -> stopListen(false)); }   // '취소' 버튼
 
         @JavascriptInterface
         public void toast(final String msg) { runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show()); }
     }
 
     @Override
-    protected void onActivityResult(int req, int res, Intent data) {
-        super.onActivityResult(req, res, data);
-        if (req != REQ_VOICE) return;
-        String text = null;
-        if (res == RESULT_OK && data != null) {
-            ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-            if (r != null && !r.isEmpty()) text = r.get(0);
-        }
-        String js = text == null ? "null" : ("\"" + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ") + "\"");
-        web.evaluateJavascript("window.onVoice && window.onVoice(" + js + ")", null);
+    public void onRequestPermissionsResult(int req, String[] p, int[] g) {
+        super.onRequestPermissionsResult(req, p, g);
+        if (req != REQ_MIC) return;
+        if (g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED) beginListen();
+        else { Toast.makeText(this, "마이크를 허용해야 말로 기록할 수 있어요", Toast.LENGTH_LONG).show(); js("window.onVoiceState && window.onVoiceState('off')"); }
     }
 
     @Override
+    protected void onPause() { super.onPause(); if (active) stopListen(true); }
+
+    @Override
     public void onBackPressed() {
+        if (active) { stopListen(false); return; }
         web.evaluateJavascript("window.onBack ? window.onBack() : false", v -> {
             if (!"true".equals(v)) MainActivity.super.onBackPressed();
         });

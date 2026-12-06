@@ -122,8 +122,17 @@ button{font-family:inherit;cursor:pointer}
     <div class="f"><label>날짜</label><input id="fDate" type="date"></div>
   </div>
   <div class="f"><label>항목</label><div class="chips" id="fCat"></div></div>
-  <div class="f"><label>메모</label><input id="fMemo" placeholder="예: 친구랑 반반"></div>
+  <div class="f"><label>메모</label><div style="display:flex;gap:8px"><input id="fMemo" placeholder="예: 친구랑 반반" style="flex:1"><button id="memoMic" class="rnd" style="width:46px;height:46px" aria-label="메모 말로 쓰기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2683A" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></div>
   <div class="btns"><button class="btn del" id="fDel">지우기</button><button class="btn" id="fCancel">닫기</button><button class="btn pri" id="fSave">저장</button></div>
+</div></div>
+
+<!-- 듣는 중 (완료를 누르거나 "끝"이라고 말할 때까지) -->
+<div class="sheet" id="lSheet" style="background:#15171Cf2;align-items:stretch"><div style="flex:1;display:flex;flex-direction:column;padding:28px 20px 24px;gap:18px;color:#fff">
+  <div style="text-align:center;font-size:15px;color:#C9CDD5" id="lHead">듣고 있어요</div>
+  <div style="display:flex;justify-content:center;padding:10px 0"><div id="lDot" style="width:104px;height:104px;border-radius:52px;background:#F2683A;display:flex;align-items:center;justify-content:center;transition:box-shadow .12s"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div></div>
+  <div style="text-align:center;font-size:13.5px;color:#9AA0AB;line-height:1.6">천천히 생각하면서 말해도 돼요.<br>다 말했으면 <b style="color:#fff">완료</b>를 누르거나 <b style="color:#fff">"끝"</b>이라고 말하세요.</div>
+  <div id="lText" style="flex:1;min-height:80px;background:#22252C;border-radius:16px;padding:16px;font-size:19px;line-height:1.55;font-weight:500;overflow-y:auto"></div>
+  <div class="btns"><button class="btn" id="lCancel" style="background:transparent;color:#fff;border-color:#3A3F4A">취소</button><button class="btn pri" id="lDone">완료</button></div>
 </div></div>
 
 <!-- 글로 쓰기 -->
@@ -136,16 +145,33 @@ button{font-family:inherit;cursor:pointer}
 <script>
 (function(){
 const $ = id => document.getElementById(id);
-const CATS = [
-  ['식비','#E8F7EF','#15803D',/(점심|저녁|아침|밥|식당|치킨|피자|김밥|국밥|찌개|짜장|짬뽕|고기|삼겹|족발|떡볶이|라면|분식|햄버거|맥도날드|버거|배달|식사|회식|국수|냉면)/],
-  ['카페','#FFF0E6','#C2410C',/(스벅|스타벅스|커피|카페|이디야|투썸|메가|빽다방|컴포즈|라떼|아메리카노|빵|베이커리|파리바게뜨|케이크|디저트)/],
-  ['장보기','#FEF3C7','#A16207',/(마트|장보기|장 봤|장봤|이마트|홈플러스|롯데마트|코스트코|편의점|GS|CU|세븐|채소|과일|우유|계란|두부)/],
-  ['교통','#E9F0FF','#1D4ED8',/(택시|버스|지하철|기차|KTX|주유|기름|톨게이트|주차|교통|카카오T)/],
-  ['쇼핑','#F3E8FF','#7E22CE',/(쇼핑|옷|신발|쿠팡|다이소|올리브영|화장품|가방|무신사|백화점)/],
-  ['생활','#E6F6F8','#0E7490',/(병원|약국|약|미용실|세탁|관리비|전기|가스|통신|핸드폰|보험|월세)/],
+const CATS = [   // 2026-12-06: 예상되는 항목 전부 · 위에서부터 먼저 맞는 항목으로
+  ['식비','#E8F7EF','#15803D',/(점심|저녁|아침|밥|식당|치킨|피자|김밥|국밥|찌개|짜장|짬뽕|고기|삼겹|족발|보쌈|떡볶이|라면|분식|햄버거|맥도날드|버거킹|롯데리아|버거|배달|배민|요기요|쿠팡이츠|식사|회식|국수|냉면|초밥|회|돈까스|중국집|한식|일식|양식|도시락|샌드위치|해장국|설렁탕|칼국수)/],
+  ['카페·간식','#FFF0E6','#C2410C',/(스벅|스타벅스|커피|카페|이디야|투썸|메가|빽다방|컴포즈|라떼|아메리카노|빵|베이커리|파리바게뜨|뚜레쥬르|케이크|디저트|아이스크림|베라|배스킨|과자|간식|음료|주스|빙수|도넛|던킨)/],
+  ['술·유흥','#FDE8EE','#BE185D',/(술|맥주|소주|와인|막걸리|양주|호프|포차|이자카야|바에서|노래방|룸|클럽|당구|피시방|PC방)/],
+  ['장보기','#FEF3C7','#A16207',/(마트|장보기|장 봤|장봤|이마트|홈플러스|롯데마트|코스트코|트레이더스|하나로|노브랜드|시장|채소|야채|과일|우유|계란|두부|고기 샀|쌀|반찬|식재료|마켓컬리|컬리|오아시스)/],
+  ['편의점','#ECFCCB','#4D7C0F',/(편의점|GS25|지에스|CU|씨유|세븐일레븐|이마트24|미니스톱)/],
+  ['교통','#E9F0FF','#1D4ED8',/(택시|버스|지하철|기차|KTX|SRT|전철|교통카드|티머니|카카오T|따릉이|킥보드|비행기|항공|고속버스|시외버스)/],
+  ['자동차','#E0E7FF','#4338CA',/(주유|기름|휘발유|경유|충전|톨게이트|통행료|하이패스|주차|세차|정비|엔진오일|타이어|자동차|차 수리|카센터|자동차보험)/],
+  ['쇼핑','#F3E8FF','#7E22CE',/(쇼핑|옷|신발|가방|쿠팡|다이소|올리브영|화장품|무신사|지그재그|백화점|아울렛|장난감|문구|전자제품|가전|노트북|핸드폰 샀|이어폰|액세서리|시계|안경|11번가|지마켓|G마켓|옥션|네이버쇼핑|알리|테무)/],
+  ['생활용품','#E6F6F8','#0E7490',/(생필품|휴지|세제|샴푸|치약|칫솔|청소|주방|그릇|수건|이불|생활용품|건전지|전구|철물)/],
+  ['주거·관리비','#F1F5F9','#334155',/(관리비|월세|전세|이자|대출|전기|가스|수도|난방|도시가스|전기세|수도세|인테리어|수리|이사)/],
+  ['통신·구독','#EEF2FF','#3730A3',/(통신|핸드폰 요금|휴대폰 요금|요금제|인터넷|티비|IPTV|넷플릭스|유튜브|디즈니|티빙|웨이브|쿠팡플레이|멜론|지니|스포티파이|구독|애플|구글 플레이|앱 결제|클라우드)/],
+  ['의료·건강','#FEE2E2','#B91C1C',/(병원|의원|약국|약|치과|한의원|안과|피부과|검진|건강검진|진료|수술|입원|영양제|비타민|안약|마스크|정형외과|내과|소아과)/],
+  ['운동','#DCFCE7','#166534',/(헬스|피티|PT|필라테스|요가|수영|골프|테니스|배드민턴|등산|운동|스크린|체육관|클라이밍|볼링)/],
+  ['미용','#FCE7F3','#9D174D',/(미용실|헤어|커트|컷트|파마|염색|네일|피부관리|마사지|왁싱|이발|바버)/],
+  ['교육','#E0F2FE','#0369A1',/(학원|과외|학원비|교재|책|도서|강의|수업|학교|등록금|수강|인강|자격증|시험)/],
+  ['육아','#FFF7ED','#C2410C',/(기저귀|분유|아기|아이|유치원|어린이집|키즈|육아|이유식|돌봄)/],
+  ['반려동물','#FEF9C3','#854D0E',/(강아지|고양이|사료|간식 샀|동물병원|애견|반려|펫|모래)/],
+  ['문화·여가','#EDE9FE','#6D28D9',/(영화|CGV|메가박스|롯데시네마|공연|콘서트|뮤지컬|전시|박물관|미술관|놀이공원|게임|만화|웹툰|취미|사진|티켓)/],
+  ['여행·숙박','#CCFBF1','#0F766E',/(여행|호텔|모텔|숙소|펜션|에어비앤비|리조트|캠핑|입장료|면세점|환전|관광)/],
+  ['경조사·선물','#FFE4E6','#BE123C',/(축의금|부조|조의금|결혼식|장례|돌잔치|선물|꽃|생일|용돈|세뱃돈|기념일)/],
+  ['보험·세금','#E2E8F0','#1E293B',/(보험|세금|국민연금|건강보험|자동차세|재산세|소득세|부가세|과태료|벌금|수수료)/],
+  ['기부','#F0FDF4','#15803D',/(기부|후원|헌금|십일조|헌혈|봉사)/],
+  ['사업','#F5F5F4','#44403C',/(사업|거래처|업무|사무실|비품|출장|접대|광고|택배비|인쇄)/],
   ['기타','#EEF0F3','#4B5160',null]
 ];
-const catOf = n => CATS.find(c => c[0] === n) || CATS[CATS.length - 1];
+const catOf = n => CATS.find(c => c[0] === (n === '카페' ? '카페·간식' : n === '생활' ? '생활용품' : n)) || CATS[CATS.length - 1];   // 예전 항목 이름도 그대로 보이게
 const won = n => (Math.round(n) || 0).toLocaleString('ko-KR') + '원';
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
@@ -289,13 +315,21 @@ let cur = 'sCal';
 function go(s){ cur = s; document.querySelectorAll('.scr').forEach(x => x.classList.toggle('on', x.id === s)); [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.s === s));
   $('act').style.display = s === 'sHis' ? 'none' : ''; $('micLb').textContent = s === 'sCart' ? '말로 담기' : '말로 기록하기'; if (s === 'sHis') paintHis(); if (s === 'sCart') paintCart(); }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.s); });
-$('micBtn').onclick = () => { mode = cur === 'sCart' ? 'cart' : 'spend'; if (window.Android && Android.listen) Android.listen('ko-KR'); else $('typeBtn').onclick(); };
+function listen(m){ mode = m; $('lHead').textContent = m === 'cart' ? '담은 물건과 가격을 말하세요' : m === 'memo' ? '메모를 말하세요' : '어디에 얼마 썼는지 말하세요'; $('lText').textContent = '';
+  if (window.Android && Android.listen){ $('lSheet').classList.add('on'); Android.listen('ko-KR'); } else $('typeBtn').onclick(); }
+$('micBtn').onclick = () => listen(cur === 'sCart' ? 'cart' : 'spend');
+$('memoMic').onclick = () => listen('memo');
+$('lDone').onclick = () => { if (window.Android && Android.done) Android.done(); };
+$('lCancel').onclick = () => { if (window.Android && Android.cancel) Android.cancel(); $('lSheet').classList.remove('on'); };
+window.onVoicePartial = t => { $('lText').textContent = t || ''; };
+window.onVoiceState = st => { if (st === 'off') $('lSheet').classList.remove('on'); };
+window.onVoiceLevel = v => { const g = Math.max(0, Math.min(30, (v + 2) * 2.5)); $('lDot').style.boxShadow = `0 0 0 ${g}px #F2683A44`; };
 $('typeBtn').onclick = () => { mode = cur === 'sCart' ? 'cart' : 'spend'; $('tIn').placeholder = mode === 'cart' ? '우유 3천원 계란 6900원' : '오늘 친구랑 스벅에서 만원 썼어, 반반 내서 5천원 듬'; $('tIn').value = ''; $('tSheet').classList.add('on'); setTimeout(() => $('tIn').focus(), 50); };
 $('tCancel').onclick = () => $('tSheet').classList.remove('on');
 $('tOk').onclick = () => { const v = $('tIn').value.trim(); $('tSheet').classList.remove('on'); if (v) handle(v); };
-function handle(t){ if (mode === 'cart') cartAdd(t); else openSheet(parse(t)); }
+function handle(t){ if (mode === 'cart') cartAdd(t); else if (mode === 'memo'){ const m = $('fMemo'); m.value = (m.value ? m.value + ' ' : '') + t; } else openSheet(parse(t)); }
 window.onVoice = t => { if (t) handle(t); };
-window.onBack = () => { for (const id of ['sheet', 'tSheet']) if ($(id).classList.contains('on')){ $(id).classList.remove('on'); return true; } if (cur !== 'sCal'){ go('sCal'); return true; } return false; };
+window.onBack = () => { for (const id of ['lSheet', 'tSheet', 'sheet']) if ($(id).classList.contains('on')){ $(id).classList.remove('on'); return true; } if (cur !== 'sCal'){ go('sCal'); return true; } return false; };
 function toast(m){ if (window.Android && Android.toast) Android.toast(m); else console.log(m); }
 window.__parse = parse; window.__amounts = amounts;
 paintCal(); paintCart(); paintHis();

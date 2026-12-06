@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 인터넷 권한 없음: 모든 기록은 이 폰 안에만 저장돼요 (음성 인식은 폰의 구글 음성 입력을 씀) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- 인터넷 권한 없음: 모든 기록은 이 폰 안에만 저장돼요 (음성 인식은 폰의 구글 음성 인식을 씀 · 마이크 권한만) -->
     <queries>
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
