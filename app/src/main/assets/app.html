@@ -198,7 +198,7 @@ const CATS = [   // 2026-12-06: 예상되는 항목 전부 · 위에서부터 �
   ['식비','#E8F7EF','#15803D',/(짜장면|짬뽕|탕수육|돈까스|돈가스|냉면|칼국수|순대|순댓국|해장국|감자탕|설렁탕|곰탕|갈비|불고기|비빔밥|백반|한식|중식|일식|양식|초밥|스시|파스타|스테이크|샐러드|샌드위치|서브웨이|도시락|배달|배민|요기요|쿠팡이츠|쌀국수|마라탕|훠궈|부대찌개|김치찌개|된장찌개|제육|닭갈비|찜닭|곱창|막창|라볶이|김밥천국|본죽|죽|점심|저녁|아침|밥|식당|치킨|피자|김밥|국밥|찌개|짜장|짬뽕|고기|삼겹|족발|보쌈|떡볶이|라면|분식|햄버거|맥도날드|버거킹|롯데리아|버거|배달|배민|요기요|쿠팡이츠|식사|회식|국수|냉면|초밥|돈까스|중국집|한식|일식|양식|도시락|샌드위치|해장국|설렁탕|칼국수)/],
   ['카페·간식','#FFF0E6','#C2410C',/(카푸치노|에스프레소|모카|프라푸치노|스무디|버블티|공차|밀크티|녹차|와플|마카롱|도넛|던킨|크리스피|붕어빵|호떡|아이스크림|배스킨|설빙|빙수|과자 사|스벅|스타벅스|커피|카페|이디야|투썸|메가|빽다방|컴포즈|라떼|아메리카노|빵|베이커리|파리바게뜨|뚜레쥬르|케이크|디저트|아이스크림|베라|배스킨|과자|간식|음료|주스|빙수|도넛|던킨)/],
   ['술·유흥','#FDE8EE','#BE185D',/(술|맥주|소주|와인|막걸리|양주|호프|포차|이자카야|바에서|노래방|룸|클럽|당구|피시방|PC방)/],
-  ['장보기','#FEF3C7','#A16207',/(콩나물|숙주|시금치|상추|깻잎|오이|호박|애호박|당근|버섯|파프리카|토마토|양배추|브로콜리|미역|멸치|어묵|햄|소시지|치즈|요거트|요구르트|버터|밀가루|설탕|소금|간장|된장|고추장|식용유|참기름|라면|국수|쌀|잡곡|바나나|딸기|귤|포도|수박|참외|복숭아|키위|오렌지|레몬|닭|삼겹살 샀|목살|한우|돼지|떡|빵가루|냉동|만두|계란|달걀|생수|물 샀|음료|주스|콜라|사이다|생선|수산|횟감|고등어|갈치|오징어|새우|조개|정육|소고기|돼지고기|닭고기|반찬|김치|과자|두부|양파|대파|마늘|감자|고구마|사과|배추|마트|장보기|장 봤|장봤|이마트|홈플러스|롯데마트|코스트코|트레이더스|하나로|노브랜드|시장|채소|야채|과일|우유|계란|두부|고기 샀|쌀|반찬|식재료|마켓컬리|컬리|오아시스)/],
+  ['장보기','#FEF3C7','#A16207',/(연어|문어|숭어|광어|콩나물|숙주|시금치|상추|깻잎|오이|호박|애호박|당근|버섯|파프리카|토마토|양배추|브로콜리|미역|멸치|어묵|햄|소시지|치즈|요거트|요구르트|버터|밀가루|설탕|소금|간장|된장|고추장|식용유|참기름|라면|국수|쌀|잡곡|바나나|딸기|귤|포도|수박|참외|복숭아|키위|오렌지|레몬|닭|삼겹살 샀|목살|한우|돼지|떡|빵가루|냉동|만두|계란|달걀|생수|물 샀|음료|주스|콜라|사이다|생선|수산|횟감|고등어|갈치|오징어|새우|조개|정육|소고기|돼지고기|닭고기|반찬|김치|과자|두부|양파|대파|마늘|감자|고구마|사과|배추|마트|장보기|장 봤|장봤|이마트|홈플러스|롯데마트|코스트코|트레이더스|하나로|노브랜드|시장|채소|야채|과일|우유|계란|두부|고기 샀|쌀|반찬|식재료|마켓컬리|컬리|오아시스)/],
   ['편의점','#ECFCCB','#4D7C0F',/(편의점|GS25|지에스|CU|씨유|세븐일레븐|이마트24|미니스톱)/],
   ['교통','#E9F0FF','#1D4ED8',/(택시비|버스비|차비|교통비|고속도로|택시|버스|지하철|기차|KTX|SRT|전철|교통카드|티머니|카카오T|따릉이|킥보드|비행기|항공|고속버스|시외버스)/],
   ['자동차','#E0E7FF','#4338CA',/(내차|내 차|차에|주유|기름|휘발유|휘발류|휘발이|경유|충전|톨게이트|통행료|하이패스|주차|세차|정비|엔진오일|타이어|자동차|차 수리|카센터|자동차보험)/],
@@ -267,7 +267,7 @@ function subOf(seg){
   const br = seg.match(BRAND); if (br) return br[1] === '스벅' ? '스타벅스' : br[1];
   const at = seg.match(/([가-힣A-Za-z0-9]+?)(?:에서|서)\s/); if (at && !FILL.test(at[1])) return at[1];
   const w = seg.replace(/[0-9,\.]+|[일이삼사오육칠팔구십백천만]+\s*원.*$/g, ' ').replace(/(에서|으로|로|를|을|은|는|이랑|랑|하고|에|도)(?=\s|$)/g, ' ').split(/\s+/).filter(x => x && !FILL.test(x) && !/^[일이삼사오육칠팔구십백천만]+$/.test(x) && !/^([0-9]+|[한두세네]|다섯|여섯|일곱|여덟|아홉|열|몇)\s*(마리|개|병|봉지?|팩|캔|잔|장|권|벌|켤레|인분|박스|통|근|키로|킬로|그램|리터)$/.test(x));
-  const nv = w.filter(x => !VERB.test(x));   // "마셨거든·샀어·주고" 같은 말은 빼고
+  const nv = w.filter(x => !VERB.test(x) || catFind(x + ' '));   // 고등어·오징어처럼 사전에 있는 건 명사   // "마셨거든·샀어·주고" 같은 말은 빼고
   const kw = nv.filter(x => catFind(x + ' '));   // 항목 사전에 있는 낱말을 먼저
   const pick = kw.length ? kw : nv;
   return pick.length ? pick[pick.length - 1] : '';
@@ -278,8 +278,8 @@ function itemOf(seg, store){
   if (!seg || !store) return '';
   const key = store === '스타벅스' && seg.indexOf('스타벅스') < 0 ? '스벅' : store, at = seg.indexOf(key); if (at < 0) return '';
   const rest = seg.slice(at + key.length).replace(/^(에서|서|에|가서|가|에서는)/, ' ');
-  const w = rest.replace(/[0-9][0-9,\.]*\s*(만|천)?\s*원.*$|(?<![가-힣])[일이삼사오육칠팔구십백천만]+\s*원.*$/g, ' ').replace(/(으로|로|를|을|은|는|이랑|랑|하고|도)(?=\s|$)/g, ' ').split(/\s+/)
-    .filter(x => x && x.length >= 2 && !FILL.test(x) && !VERB.test(x) && !/^(내가|제가|우리|동료|동료들|친구들|가족|사람들)/.test(x) && !/(고|서|어|었|았|음|요|다|지|네|게|켜|해|봐|줘)$/.test(x) && !/^([0-9]+|[한두세네]|다섯|여섯|열)\s*(잔|개|마리|병|봉지?|팩|캔|장|인분)$/.test(x) && !/^[일이삼사오육칠팔구십백천만]+$/.test(x));
+  const w = rest.replace(/(?:[0-9][0-9,\.]*\s*(?:만|천|백)?\s*)+원.*$|(?<![가-힣])[일이삼사오육칠팔구십백천만\s]+원.*$/g, ' ').replace(/(으로|로|를|을|은|는|이랑|랑|하고|도)(?=\s|$)/g, ' ').split(/\s+/)
+    .filter(x => x && x.length >= 2 && !/^[0-9,]+(만|천|백)?$/.test(x) && !FILL.test(x) && (!VERB.test(x) || catFind(x + ' ')) && !/^(내가|제가|우리|동료|동료들|친구들|가족|사람들)/.test(x) && !/(고|서|어|었|았|음|요|다|지|네|게|켜|해|봐|줘)$/.test(x) && !/^([0-9]+|[한두세네]|다섯|여섯|열)\s*(잔|개|마리|병|봉지?|팩|캔|장|인분)$/.test(x) && !/^[일이삼사오육칠팔구십백천만]+$/.test(x));
   return w.join(' ');
 }
 function parseAll(t){
@@ -364,7 +364,7 @@ function saveRows(R, date, text, eid){
     E = E.filter(y => y.id !== id); E.push({ id, cat: x.cat, name: (x.sub || x.cat) + (x.item && x.item.trim() ? ' · ' + x.item.trim() : ''), amt: x.amt, date, memo: x.memo || '', text: text || '', t: t0 }); });
   save('ss.items', E);
   sel = date; const d = new Date(sel + 'T00:00:00'); view = new Date(d.getFullYear(), d.getMonth(), 1);
-  paintCal(); paintHis(); toast(R.length > 1 ? R.length + '개 저장했어요' : '저장했어요'); say('저장했어요.');
+  paintCal(); paintHis(); toast(R.length > 1 ? R.length + '개 · 합계 ' + won(R.reduce((a, x) => a + x.amt, 0)) + ' 저장했어요' : '저장했어요'); say('저장했어요.');
 }
 $('fSave').onclick = () => {
   const R = [...$('rows').children].map(el => ({ cat: el.querySelector('select').value, sub: el.querySelector('.sb').value.trim(), amt: parseInt(el.querySelector('.am').value.replace(/\D/g, '')) || 0, memo: el.querySelector('.mm').value.trim() })).filter(x => x.amt);
@@ -438,6 +438,7 @@ function lMode(review){ lRev = review; recOn(!review); $('lBtnsA').style.display
   $('lDot').style.opacity = review ? '.35' : '1'; $('lDot').style.boxShadow = 'none';
   $('lHead').textContent = review ? '항목·가격 확인하고 저장' : mode === 'cart' ? '담은 물건과 가격을 말하세요' : '어디에 얼마 썼는지 말하세요';
   $('lHint').textContent = review ? (LR.some(r => !r.amt) ? '빨간 칸에 금액을 넣어 주세요' : '틀린 글자는 눌러서 고쳐요') : '한 번에 여러 개 말해도 돼요'; }
+const QTY = /([0-9]+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(병|잔|개|캔|마리|봉지|봉|팩|인분|박스|권|벌|켤레|근|통|판|줄|그릇)(?![가-힣])/;
 function lParse(t){ t = (t || '').replace(/휘발류|휘발이/g, '휘발유'); const P = parseAll(t); LD = /오늘|어제|그저께|그제/.test(t) ? P.date : null;
   const R = P.rows.filter(r => r.amt || (r.sub && r.sub.trim() && r.sub !== '기타'));
   const A = amounts(t);   // 마지막 금액 뒤에 이름만 말한 것도 카드로 (금액은 빨간 칸)
@@ -446,11 +447,12 @@ function lParse(t){ t = (t || '').replace(/휘발류|휘발이/g, '휘발유'); 
     let tail = raw.replace(/^\s*(어치|치|짜리|정도|쯤|씩|에|을|를|으로|로|이|가)/, ' ');
     tail = tail.replace(/[,\.]|그리고|하고/g, ' ').replace(/[가-힣]*(샀|썼|냈|했|먹었|마셨|탔|들었|나왔|줬|넣었|결제|계산|지불|보냈)[가-힣]*/g, ' ').trim();
     if (tail.length >= 2){ const sub = subOf(tail + ' '), cat = catFind(tail);
-      const verb = sub && (/(고|서|어|었|았|음|요|다|지|네|게|켜|해|봐|줘)$/.test(sub) || /^(사|주고|가서|와서|봤|장|돈|카드|현금)$/.test(sub));
+      const verb = sub && !catFind(sub + ' ') && (/(고|서|어|었|았|음|요|다|지|네|게|켜|해|봐|줘)$/.test(sub) || /^(사|주고|가서|와서|봤|장|돈|카드|현금)$/.test(sub));
       if ((sub && sub.length >= 2 && !verb) || cat){ const lr = R[R.length - 1];
         if (lr && lr.amt && (amtFirst || !lr.sub || FILL.test(lr.sub))){ lr.sub = sub || cat; if (cat && (lr.cat === '기타' || !lr.cat)) lr.cat = cat; else if (cat) lr.cat = cat; }   // "만원짜리 피자" → 피자 10,000
         else R.push({ cat: cat || '기타', sub: sub || cat, amt: 0, memo: '' }); } } }
-  R.forEach(r => { if (r.cat === '기타'){ const c = catFind((r.sub || '') + ' '); if (c) r.cat = c; } if (r.item == null) r.item = itemOf(r.seg, r.sub); });
+  R.forEach(r => { if (r.cat === '기타'){ const c = catFind((r.sub || '') + ' '); if (c) r.cat = c; } if (r.item == null) r.item = itemOf(r.seg, r.sub);
+    const q = (r.seg || '').match(QTY); if (q && r.item.indexOf(q[0].replace(/\s/g, '')) < 0) r.item = (r.item ? r.item + ' ' : '') + q[0].replace(/\s/g, ''); });
   return R; }
 function lPaint(){
   const el = $('lCards');
@@ -463,9 +465,13 @@ function lPaint(){
               : `<b style="font-size:17px;color:${miss ? '#F87171' : '#fff'}">${miss ? '금액?' : won(r.amt)}</b>`) + '</div>'; }).join('');
   lN = LR.length; const tot = LR.reduce((s, r) => s + (r.amt || 0), 0);
   $('lCnt').textContent = LR.length ? LR.length + '개' : ''; $('lSum').textContent = LR.length ? won(tot) : '';
+  if (lRev && mode !== 'cart') el.insertAdjacentHTML('beforeend', `<div style="display:flex;gap:8px;margin-top:2px"><button id="lAppend" style="flex:1.3;height:48px;border-radius:14px;border:1.5px dashed #F2683A;background:transparent;color:#F2683A;font-size:15px;font-weight:700;font-family:inherit">🎤 이어서 말하기</button><button id="lAddRow" style="flex:1;height:48px;border-radius:14px;border:1.5px dashed #4B5160;background:transparent;color:#C9CDD5;font-size:15px;font-weight:700;font-family:inherit">＋ 직접 추가</button></div>`);
   el.scrollTop = 1e6;
 }
-function listen(m){ mode = m; amtIdx = -1; lN = 0; $('lText').value = ''; LR = []; LD = null; lMode(false); lPaint();
+let APP = null;   // 이어서 말하기: 앞에서 정리한 카드·글자
+function listen(m, append){ mode = m; amtIdx = -1;
+  APP = append ? { rows: LR.slice(), text: $('lText').value.trim(), date: LD } : null;
+  lN = append ? LR.length : 0; $('lText').value = append ? APP.text : ''; if (!append){ LR = []; LD = null; } lMode(false); lPaint();
   if (window.Android && Android.listen){ $('lSheet').classList.add('on'); if (Android.hush) Android.hush(); Android.listen('ko-KR'); }
   else $('typeBtn').onclick(); }
 // ── AI 분류: 사전에 없어서 '기타'가 된 것만 서버(Claude)에 물어봐요. 서버 주소가 없거나 인터넷이 없으면 그냥 넘어가요
@@ -491,8 +497,11 @@ function review(t, talk){ $('lText').value = t; LR = lParse(t); $('lSheet').clas
 $('lText').addEventListener('input', () => { if (!lRev) return; LR = lParse($('lText').value); lMode(true); lPaint(); });
 $('lCards').addEventListener('input', e => { const c = e.target.closest('.lc'); if (!c) return; if (e.target.classList.contains('nmi')){ LR[+c.dataset.i].sub = e.target.value; return; } if (e.target.classList.contains('itm')){ LR[+c.dataset.i].item = e.target.value; return; } if (e.target.classList.contains('chs')) return; const v = parseInt(e.target.value.replace(/\D/g, '')) || 0; LR[+c.dataset.i].amt = v;
   c.classList.toggle('miss', !v); const tot = LR.reduce((s, r) => s + (r.amt || 0), 0); $('lSum').textContent = won(tot); });
-$('lCards').addEventListener('change', e => { const c = e.target.closest('.lc'); if (c && e.target.classList.contains('chs')){ LR[+c.dataset.i].cat = e.target.value; LR[+c.dataset.i]._fix = true; } if (!e.target.classList.contains('nmi') && !e.target.classList.contains('itm')) lPaint(); });
-$('lCards').addEventListener('click', e => { const c = e.target.closest('.lc'); if (!c) return; const i = +c.dataset.i;
+$('lCards').addEventListener('change', e => { const c = e.target.closest('.lc'); if (c && e.target.classList.contains('nmi')){ const r = LR[+c.dataset.i]; if (r.cat === '기타'){ const k = catFind(r.sub + ' '); if (k){ r.cat = k; lPaint(); return; } } } if (c && e.target.classList.contains('chs')){ LR[+c.dataset.i].cat = e.target.value; LR[+c.dataset.i]._fix = true; } if (!e.target.classList.contains('nmi') && !e.target.classList.contains('itm')) lPaint(); });
+$('lCards').addEventListener('click', e => {
+  if (e.target.closest('#lAppend')){ listen('spend', true); return; }
+  if (e.target.closest('#lAddRow')){ LR.push({ cat: '기타', sub: '', item: '', amt: 0, memo: '' }); lMode(true); lPaint(); const ins = $('lCards').querySelectorAll('.nmi'); const x = ins[ins.length - 1]; if (x){ x.placeholder = '이름 (예: 소주)'; x.focus(); } return; }
+  const c = e.target.closest('.lc'); if (!c) return; const i = +c.dataset.i;
   if (e.target.closest('.x')){ LR.splice(i, 1); lMode(true); lPaint(); }
   else if (e.target.closest('.mk') && window.Android && Android.ask){ amtIdx = i; $('lHead').textContent = (LR[i].sub || '이것') + ' 금액만 말하세요'; $('lHint').textContent = '예) 오천원'; $('lDot').style.opacity = '1'; recOn(true); Android.ask('', 'ko-KR'); } });
 $('lRetry').onclick = () => listen(mode);
@@ -509,9 +518,9 @@ $('lOk').onclick = () => {
   if (LR.some(r => !r.amt)){ toast('빨간 칸 금액을 넣거나 ✕로 빼 주세요'); return; }
   learn(LR); saveRows(LR, LD || sel, $('lText').value.trim(), null); $('lSheet').classList.remove('on'); };
 $('lDone').onclick = () => { if (window.Android && Android.done) Android.done(); };
-$('lCancel').onclick = () => { recOn(false); if (window.Android && Android.cancel) Android.cancel(); $('lSheet').classList.remove('on'); };
+$('lCancel').onclick = () => { recOn(false); if (APP){ const a = APP; APP = null; if (window.Android && Android.cancel) Android.cancel(); $('lText').value = a.text; LR = a.rows; LD = a.date; lMode(true); lPaint(); return; } if (window.Android && Android.cancel) Android.cancel(); $('lSheet').classList.remove('on'); };
 $('micBtn').onclick = () => listen(cur === 'sCart' ? 'cart' : 'spend');
-window.onVoicePartial = t => { if (amtIdx >= 0 || lRev) return; if (!(t || '').trim() && $('lText').value.trim()) return; /* 끊겨도 글자는 그대로 */ $('lText').value = t || ''; if (mode !== 'cart') LR = lParse(t); lPaint(); };
+window.onVoicePartial = t => { if (amtIdx >= 0 || lRev) return; if (!(t || '').trim() && $('lText').value.trim()) return; /* 끊겨도 글자는 그대로 */ if (APP){ $('lText').value = APP.text + (t ? ' / ' + t : ''); LR = APP.rows.concat(lParse(t)); if (!LD) LD = APP.date; lPaint(); return; } $('lText').value = t || ''; if (mode !== 'cart') LR = lParse(t); lPaint(); };
 window.onVoiceState = st => { if (st === 'off' && amtIdx < 0 && !lRev && !$('lText').value.trim()) $('lSheet').classList.remove('on'); };
 window.onVoiceLevel = v => { const n = Math.max(0, Math.min(1, (v + 1) / 10)); if (n > lvl) lvl = n; };
 $('typeBtn').onclick = () => { mode = cur === 'sCart' ? 'cart' : 'spend'; $('tIn').placeholder = mode === 'cart' ? '우유 3천원 계란 6900원' : '스타벅스 5천원, 택시 12000원'; $('tIn').value = ''; $('tSheet').classList.add('on'); setTimeout(() => $('tIn').focus(), 50); };
@@ -523,6 +532,8 @@ window.onVoice = t => {
   if (lOn()){ if (t != null && t.trim()) $('lText').value = t; const v = $('lText').value.trim();
     if (!v){ $('lSheet').classList.remove('on'); return; }
     if (mode === 'cart'){ $('lSheet').classList.remove('on'); cartAdd(v); return; }
+    if (APP){ const a = APP; APP = null; const nt = (t || '').trim() || v.slice(a.text.length).replace(/^\s*\/\s*/, '');
+      $('lText').value = a.text + (nt ? ' / ' + nt : ''); LR = a.rows.concat(lParse(nt)); LD = LD || a.date; lMode(true); lPaint(); aiFix(); return; }
     review(v, true); }
   else if (t) handle(t); };
 window.onBack = () => { if ($('lSheet').classList.contains('on')){ recOn(false); if (window.Android && Android.cancel) Android.cancel(); } for (const id of ['setSheet', 'lSheet', 'tSheet', 'sheet']) if ($(id).classList.contains('on')){ $(id).classList.remove('on'); return true; } if (cur !== 'sCal'){ go('sCal'); return true; } return false; };
