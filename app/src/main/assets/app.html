@@ -180,6 +180,7 @@ button{font-family:inherit;cursor:pointer}
 <div class="sheet" id="setSheet"><div class="card">
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">설정</b><button class="nav" id="setClose" aria-label="닫기" style="width:40px;height:40px;font-size:20px">✕</button></div>
   <div class="f"><label>화면</label><div class="seg" id="thSeg" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))"><button data-t="light">밝게</button><button data-t="dark">어둡게</button><button data-t="system">시스템</button></div></div>
+  <div class="f"><label>데이터</label><button id="resetAll" style="height:48px;border-radius:12px;border:1.5px solid #EF4444;background:transparent;color:#EF4444;font-size:15px;font-weight:700;font-family:inherit">전체 초기화 (기록·장보기·배운 단어)</button></div>
   <div style="font-size:12.5px;color:var(--mut2)">시스템을 고르면 폰 설정(다크 모드)에 맞춰 바뀌어요.</div>
 </div></div>
 
@@ -536,6 +537,9 @@ function applyTheme(){ const dark = theme === 'dark' || (theme === 'system' && s
   if (window.Android && Android.setBar) Android.setBar(dark ? '#0F1115' : '#F5F6F8', !dark); }
 document.addEventListener('click', e => { if (e.target.closest('.gear')) $('setSheet').classList.add('on'); });
 $('setClose').onclick = () => $('setSheet').classList.remove('on');
+$('resetAll').onclick = () => { if (!confirm('지출 기록, 장보기, 배운 단어를 모두 지울까요?\n되돌릴 수 없어요.')) return;
+  ['ss.items', 'ss.cart', 'ss.learn'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  E = []; CART = []; LEARN = {}; $('setSheet').classList.remove('on'); paintCal(); paintHis(); paintCart(); toast('초기화했어요'); };
 $('thSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; theme = b.dataset.t; save('ss.theme', theme); applyTheme(); });
 window.onSystemTheme = () => { if (theme === 'system') applyTheme(); };
 applyTheme();
