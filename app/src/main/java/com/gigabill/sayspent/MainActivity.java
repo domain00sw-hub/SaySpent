@@ -36,6 +36,8 @@ public class MainActivity extends Activity {
     private SpeechRecognizer rec;
     private boolean active = false;
     private final StringBuilder acc = new StringBuilder();
+    private String pend = "";   // 아직 확정 안 된 마지막 중간 결과 (끊겨도 버리지 않음)
+    private void commitPend() { String p = pend.trim(); pend = ""; if (!p.isEmpty()) { if (acc.length() > 0) acc.append(' '); acc.append(p); } }
     private long startedAt = 0;
     private String lang = "ko-KR";
     private boolean muted = false;
@@ -143,6 +145,7 @@ public class MainActivity extends Activity {
             return;
         }
         acc.setLength(0);
+        pend = "";
         quietErr = 0;
         active = true;
         startedAt = System.currentTimeMillis();
@@ -204,6 +207,7 @@ public class MainActivity extends Activity {
         try { if (rec != null) { rec.cancel(); rec.destroy(); } } catch (Exception ignored) {}
         rec = null;
         mute(false);
+        if (deliver) commitPend(); else pend = "";
         String t = acc.toString().trim();
         js("window.onVoiceState && window.onVoiceState('off')");
         if (deliver) js("window.onVoice && window.onVoice(" + q(t) + ")");
@@ -219,16 +223,20 @@ public class MainActivity extends Activity {
         public void onPartialResults(Bundle b) {
             ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
             String p = r != null && !r.isEmpty() ? r.get(0) : "";
+            if (!p.trim().isEmpty()) pend = p;
             js("window.onVoicePartial && window.onVoicePartial(" + q((acc + " " + p).trim()) + ")");
         }
         public void onResults(Bundle b) {
             String p = best(b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION));
-            if (!p.trim().isEmpty()) { if (acc.length() > 0) acc.append(' '); acc.append(p.trim()); }
+            if (!p.trim().isEmpty()) pend = p;
+            commitPend();
             js("window.onVoicePartial && window.onVoicePartial(" + q(acc.toString()) + ")");
             restartSoon(150);   // '완료'를 누를 때까지 계속 들어요
         }
         public void onError(int err) {
             if (!active) return;
+            commitPend();
+            js("window.onVoicePartial && window.onVoicePartial(" + q(acc.toString()) + ")");
             if (err == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { stopListen(false); return; }
             if (turnMode && (err == SpeechRecognizer.ERROR_NO_MATCH || err == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)) {
                 if (acc.length() > 0) { stopListen(true); return; }          // 대답하고 조용해짐 → 넘김

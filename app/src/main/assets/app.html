@@ -159,7 +159,7 @@ button{font-family:inherit;cursor:pointer}
     <div id="lDot" style="flex:none;width:58px;height:58px;border-radius:29px;background:#F2683A;display:flex;align-items:center;justify-content:center;transition:box-shadow .12s"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
     <div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:700" id="lHead">어디에 얼마 썼는지 말하세요</div><div style="font-size:13px;color:#9AA0AB;margin-top:3px;line-height:1.45" id="lHint">한 번에 여러 개 말해도 돼요</div></div>
   </div>
-  <textarea id="lText" readonly placeholder="예) 스타벅스 오천원, 택시 만이천원, 점심 김밥천국 팔천원" style="flex:none;height:76px;background:#22252C;color:#fff;border:0;border-radius:14px;padding:12px 14px;font-size:15.5px;line-height:1.5;font-family:inherit;resize:none;outline:none"></textarea>
+  <div id="lTxtW" style="position:relative;flex:none"><textarea id="lText" readonly placeholder="예) 스타벅스 오천원, 택시 만이천원, 점심 김밥천국 팔천원" style="width:100%;height:84px;display:block;background:#22252C;color:#fff;border:0;border-radius:14px;padding:12px 14px 30px;font-size:15.5px;line-height:1.5;font-family:inherit;resize:none;outline:none"></textarea><button id="lKey" style="position:absolute;right:8px;bottom:8px;height:30px;padding:0 12px;border:0;border-radius:15px;background:#3A3F4A;color:#fff;font-size:13px;font-weight:600;font-family:inherit">⌨ 글자 고치기</button></div>
   <div id="lCards" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div>
   <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px"><span style="color:#9AA0AB;font-size:14px" id="lCnt"></span><b style="font-size:22px" id="lSum"></b></div>
   <div class="btns" id="lBtnsA"><button class="btn" id="lCancel" style="background:transparent;color:#fff;border-color:#3A3F4A">취소</button><button class="btn pri" id="lDone">다 말했어요</button></div>
@@ -405,7 +405,7 @@ function lParse(t){ t = t || ''; const P = parseAll(t); LD = /오늘|어제|그�
 function lPaint(){
   const el = $('lCards');
   const idle = !lRev && amtIdx < 0 && !$('lText').value.trim();
-  $('lTop').style.display = idle ? 'none' : 'flex'; $('lText').style.display = idle ? 'none' : '';
+  $('lTop').style.display = idle ? 'none' : 'flex'; $('lTxtW').style.display = idle ? 'none' : '';
   if (idle){ el.innerHTML = `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center">
       <div id="lBig" class="pulse zin" style="width:132px;height:132px;border-radius:66px;background:#F2683A;display:flex;align-items:center;justify-content:center;transition:box-shadow .12s"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
       <div style="font-size:24px;font-weight:800">${mode === 'cart' ? '지금 물건과 가격을 말하세요' : '지금 말하세요'}</div>
@@ -424,6 +424,7 @@ function listen(m){ mode = m; amtIdx = -1; lN = 0; $('lText').value = ''; LR = [
   if (window.Android && Android.listen){ $('lSheet').classList.add('on'); if (Android.hush) Android.hush(); Android.listen('ko-KR'); }
   else $('typeBtn').onclick(); }
 function review(t, talk){ $('lText').value = t; LR = lParse(t); $('lSheet').classList.add('on'); lMode(true); lPaint();
+  if (keyAfter){ keyAfter = false; talk = false; setTimeout(keyEdit, 60); }
   if (talk){ const n = LR.length, m = LR.filter(r => !r.amt).length; say(!n ? '잘 못 들었어요. 다시 말씀해 주세요.' : m ? n + '개 정리했어요. 빨간 칸 금액만 알려 주세요.' : n + '개 정리했어요. 맞으면 저장해 주세요.'); } }
 $('lText').addEventListener('input', () => { if (!lRev) return; LR = lParse($('lText').value); lMode(true); lPaint(); });
 $('lCards').addEventListener('input', e => { const c = e.target.closest('.lc'); if (!c) return; const v = parseInt(e.target.value.replace(/\D/g, '')) || 0; LR[+c.dataset.i].amt = v;
@@ -433,6 +434,12 @@ $('lCards').addEventListener('click', e => { const c = e.target.closest('.lc'); 
   if (e.target.closest('.x')){ LR.splice(i, 1); lMode(true); lPaint(); }
   else if (e.target.closest('.mk') && window.Android && Android.ask){ amtIdx = i; $('lHead').textContent = (LR[i].sub || '이것') + ' 금액만 말하세요'; $('lHint').textContent = '예) 오천원'; $('lDot').style.opacity = '1'; recOn(true); Android.ask('', 'ko-KR'); } });
 $('lRetry').onclick = () => listen(mode);
+// 키보드로 고치기: 듣는 중이면 멈추고, 글자 칸에 커서를 놓아 키보드를 띄워요
+let keyAfter = false;
+function keyEdit(){ const x = $('lText'); x.readOnly = false; x.focus(); const n = x.value.length; try { x.setSelectionRange(n, n); } catch (e) {} }
+function wantKey(){ if (lRev){ keyEdit(); return; } keyAfter = true; if (window.Android && Android.done) Android.done(); else window.onVoice(null); }
+$('lKey').onclick = wantKey;
+$('lText').addEventListener('click', () => { if (!lRev && amtIdx < 0 && $('lText').value.trim()) wantKey(); });
 $('lMore').onclick = () => { if (!LR.length) return; $('lSheet').classList.remove('on'); openSheet({ rows: LR.map(r => ({ ...r })), date: LD || sel, text: $('lText').value.trim() }); };
 $('lOk').onclick = () => {
   if (mode === 'cart'){ const t = $('lText').value.trim(); $('lSheet').classList.remove('on'); if (t) cartAdd(t); return; }
@@ -442,7 +449,7 @@ $('lOk').onclick = () => {
 $('lDone').onclick = () => { if (window.Android && Android.done) Android.done(); };
 $('lCancel').onclick = () => { recOn(false); if (window.Android && Android.cancel) Android.cancel(); $('lSheet').classList.remove('on'); };
 $('micBtn').onclick = () => listen(cur === 'sCart' ? 'cart' : 'spend');
-window.onVoicePartial = t => { if (amtIdx >= 0 || lRev) return; $('lText').value = t || ''; if (mode !== 'cart') LR = lParse(t); lPaint(); };
+window.onVoicePartial = t => { if (amtIdx >= 0 || lRev) return; if (!(t || '').trim() && $('lText').value.trim()) return; /* 끊겨도 글자는 그대로 */ $('lText').value = t || ''; if (mode !== 'cart') LR = lParse(t); lPaint(); };
 window.onVoiceState = st => { if (st === 'off' && amtIdx < 0 && !lRev && !$('lText').value.trim()) $('lSheet').classList.remove('on'); };
 window.onVoiceLevel = v => { const g = Math.max(0, Math.min(22, (v + 2) * 2)); $('lDot').style.boxShadow = `0 0 0 ${g}px #F2683A44`; };
 $('typeBtn').onclick = () => { mode = cur === 'sCart' ? 'cart' : 'spend'; $('tIn').placeholder = mode === 'cart' ? '우유 3천원 계란 6900원' : '스타벅스 5천원, 택시 12000원'; $('tIn').value = ''; $('tSheet').classList.add('on'); setTimeout(() => $('tIn').focus(), 50); };
