@@ -68,7 +68,7 @@ public class MainActivity extends Activity {
         // 상냥한 여자 목소리: 구글 음성 엔진의 한국어 여성 음성(ism·kob)을 골라 씀
         String eng = null;
         try { getPackageManager().getPackageInfo("com.google.android.tts", 0); eng = "com.google.android.tts"; } catch (Exception ignored) {}
-        tts = new TextToSpeech(this, st -> {
+        if (false) tts = new TextToSpeech(this, st -> {   // 목소리는 뺌
             if (st != TextToSpeech.SUCCESS) return;
             int r = tts.setLanguage(Locale.KOREAN);
             ttsOk = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;

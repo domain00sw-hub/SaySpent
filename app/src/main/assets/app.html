@@ -180,7 +180,6 @@ button{font-family:inherit;cursor:pointer}
 <div class="sheet" id="setSheet"><div class="card">
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">설정</b><button class="nav" id="setClose" aria-label="닫기" style="width:40px;height:40px;font-size:20px">✕</button></div>
   <div class="f"><label>화면</label><div class="seg" id="thSeg" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))"><button data-t="light">밝게</button><button data-t="dark">어둡게</button><button data-t="system">시스템</button></div></div>
-  <div class="f"><label>음성 안내 (상냥한 여자 목소리 · 짧게만)</label><div class="seg" id="vcSeg" style="margin:0;grid-template-columns:repeat(2,minmax(0,1fr))"><button data-v="on">켜기</button><button data-v="off">끄기</button></div></div>
   <div style="font-size:12.5px;color:var(--mut2)">시스템을 고르면 폰 설정(다크 모드)에 맞춰 바뀌어요.</div>
 </div></div>
 
@@ -427,7 +426,8 @@ function lParse(t){ t = t || ''; const P = parseAll(t); LD = /오늘|어제|그�
     let tail = raw.replace(/^\s*(어치|치|짜리|정도|쯤|씩|에|을|를|으로|로|이|가)/, ' ');
     tail = tail.replace(/[,\.]|그리고|하고/g, ' ').replace(/[가-힣]*(샀|썼|냈|했|먹었|마셨|탔|들었|나왔|줬|넣었|결제|계산|지불|보냈)[가-힣]*/g, ' ').trim();
     if (tail.length >= 2){ const sub = subOf(tail + ' '), cat = catFind(tail);
-      if ((sub && sub.length >= 2) || cat){ const lr = R[R.length - 1];
+      const verb = sub && (/(고|서|어|었|았|함|음|요|다|지|네|게)$/.test(sub) || /^(사|주고|가서|와서|봤|장|돈|카드|현금)$/.test(sub));
+      if ((sub && sub.length >= 2 && !verb) || cat){ const lr = R[R.length - 1];
         if (lr && lr.amt && (amtFirst || !lr.sub || FILL.test(lr.sub))){ lr.sub = sub || cat; if (cat && (lr.cat === '기타' || !lr.cat)) lr.cat = cat; else if (cat) lr.cat = cat; }   // "만원짜리 피자" → 피자 10,000
         else R.push({ cat: cat || '기타', sub: sub || cat, amt: 0, memo: '' }); } } }
   R.forEach(r => { if (r.cat === '기타'){ const c = catFind((r.sub || '') + ' '); if (c) r.cat = c; } });
@@ -489,7 +489,7 @@ window.onVoice = t => {
     review(v, true); }
   else if (t) handle(t); };
 window.onBack = () => { if ($('lSheet').classList.contains('on')){ recOn(false); if (window.Android && Android.cancel) Android.cancel(); } for (const id of ['setSheet', 'lSheet', 'tSheet', 'sheet']) if ($(id).classList.contains('on')){ $(id).classList.remove('on'); return true; } if (cur !== 'sCal'){ go('sCal'); return true; } return false; };
-function say(m){ try { if (load('ss.voice', 'on') === 'on' && window.Android && Android.speak) Android.speak(m); } catch (e) {} }
+function say(m){}   // 앱 목소리는 뺐어요 (화면으로만 알려 줘요)
 function toast(m){ if (window.Android && Android.toast) Android.toast(m); else console.log(m); }
 window.__parse = parse; window.__all = parseAll; window.__amounts = amounts;
 // ── 화면 밝게 · 어둡게 · 시스템
@@ -501,10 +501,6 @@ function applyTheme(){ const dark = theme === 'dark' || (theme === 'system' && s
   if (window.Android && Android.setBar) Android.setBar(dark ? '#0F1115' : '#F5F6F8', !dark); }
 document.addEventListener('click', e => { if (e.target.closest('.gear')) $('setSheet').classList.add('on'); });
 $('setClose').onclick = () => $('setSheet').classList.remove('on');
-let vc = load('ss.voice', 'on');
-function paintVc(){ [...$('vcSeg').children].forEach(b => b.classList.toggle('on', b.dataset.v === vc)); }
-paintVc();
-$('vcSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; vc = b.dataset.v; save('ss.voice', vc); paintVc(); if (vc === 'on') say('네, 이렇게 짧게 알려 드릴게요.'); });
 $('thSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; theme = b.dataset.t; save('ss.theme', theme); applyTheme(); });
 window.onSystemTheme = () => { if (theme === 'system') applyTheme(); };
 applyTheme();
