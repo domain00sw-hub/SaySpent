@@ -126,13 +126,14 @@ button{font-family:inherit;cursor:pointer}
   <div class="btns"><button class="btn del" id="fDel">지우기</button><button class="btn" id="fCancel">닫기</button><button class="btn pri" id="fSave">저장</button></div>
 </div></div>
 
-<!-- 듣는 중 (완료를 누르거나 "끝"이라고 말할 때까지) -->
-<div class="sheet" id="lSheet" style="background:#15171Cf2;align-items:stretch"><div style="flex:1;display:flex;flex-direction:column;padding:28px 20px 24px;gap:18px;color:#fff">
+<!-- 듣는 중 (완료를 누를 때까지) → 들은 글자 확인·키보드로 고치기 -->
+<div class="sheet" id="lSheet" style="background:#15171C;align-items:stretch"><div style="flex:1;display:flex;flex-direction:column;padding:28px 20px 24px;gap:18px;color:#fff">
   <div style="text-align:center;font-size:15px;color:#C9CDD5" id="lHead">듣고 있어요</div>
   <div style="display:flex;justify-content:center;padding:10px 0"><div id="lDot" style="width:104px;height:104px;border-radius:52px;background:#F2683A;display:flex;align-items:center;justify-content:center;transition:box-shadow .12s"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div></div>
-  <div style="text-align:center;font-size:13.5px;color:#9AA0AB;line-height:1.6">천천히 생각하면서 말해도 돼요.<br>다 말했으면 <b style="color:#fff">완료</b>를 누르거나 <b style="color:#fff">"끝"</b>이라고 말하세요.</div>
-  <div id="lText" style="flex:1;min-height:80px;background:#22252C;border-radius:16px;padding:16px;font-size:19px;line-height:1.55;font-weight:500;overflow-y:auto"></div>
-  <div class="btns"><button class="btn" id="lCancel" style="background:transparent;color:#fff;border-color:#3A3F4A">취소</button><button class="btn pri" id="lDone">완료</button></div>
+  <div style="text-align:center;font-size:13.5px;color:#9AA0AB;line-height:1.6" id="lHint">천천히 생각하면서 말해도 돼요.<br>다 말했으면 <b style="color:#fff">완료</b>를 누르세요.</div>
+  <textarea id="lText" readonly style="flex:1;min-height:80px;background:#22252C;color:#fff;border:0;border-radius:16px;padding:16px;font-size:19px;line-height:1.55;font-weight:500;font-family:inherit;resize:none;outline:none"></textarea>
+  <div class="btns" id="lBtnsA"><button class="btn" id="lCancel" style="background:transparent;color:#fff;border-color:#3A3F4A">취소</button><button class="btn pri" id="lDone">완료</button></div>
+  <div class="btns" id="lBtnsB" style="display:none"><button class="btn" id="lClose" style="background:transparent;color:#fff;border-color:#3A3F4A;flex:.8">닫기</button><button class="btn" id="lRetry" style="background:transparent;color:#fff;border-color:#F2683A">다시 입력</button><button class="btn pri" id="lOk">확인</button></div>
 </div></div>
 
 <!-- 글로 쓰기 -->
@@ -315,20 +316,27 @@ let cur = 'sCal';
 function go(s){ cur = s; document.querySelectorAll('.scr').forEach(x => x.classList.toggle('on', x.id === s)); [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.s === s));
   $('act').style.display = s === 'sHis' ? 'none' : ''; $('micLb').textContent = s === 'sCart' ? '말로 담기' : '말로 기록하기'; if (s === 'sHis') paintHis(); if (s === 'sCart') paintCart(); }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.s); });
-function listen(m){ mode = m; $('lHead').textContent = m === 'cart' ? '담은 물건과 가격을 말하세요' : m === 'memo' ? '메모를 말하세요' : '어디에 얼마 썼는지 말하세요'; $('lText').textContent = '';
+// 듣기 화면: 듣는 중(취소·완료) → 다 듣고 나면 글자를 그대로 보여 주고(고칠 수 있음) 다시 입력·확인
+let lRev = false;
+function lMode(review){ lRev = review; $('lBtnsA').style.display = review ? 'none' : ''; $('lBtnsB').style.display = review ? '' : 'none'; $('lText').readOnly = !review;
+  $('lDot').style.opacity = review ? '.35' : '1'; $('lHint').innerHTML = review ? '들은 내용이에요. 틀린 글자는 눌러서 고칠 수 있어요.' : '천천히 생각하면서 말해도 돼요.<br>다 말했으면 <b style="color:#fff">완료</b>를 누르세요.'; }
+function listen(m){ mode = m; $('lHead').textContent = m === 'cart' ? '담은 물건과 가격을 말하세요' : m === 'memo' ? '메모를 말하세요' : '어디에 얼마 썼는지 말하세요'; $('lText').value = ''; lMode(false);
   if (window.Android && Android.listen){ $('lSheet').classList.add('on'); Android.listen('ko-KR'); } else $('typeBtn').onclick(); }
+$('lRetry').onclick = () => listen(mode);
+$('lClose').onclick = () => $('lSheet').classList.remove('on');
+$('lOk').onclick = () => { const t = $('lText').value.trim(); $('lSheet').classList.remove('on'); if (t) handle(t); };
 $('micBtn').onclick = () => listen(cur === 'sCart' ? 'cart' : 'spend');
 $('memoMic').onclick = () => listen('memo');
 $('lDone').onclick = () => { if (window.Android && Android.done) Android.done(); };
 $('lCancel').onclick = () => { if (window.Android && Android.cancel) Android.cancel(); $('lSheet').classList.remove('on'); };
-window.onVoicePartial = t => { $('lText').textContent = t || ''; };
-window.onVoiceState = st => { if (st === 'off') $('lSheet').classList.remove('on'); };
+window.onVoicePartial = t => { if (!lRev) $('lText').value = t || ''; };
+window.onVoiceState = st => { if (st === 'off' && !lRev && !$('lText').value.trim()) $('lSheet').classList.remove('on'); };
 window.onVoiceLevel = v => { const g = Math.max(0, Math.min(30, (v + 2) * 2.5)); $('lDot').style.boxShadow = `0 0 0 ${g}px #F2683A44`; };
 $('typeBtn').onclick = () => { mode = cur === 'sCart' ? 'cart' : 'spend'; $('tIn').placeholder = mode === 'cart' ? '우유 3천원 계란 6900원' : '오늘 친구랑 스벅에서 만원 썼어, 반반 내서 5천원 듬'; $('tIn').value = ''; $('tSheet').classList.add('on'); setTimeout(() => $('tIn').focus(), 50); };
 $('tCancel').onclick = () => $('tSheet').classList.remove('on');
 $('tOk').onclick = () => { const v = $('tIn').value.trim(); $('tSheet').classList.remove('on'); if (v) handle(v); };
 function handle(t){ if (mode === 'cart') cartAdd(t); else if (mode === 'memo'){ const m = $('fMemo'); m.value = (m.value ? m.value + ' ' : '') + t; } else openSheet(parse(t)); }
-window.onVoice = t => { if (t) handle(t); };
+window.onVoice = t => { if ($('lSheet').classList.contains('on')){ if (t != null) $('lText').value = t; if ($('lText').value.trim()) lMode(true); else $('lSheet').classList.remove('on'); } else if (t) handle(t); };
 window.onBack = () => { for (const id of ['lSheet', 'tSheet', 'sheet']) if ($(id).classList.contains('on')){ $(id).classList.remove('on'); return true; } if (cur !== 'sCal'){ go('sCal'); return true; } return false; };
 function toast(m){ if (window.Android && Android.toast) Android.toast(m); else console.log(m); }
 window.__parse = parse; window.__amounts = amounts;

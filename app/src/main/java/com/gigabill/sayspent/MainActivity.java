@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
-    // 길게 듣기: 말이 끊겨도 '완료'를 누르거나 "끝"이라고 말할 때까지 계속 들어요
+    // 길게 듣기: 말이 끊겨도 '완료'를 누르거나 누를 때까지 계속 들어요
     private SpeechRecognizer rec;
     private boolean active = false;
     private final StringBuilder acc = new StringBuilder();
@@ -111,7 +111,7 @@ public class MainActivity extends Activity {
             i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false);
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
             if (android.os.Build.VERSION.SDK_INT >= 33) {
-                ArrayList<String> bias = new ArrayList<>(java.util.Arrays.asList("원", "만원", "천원", "만 원", "천 원", "백원", "반반", "썼어", "샀어", "결제", "스타벅스", "이마트", "쿠팡", "편의점", "택시", "점심", "저녁", "끝"));
+                ArrayList<String> bias = new ArrayList<>(java.util.Arrays.asList("원", "만원", "천원", "만 원", "천 원", "백원", "반반", "썼어", "샀어", "결제", "스타벅스", "이마트", "쿠팡", "편의점", "택시", "점심", "저녁"));
                 i.putExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, bias);
             }
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 4000);
@@ -142,7 +142,6 @@ public class MainActivity extends Activity {
         return null;
     }
 
-    private static final java.util.regex.Pattern END = java.util.regex.Pattern.compile("\\s*(끝|끝이야|끝났어|완료|그만|엔드|end|End|END)[.!]?\\s*$");
 
     private void stopListen(boolean deliver) {
         active = false;
@@ -152,7 +151,7 @@ public class MainActivity extends Activity {
         mute(false);
         String t = acc.toString().trim();
         js("window.onVoiceState && window.onVoiceState('off')");
-        if (deliver && !t.isEmpty()) js("window.onVoice && window.onVoice(" + q(t) + ")");
+        if (deliver) js("window.onVoice && window.onVoice(" + q(t) + ")");
     }
 
     private final RecognitionListener listener = new RecognitionListener() {
@@ -166,15 +165,12 @@ public class MainActivity extends Activity {
             ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
             String p = r != null && !r.isEmpty() ? r.get(0) : "";
             js("window.onVoicePartial && window.onVoicePartial(" + q((acc + " " + p).trim()) + ")");
-            if (END.matcher(p).find()) { /* 결과에서 처리 */ }
         }
         public void onResults(Bundle b) {
             String p = best(b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION));
-            boolean end = END.matcher(p).find();
-            if (end) p = END.matcher(p).replaceAll("");
             if (!p.trim().isEmpty()) { if (acc.length() > 0) acc.append(' '); acc.append(p.trim()); }
             js("window.onVoicePartial && window.onVoicePartial(" + q(acc.toString()) + ")");
-            if (end) stopListen(true); else restartSoon(150);
+            restartSoon(150);   // '완료'를 누를 때까지 계속 들어요
         }
         public void onError(int err) {
             if (!active) return;
