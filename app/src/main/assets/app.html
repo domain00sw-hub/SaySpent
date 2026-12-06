@@ -297,7 +297,7 @@ function parseAll(t){
       if (/반반|나눠|더치|n빵|엔빵/.test(segAll)){ rm = '반반 (전체 ' + won(a.v) + ')'; amt = Math.round(a.v / 2); }
       const segOwn = t.slice(from, (t.indexOf('원', a.at) + 1) || t.length);
       if (/친구/.test(segOwn)) rm = '친구' + (rm ? '랑 ' + rm : '');
-      rows.push({ cat: catFind(seg) || catFind(segAll) || catFind(t) || '기타', sub: subOf(seg) || subOf(segAll + ' '), amt, memo: rm, seg: segOwn });
+      rows.push({ cat: catFind(seg) || catFind(segOwn) || (A.length === 1 ? catFind(t) : null) || '기타', sub: subOf(seg) || subOf(segAll + ' '), amt, memo: rm, seg: segOwn });
       from = t.indexOf('원', a.at) + 1 || a.at + 1; });
   }
   if (memo && /친구/.test(t)) memo = '친구랑 ' + memo;
@@ -456,7 +456,7 @@ function lPaint(){
   if (false){}
   else if (!LR.length){ el.innerHTML = `<div style="color:#6B7280;text-align:center;padding:26px 0;font-size:14px">${lRev ? '알아들은 항목이 없어요. 다시 말해 주세요.' : (mode === 'cart' ? '예) 우유 삼천원, 계란 육천구백원' : '예) 스타벅스 오천원, 택시 만이천원, 점심 김밥천국 팔천원') + '<br><br>말하는 대로 여기에 카드로 정리돼요'}</div>`; }
   else el.innerHTML = LR.map((r, i) => { const c = catOf(r.cat), miss = !r.amt;
-    return `<div class="lc${i >= lN ? ' nw' : ''}${miss ? ' miss' : ''}${lRev ? ' rev' : ''}" data-i="${i}">${lRev ? `<select class="chs" style="background:${c[1]};color:${c[2]}">${catOpts(c[0])}</select>` : `<span class="ch" style="background:${c[1]};color:${c[2]}">${esc(c[0])}</span>`}${lRev ? `<span style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px"><input class="nmi" value="${esc(r.sub || c[0])}" style="width:100%;height:32px"><input class="itm" value="${esc(r.item || '')}" placeholder="품목" style="width:100%;height:28px;font-size:13.5px;font-weight:500;text-align:left;background:transparent"></span>` : ''}<span class="nm"${lRev ? ' style="display:none"' : ''}>${esc(r.sub || c[0])}${r.item ? ` <span style="color:#9AA0AB;font-weight:500">· ${esc(r.item)}</span>` : ''}${r.memo ? `<small style="display:block;font-size:12px;color:#9AA0AB;font-weight:400">${esc(r.memo)}</small>` : ''}</span>`
+    return `<div class="lc${i >= lN ? ' nw' : ''}${miss ? ' miss' : ''}${lRev ? ' rev' : ''}" data-i="${i}">${lRev ? (r._ai ? `<span class="ch" style="background:#2E323B;color:#C9CDD5">AI 분류중…</span>` : `<select class="chs" style="background:${c[1]};color:${c[2]}">${catOpts(c[0])}</select>`) : `<span class="ch" style="background:${c[1]};color:${c[2]}">${esc(c[0])}</span>`}${lRev ? `<span style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px"><input class="nmi" value="${esc(r.sub || c[0])}" style="width:100%;height:32px"><input class="itm" value="${esc(r.item || '')}" placeholder="품목" style="width:100%;height:28px;font-size:13.5px;font-weight:500;text-align:left;background:transparent"></span>` : ''}<span class="nm"${lRev ? ' style="display:none"' : ''}>${esc(r.sub || c[0])}${r.item ? ` <span style="color:#9AA0AB;font-weight:500">· ${esc(r.item)}</span>` : ''}${r.memo ? `<small style="display:block;font-size:12px;color:#9AA0AB;font-weight:400">${esc(r.memo)}</small>` : ''}</span>`
       + (lRev ? `<input inputmode="numeric" value="${r.amt ? Math.round(r.amt).toLocaleString('ko-KR') : ''}" placeholder="금액?">` + (miss ? '<button class="mk" aria-label="금액 말하기">🎤</button>' : '') + '<button class="x" aria-label="빼기">✕</button>'
               : `<b style="font-size:17px;color:${miss ? '#F87171' : '#fff'}">${miss ? '금액?' : won(r.amt)}</b>`) + '</div>'; }).join('');
   lN = LR.length; const tot = LR.reduce((s, r) => s + (r.amt || 0), 0);
@@ -466,7 +466,24 @@ function lPaint(){
 function listen(m){ mode = m; amtIdx = -1; lN = 0; $('lText').value = ''; LR = []; LD = null; lMode(false); lPaint();
   if (window.Android && Android.listen){ $('lSheet').classList.add('on'); if (Android.hush) Android.hush(); Android.listen('ko-KR'); }
   else $('typeBtn').onclick(); }
-function review(t, talk){ $('lText').value = t; LR = lParse(t); $('lSheet').classList.add('on'); lMode(true); lPaint();
+// ── AI 분류: 사전에 없어서 '기타'가 된 것만 서버(Claude)에 물어봐요. 서버 주소가 없거나 인터넷이 없으면 그냥 넘어가요
+const AI_URL = '', AI_TOKEN = 'ss_OvGr0peBPc-hc9O9spP1VoLf';
+let aiSeq = 0;
+async function aiFix(){
+  const idx = LR.map((r, i) => r.cat === '기타' ? i : -1).filter(i => i >= 0);
+  if (!AI_URL || !idx.length) return;
+  const my = ++aiSeq, txt = $('lText').value.trim();
+  idx.forEach(i => LR[i]._ai = 1); lPaint();
+  try {
+    const res = await fetch(AI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-App-Token': AI_TOKEN }, body: JSON.stringify({ text: txt, items: idx.map(i => ({ sub: LR[i].sub, item: LR[i].item })) }) });
+    const d = await res.json(); if (my !== aiSeq || !lRev) return;
+    (d.rows || []).forEach((x, k) => { const r = LR[idx[k]]; if (!r || r.cat !== '기타') return;
+      if (x.cat && x.cat !== '기타'){ r.cat = x.cat; r._fix = true; }   // 저장하면 사전에 배워 둬서 다음엔 인터넷 없이도 바로
+      if (!r.item && x.item && x.item !== r.sub) r.item = x.item; });
+  } catch (e) {}
+  if (my === aiSeq){ LR.forEach(r => delete r._ai); if (lRev) lPaint(); }
+}
+function review(t, talk){ $('lText').value = t; LR = lParse(t); $('lSheet').classList.add('on'); lMode(true); lPaint(); aiFix();
   if (keyAfter){ keyAfter = false; talk = false; setTimeout(keyEdit, 60); }
   if (talk){ const n = LR.length, m = LR.filter(r => !r.amt).length; say(!n ? '잘 못 들었어요. 다시 말씀해 주세요.' : m ? n + '개 정리했어요. 빨간 칸 금액만 알려 주세요.' : n + '개 정리했어요. 맞으면 저장해 주세요.'); } }
 $('lText').addEventListener('input', () => { if (!lRev) return; LR = lParse($('lText').value); lMode(true); lPaint(); });
