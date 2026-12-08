@@ -176,6 +176,7 @@ button{font-family:inherit;cursor:pointer}
 .lc .nmx{flex:1 1 0;width:0;min-width:0;height:40px;border:1.5px solid #F2683A !important;border-radius:10px;background:#2E323B !important;color:#fff;font-size:16px;font-weight:600;text-align:left;padding:0 10px}
 .lc .recd{flex:none;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#F87171;white-space:nowrap}.lc .recd i{width:9px;height:9px;border-radius:5px;background:#EF4444;display:block}
 #lSheet.kb #lRec,#lSheet.kb #lTxtW,#lSheet.kb #lTop,#lSheet.kb #lBtnsA,#lSheet.kb #lBtnsB{display:none !important}
+#lSheet.many #lClock{font-size:34px !important}#lSheet.many #lWave{height:44px !important}#lSheet.many #lText{height:104px !important}
 </style>
 </head>
 <body>
@@ -342,7 +343,7 @@ function subOf(seg){
   const pick = kw.length ? kw : nv;
   return pick.length ? pick[pick.length - 1] : '';
 }
-const VERB = /(인당|1인당|각자|내기|하기로|기로|샀|썼|냈|했|먹|마셨|마시|탔|들었|나왔|줬|주고|넣었|봤|갔|왔|시켰|시켜|사줬|쐈|계산|결제|지불|보냈)|(고|서|어|었|았|거든|는데|니까|해서|요|다|지|네|게|켜|해|봐|줘|음|함)$/;
+const VERB = /(인당|1인당|각자|내기|하기로|기로|샀|썼|냈|했|먹|마셨|마시|탔|들었|나왔|줬|주고|넣었|봤|갔|왔|시켰|시켜|사줬|쐈|계산|결제|지불|보냈)|(고|서|어|었|았|거든|는데|던데|니까|해서|요|다|지|네|게|켜|해|봐|줘|음|함|더라|더라고|구나|잖아|래|냐)$/;
 // 품목: 가게 이름 뒤에 말한 물건 ("스타벅스에서 아메리카노 4500원" → 아메리카노)
 function itemOf(seg, store){
   if (!seg || !store) return '';
@@ -514,7 +515,7 @@ function recTick(){ const ms = recAcc + Date.now() - recS, n = Math.floor(ms / 1
   if (n >= 2) $('lRecT').textContent = amtIdx >= 0 ? '금액만 말하세요' : '녹음 중 · 말하는 대로 글자가 나와요';
   WV.push(lvl); lvl *= 0.6; if (WV.length > 400) WV.shift(); drawWave(); }
 function drawWave(){ const c = $('lWave'), r = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; if (!w) return;
-  if (c.width !== w * r){ c.width = w * r; c.height = h * r; } const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+  if (c.width !== w * r || c.height !== h * r){ c.width = w * r; c.height = h * r; } const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
   const cx = w * 0.62, mid = h / 2, step = 4;
   for (let k = 0; k < WV.length; k++){ const x = cx - (WV.length - k) * step; if (x < 0) continue; const v = WV[k];
     const bh = Math.max(2, v * (h - 8)); g.fillStyle = v > 0.08 ? '#E5E7EB' : '#4B5160'; g.fillRect(x, mid - bh / 2, 2, bh); }
@@ -558,7 +559,7 @@ function lParse1(t){ t = (t || '').replace(/휘발류|휘발이/g, '휘발유');
     let tail = raw.replace(/^\s*(어치|치|짜리|정도|쯤|씩|에|을|를|으로|로|이|가)/, ' ');
     tail = tail.replace(/[,\.]|그리고|하고/g, ' ').replace(/[가-힣]*(샀|썼|냈|했|먹었|마셨|탔|들었|나왔|줬|넣었|결제|계산|지불|보냈)[가-힣]*/g, ' ').trim();
     if (tail.length >= 2){ const sub = subOf(tail + ' '), cat = catFind(tail);
-      const verb = sub && !catFind(sub + ' ') && (/(고|서|어|었|았|음|요|다|지|네|게|켜|해|봐|줘)$/.test(sub) || /^(사|주고|가서|와서|봤|장|돈|카드|현금)$/.test(sub));
+      const verb = sub && !catFind(sub + ' ') && (/(고|서|어|었|았|음|요|다|지|네|게|켜|해|봐|줘|더라|더라고|던데|구나|잖아|래|냐)$/.test(sub) || /^(사|주고|가서|와서|봤|장|돈|카드|현금)$/.test(sub));
       if ((sub && sub.length >= 2 && !verb) || cat){ const lr = R[R.length - 1];
         if (lr && lr.amt && (amtFirst || !lr.sub || FILL.test(lr.sub))){ lr.sub = sub || cat; if (cat && (lr.cat === '기타' || !lr.cat)) lr.cat = cat; else if (cat) lr.cat = cat; }   // "만원짜리 피자" → 피자 10,000
         else {   // 이름만 여러 개 말했으면("택시, 김밥천국") 하나씩 카드로
@@ -569,7 +570,7 @@ function lParse1(t){ t = (t || '').replace(/휘발류|휘발이/g, '휘발유');
     const q = (r.seg || '').match(QTY); if (q && r.item.indexOf(q[0].replace(/\s/g, '')) < 0) r.item = (r.item ? r.item + ' ' : '') + q[0].replace(/\s/g, ''); });
   return R; }
 function lPaint(){
-  const el = $('lCards'); if (EDITING){ const tt = LR.reduce((s, r) => s + (r.amt || 0), 0); $('lCnt').textContent = LR.length ? LR.length + '개' : ''; $('lSum').textContent = LR.length ? won(tt) : ''; return; }
+  const el = $('lCards'); $('lSheet').classList.toggle('many', LR.length >= 3); if (EDITING){ const tt = LR.reduce((s, r) => s + (r.amt || 0), 0); $('lCnt').textContent = LR.length ? LR.length + '개' : ''; $('lSum').textContent = LR.length ? won(tt) : ''; return; }
   $('lTop').style.display = (lRev || amtIdx >= 0) ? 'flex' : 'none';
   if (false){}
   else if (!LR.length){ el.innerHTML = `<div style="color:#6B7280;text-align:center;padding:26px 0;font-size:14px">${lRev ? '알아들은 항목이 없어요. 다시 말해 주세요.' : (mode === 'cart' ? '예) 우유 삼천원, 계란 육천구백원' : '예) 스타벅스 오천원, 택시 만이천원, 점심 김밥천국 팔천원') + '<br><br>말하는 대로 여기에 카드로 정리돼요'}</div>`; }
