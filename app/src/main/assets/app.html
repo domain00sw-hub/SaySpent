@@ -328,6 +328,7 @@ function amounts(t){
   while ((m = re.exec(t))){ let n = m[1], at = m.index;
     while (n && at > 0 && /[가-힣]/.test(t[at - 1]) && /^[가-힣]/.test(n)){ n = n.slice(1); at++; }   // "탕수육 이만원"의 '육'은 숫자가 아님
     const sp = n.match(/^\s*/)[0].length; n = n.slice(sp); at += sp;
+    const lone = n.match(/^.*\d[\d,\.]*\s+(?=\d)/); if (lone){ n = n.slice(lone[0].length); at += lone[0].length; }   // "택시비 12 3만 원" → 앞의 '12'는 버리고 3만
     const v = koNum(n); if (v > 0) out.push({ v, at }); }
   return out;
 }
@@ -506,7 +507,8 @@ $('tabs').addEventListener('click', e => { const b = e.target.closest('button[da
 let lRev = false, LR = [], LD = null, amtIdx = -1, memoIdx = -1, lN = 0, PREV = [];
 const OK = '<span class="ok" aria-label="확정"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
 const lOn = () => $('lSheet').classList.contains('on');
-let recT = null, recS = 0, recAcc = 0, lvl = 0, WV = [], PAUSED = false, PAUSING = false, DELS = new Set(), REN = {}, EDITING = false;
+let recT = null, recS = 0, recAcc = 0, lvl = 0, WV = [], PAUSED = false, PAUSING = false, DELS = new Set(), REN = {}, EDITING = false, DLINES = new Set();
+const nzL = x => (x || '').replace(/\s+/g, ' ').replace(/,/g, '').trim();
 const PAUSE_IC = '<svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>', REC_IC = '<span style="width:30px;height:30px;border-radius:15px;background:#E53935;display:block"></span>';
 function pauseUi(){ $('lPause').classList.toggle('paused', PAUSED || PAUSING); $('lPauseIc').innerHTML = PAUSED || PAUSING ? REC_IC : PAUSE_IC; $('lPauseLb').textContent = PAUSED || PAUSING ? '계속' : '일시 중지'; }
 function recOn(on, keep){ clearInterval(recT); $('lRec').style.display = on ? 'flex' : 'none'; if (!on) return; recS = Date.now(); if (!keep){ recAcc = 0; WV = []; } $('lRecT').textContent = keep ? '이어서 녹음해요' : '음성 녹음을 시작합니다';
@@ -546,15 +548,15 @@ function fixLines(t){ const out = []; let cut = 1e9;
     if (DROPW.test(l)){ out.pop(); cut = Math.min(cut, out.length); l = l.replace(DROPW, '').trim(); if (!l) return; }
     if (FIXW.test(l)){ const prev = out.pop() || ''; cut = Math.min(cut, out.length); l = l.replace(FIXW, '').trim(); if (!l) return;
       if (/^(?:\d[\d,]*|[일이삼사오육칠팔구십백천만]+)\s*원/.test(l)){ const nm = prev.replace(/(?:\d[\d,]*|[일이삼사오육칠팔구십백천만]+)\s*원.*$/, '').trim(); if (nm) l = nm + ' ' + l; } }   // "택시 9800원 아니고 9500원" → 택시 9,500
-    const nz = x => (x || '').replace(/\s+/g, ' ').replace(/,/g, '');
-    if (out.length && nz(out[out.length - 1]) === nz(l)) return;   // 같은 말이 두 번 들어오면 하나만
+    if (DLINES.has(nzL(l))){ cut = Math.min(cut, out.length); return; }   // 지운 카드의 문장은 빼요
+    if (out.length && nzL(out[out.length - 1]) === nzL(l)) return;   // 같은 말이 두 번 들어오면 하나만
     out.push(l); });
   return { lines: out, cut }; }
 // 마감: 금액까지 말하고 다음 말로 넘어간 항목은 굳혀요 (뒤에서 글자가 흔들려도 안 바뀜). 틀린 건 ✕로 지우거나 "아니 …"로 고쳐 말하기
 let FROZ = [];
 function lParse(t){ const F = fixLines(t || ''); if (F.cut < FROZ.length) FROZ.length = F.cut; const R = [];
   F.lines.forEach((l, i) => { const last = i === F.lines.length - 1; if (!last && FROZ[i]){ R.push(...FROZ[i]); return; }
-    const rs = lParse1(l); rs.forEach(r => r._done = !last); if (!last && rs.length && rs.every(r => r.amt)) FROZ[i] = rs; R.push(...rs); });
+    const rs = lParse1(l); rs.forEach(r => { r._done = !last; r._line = nzL(l); }); if (!last && rs.length && rs.every(r => r.amt)) FROZ[i] = rs; R.push(...rs); });
   const all = F.lines.join(' '); LD = /오늘|어제|그저께|그제/.test(all) ? parseAll(all).date : null; return R; }
 function lParse1(t){ t = (t || '').replace(/휘발류|휘발이/g, '휘발유'); const P = parseAll(t); LD = /오늘|어제|그저께|그제/.test(t) ? P.date : null;
   const R = P.rows.filter(r => r.amt || (r.sub && r.sub.trim() && r.sub !== '기타'));
@@ -586,7 +588,7 @@ function lPaint(){
         + (mode === 'cart' ? '</div>' : '') + (mode === 'cart' ? '' : `<div class="r3"><input class="mmo" value="${esc(r.memo || '')}" placeholder="메모 (예: 친구랑 반반)"><button class="mm" aria-label="메모 말하기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></div>`); }
     const fx = r.amt && !PREV[i] ? ' fix' : '', live = !lRev && miss && i === LR.length - 1 ? ' live' : '';
     return `<div class="lc${i >= lN ? ' nw' : ''}${miss && !live ? ' miss' : ''}${fx}${live}" data-i="${i}"><button class="del" aria-label="이 카드 지우기">✕</button>${mode === 'cart' ? '' : `<span class="ch" style="${chipCss(c)}">${esc(c[0])}</span>`}<span class="nm ed">${esc(r.sub || c[0])}<i class="pen" aria-hidden="true">✎</i>${r.item ? ` <span style="color:#9AA0AB;font-weight:500">· ${esc(r.item)}</span>` : ''}${r.memo ? `<small style="display:block;font-size:12px;color:#9AA0AB;font-weight:400">${esc(r.memo)}</small>` : ''}</span>`
-      + (live ? `<b style="font-size:14px;color:#F2683A;font-weight:600">금액을 말해 주세요…</b>` : `<b style="font-size:17px;color:${miss ? '#F87171' : '#fff'}">${miss ? '금액?' : won(r.amt)}</b>`) + (miss ? '' : (r._done !== false || PAUSED || PAUSING || (APP && APP.rows.includes(r)) ? OK : '<span class="recd"><i class="blink"></i>듣는 중</span>')) + '</div>'; }).join('');
+      + (live ? `<b style="font-size:14px;color:#F2683A;font-weight:600">금액을 말해 주세요…</b>` : `<b style="font-size:17px;color:${miss ? '#F87171' : '#fff'}">${miss ? '금액?' : won(r.amt)}</b>`) + (miss ? '' : (r._done !== false || QUIET || PAUSED || PAUSING || (APP && APP.rows.includes(r)) ? OK : '<span class="recd"><i class="blink"></i>듣는 중</span>')) + '</div>'; }).join('');
   PREV = LR.map(r => r.amt || 0); lN = LR.length; if (lRev && mode !== 'cart' && !APP) save('ss.draft', { rows: LR, text: $('lText').value, date: LD, at: Date.now() });   // 저장 전 카드는 따로 보관
   const tot = LR.reduce((s, r) => s + (r.amt || 0), 0);
   $('lCnt').textContent = LR.length ? LR.length + '개' : ''; $('lSum').textContent = LR.length ? won(tot) : '';
@@ -602,7 +604,7 @@ function merge(prev, cur){ prev = (prev || '').trim(); cur = (cur || '').trim();
   if (prev.slice(0, 2) === cur.slice(0, 2)) return cur; // 같은 말을 고쳐서 다시 들은 것
   return prev + ' ' + cur; }
 const sig = r => (r.sub || '') + '|' + (r.amt || 0), keep = r => { if (r.sub && REN[r.sub]){ r.sub = REN[r.sub]; const c = catFind(r.sub + ' '); if (c) r.cat = c; } return !DELS.has(sig(r)); };   // 이어서 말하기: 앞에서 정리한 카드·글자
-function listen(m, append, resume){ mode = m; amtIdx = -1; HEARD = ''; PAUSED = false; PAUSING = false; if (!append){ DELS = new Set(); REN = {}; } EDITING = false; FROZ = [];
+function listen(m, append, resume){ mode = m; amtIdx = -1; HEARD = ''; PAUSED = false; PAUSING = false; if (!append){ DELS = new Set(); REN = {}; DLINES = new Set(); } EDITING = false; FROZ = [];
   APP = append ? { rows: LR.slice(), text: $('lText').value.trim(), date: LD } : null;
   lN = append ? LR.length : 0; $('lText').value = append ? APP.text : ''; if (!append){ LR = []; LD = null; } lMode(false, resume); pauseUi(); lPaint();
   if (window.Android && Android.listen){ $('lSheet').classList.add('on'); if (Android.hush) Android.hush(); Android.listen('ko-KR'); }
@@ -641,11 +643,11 @@ $('lCards').addEventListener('change', e => { if (e.target.classList.contains('n
 $('lCards').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('amt')){ e.preventDefault(); e.target.blur(); setTimeout(() => { const nx = [...$('lCards').querySelectorAll('.lc')].find(x => !LR[+x.dataset.i].amt); const a = nx && nx.querySelector('.amt'); if (a) a.focus(); }, 30); } });
 $('lCards').addEventListener('click', e => {
   if (e.target.closest('#lAppend')){ listen(mode, true); return; }
-  if (e.target.closest('.del')){ const c = e.target.closest('.lc'); const r = LR[+c.dataset.i]; if (r){ DELS.add(sig(r)); LR.splice(+c.dataset.i, 1); if (APP) APP.rows = APP.rows.filter(x => x !== r); lPaint(); } return; }
+  if (e.target.closest('.del')){ const c = e.target.closest('.lc'); const r = LR[+c.dataset.i]; if (r){ DELS.add(sig(r)); if (r._line && LR.filter(y => y._line === r._line).length === 1){ DLINES.add(r._line); $('lText').value = $('lText').value; } LR.splice(+c.dataset.i, 1); if (APP) APP.rows = APP.rows.filter(x => x !== r); lPaint(); } return; }
   if (e.target.closest('#lAddRow')){ LR.push({ cat: '기타', sub: '', item: '', amt: 0, memo: '' }); lMode(true); lPaint(); const ins = $('lCards').querySelectorAll('.nmi'); const x = ins[ins.length - 1]; if (x) x.focus(); return; }
   const c = e.target.closest('.lc'); if (!c) return; const i = +c.dataset.i;
   if (!lRev && e.target.closest('.nm.ed') && LR[i]){ nameEdit(c, i); return; }
-  if (e.target.closest('.x')){ LR.splice(i, 1); lMode(true); lPaint(); }
+  if (e.target.closest('.x')){ const r = LR[i]; if (r && r._line && LR.filter(y => y._line === r._line).length === 1){ DLINES.add(r._line); $('lText').value = $('lText').value; } LR.splice(i, 1); lMode(true); lPaint(); }
   else if (e.target.closest('.mm') && window.Android && Android.ask){ memoIdx = i; $('lHead').textContent = (LR[i].sub || '이것') + ' 메모를 말하세요'; $('lHint').textContent = '예) 친구랑 반반, 회사 회식'; $('lDot').style.opacity = '1'; recOn(true); $('lBtnsA').style.display = 'flex'; $('lBtnsB').style.display = 'none'; Android.ask('', 'ko-KR'); }
   else if (e.target.closest('.mk') && window.Android && Android.ask){ amtIdx = i; $('lHead').textContent = (LR[i].sub || '이것') + ' 금액만 말하세요'; $('lHint').textContent = '예) 오천원'; $('lDot').style.opacity = '1'; recOn(true); $('lBtnsA').style.display = 'flex'; $('lBtnsB').style.display = 'none'; Android.ask('', 'ko-KR'); } });
 // 듣는 중 이름 고치기: 누르면 녹음이 잠깐 멈추고, 그 카드 이름만 그 자리에서 고쳐요
@@ -664,7 +666,7 @@ function openName(i){
 }
 (function(){ const ta = $('lText'), D = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
   const brk = itemBrk;
-  Object.defineProperty(ta, 'value', { get(){ return D.get.call(this); }, set(v){ D.set.call(this, brk(v)); this.scrollTop = this.scrollHeight; }, configurable: true }); })();
+  Object.defineProperty(ta, 'value', { get(){ return D.get.call(this); }, set(v){ D.set.call(this, brk(v).split('\n').filter(l => !DLINES.has(nzL(l))).join('\n')); this.scrollTop = this.scrollHeight; }, configurable: true }); })();
 // 키보드가 뜨면 위쪽(시계·글자 칸·버튼)을 접고, 고치는 칸을 화면 가운데로
 $('lCards').addEventListener('focusin', e => { if (!e.target.matches('input,select')) return; $('lSheet').classList.add('kb'); const t = e.target; [80, 350, 700].forEach(ms => setTimeout(() => { if (document.activeElement === t) t.scrollIntoView({ block: 'center' }); }, ms)); });
 $('lCards').addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !$('lCards').contains(a) || !a.matches('input,select')) $('lSheet').classList.remove('kb'); }, 120));
@@ -723,7 +725,8 @@ $('lPause').onclick = () => {
 $('lCancel').onclick = () => { if ((PAUSED || PAUSING) && LR.length && !confirm('지금까지 말한 걸 지울까요?')) return; PAUSED = PAUSING = false; recOn(false); if (amtIdx >= 0 || memoIdx >= 0){ amtIdx = -1; memoIdx = -1; if (window.Android && Android.cancel) Android.cancel(); lMode(true); lPaint(); return; } if (APP){ const a = APP; APP = null; if (window.Android && Android.cancel) Android.cancel(); $('lText').value = a.text; LR = a.rows; LD = a.date; lMode(true); lPaint(); return; } if (window.Android && Android.cancel) Android.cancel(); $('lSheet').classList.remove('on'); };
 $('micBtn').onclick = () => { if (cur !== 'sCart'){ const d = load('ss.draft', null); if (d && d.rows && d.rows.length && Date.now() - (d.at || 0) < 6 * 3600e3){ mode = 'spend'; $('lText').value = d.text || ''; LR = d.rows; LD = d.date || null; $('lSheet').classList.add('on'); toast('저장 안 한 카드에 이어서 들을게요'); listen('spend', true); return; } }   // 저장 안 한 카드가 있으면 그 뒤에 이어서 녹음
   try { localStorage.removeItem('ss.draft'); } catch (e) {} listen(cur === 'sCart' ? 'cart' : 'spend'); };
-window.onVoicePartial = t => { if (PAUSED || PAUSING) return; if (memoIdx >= 0){ const x = $('lCards').querySelectorAll('.mmo')[memoIdx]; if (x && t) x.value = t; return; } if (amtIdx >= 0 || lRev) return; if (!(t || '').trim() && $('lText').value.trim()) return; /* 끊겨도 글자는 그대로 */ HEARD = merge(HEARD, t); t = HEARD; if (APP){ $('lText').value = APP.text + (t ? ' / ' + t : ''); LR = APP.rows.concat(lParse(t).filter(keep)); if (!LD) LD = APP.date; lPaint(); return; } $('lText').value = t || ''; LR = lParse(t).filter(keep); lPaint(); };
+let QUIET = false, quietT = null;   // 말이 1.2초 멈추면 마지막 항목도 끝난 걸로 (듣는 중 → 체크)
+window.onVoicePartial = t => { if (PAUSED || PAUSING) return; QUIET = false; clearTimeout(quietT); quietT = setTimeout(() => { QUIET = true; if (lOn() && !lRev) lPaint(); }, 1200); if (memoIdx >= 0){ const x = $('lCards').querySelectorAll('.mmo')[memoIdx]; if (x && t) x.value = t; return; } if (amtIdx >= 0 || lRev) return; if (!(t || '').trim() && $('lText').value.trim()) return; /* 끊겨도 글자는 그대로 */ HEARD = merge(HEARD, t); t = HEARD; if (APP){ $('lText').value = APP.text + (t ? ' / ' + t : ''); LR = APP.rows.concat(lParse(t).filter(keep)); if (!LD) LD = APP.date; lPaint(); return; } $('lText').value = t || ''; LR = lParse(t).filter(keep); lPaint(); };
 window.onVoiceState = st => { if (st === 'off' && !PAUSED && !PAUSING && amtIdx < 0 && memoIdx < 0 && !lRev && !APP && !$('lText').value.trim()) $('lSheet').classList.remove('on'); };
 window.onVoiceLevel = v => { const n = Math.max(0, Math.min(1, (v + 1) / 10)); if (n > lvl) lvl = n; };
 $('typeBtn').onclick = () => { mode = cur === 'sCart' ? 'cart' : 'spend'; $('tIn').placeholder = mode === 'cart' ? '우유 3천원 계란 6900원' : '스타벅스 5천원, 택시 12000원'; $('tIn').value = ''; $('tSheet').classList.add('on'); setTimeout(() => $('tIn').focus(), 50); };
