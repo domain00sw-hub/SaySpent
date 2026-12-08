@@ -300,7 +300,7 @@ button{font-family:inherit;cursor:pointer}
   </div>
   <div class="f"><label>엑셀 보고서</label>
     <button id="xlsBtn" style="height:46px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font-size:14.5px;font-weight:700;font-family:inherit;width:100%;border-color:#F2683A;color:#F2683A">엑셀로 보고서 저장</button>
-    <div class="sn">엑셀 파일(.xlsx)로 저장해요. 시트가 4장이에요: 지출 내역 · 분류별 합계 · 월별 합계 · 오늘의 한 줄. 저장할 곳(다운로드 등)을 고르면 돼요.</div>
+    <div class="sn">엑셀 파일(.xlsx)로 저장해요. 시트: 분석(히스토리처럼 오늘·이번 주·이번 달·올해) · 지출 내역 · 분류별 · 월별 · 오늘의 한 줄. 저장할 곳(다운로드 등)을 고르면 돼요.</div>
   </div>
   <div class="f"><label>데이터</label>
     <div class="row2"><button id="resetAll" style="height:46px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font-size:14.5px;font-weight:700;font-family:inherit;width:100%;border-color:#EF4444;color:#EF4444">기록 초기화</button><button id="undoBk" style="height:46px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font-size:14.5px;font-weight:700;font-family:inherit;width:100%">되돌리기</button></div>
@@ -895,11 +895,11 @@ const XL = (() => {
       + (sh.merges && sh.merges.length ? `<mergeCells count="${sh.merges.length}">${sh.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '') + `<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`; }
   const STY = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0&quot;원&quot;"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts>
-<fonts count="5"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font><font><b/><sz val="16"/><color rgb="FF15171C"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font><font><sz val="10"/><color rgb="FF7A808C"/><name val="맑은 고딕"/></font></fonts>
+<fonts count="7"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font><font><b/><sz val="16"/><color rgb="FF15171C"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font><font><sz val="10"/><color rgb="FF7A808C"/><name val="맑은 고딕"/></font><font><sz val="11"/><color rgb="FFF2683A"/><name val="맑은 고딕"/></font><font><b/><sz val="13"/><color rgb="FFF2683A"/><name val="맑은 고딕"/></font></fonts>
 <fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2683A"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF1EA"/></patternFill></fill></fills>
 <borders count="3"><border/><border><bottom style="thin"><color rgb="FFE3E5E9"/></bottom></border><border><top style="medium"><color rgb="FFF2683A"/></top></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="12">
+<cellXfs count="16">
 <xf xfId="0" borderId="0" fillId="0" fontId="0" numFmtId="0"/>
 <xf xfId="0" borderId="0" numFmtId="0" fontId="1" fillId="2" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 <xf xfId="0" fillId="0" fontId="0" numFmtId="164" borderId="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
@@ -912,7 +912,7 @@ const XL = (() => {
 <xf xfId="0" borderId="0" fillId="0" numFmtId="0" fontId="4" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>
 <xf xfId="0" fillId="0" fontId="0" numFmtId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
 <xf xfId="0" numFmtId="0" fontId="3" fillId="3" borderId="2" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
-</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+<xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="6" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="164" fontId="2" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="0"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
   function book(sheets){ const files = [
     ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
     ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
@@ -947,7 +947,22 @@ function buildReport(){
   Object.keys(mon).sort().forEach(m => { const [y, mm] = m.split('-').map(Number), days = new Date(y, mm, 0).getDate();
     s3.rows.push(R([C(y + '년 ' + mm + '월', 8), C(Math.round(mon[m].v), 2), C(mon[m].n, 8), C(Math.round(mon[m].v / days), 2)], 20)); });
   s3.rows.push(R([C('합계', 6), C(Math.round(tot), 5), C(rows.length, 6), C('', 6)], 24));
-  const sheets = [s1, s2, s3];
+  // 0) 분석 — 앱의 히스토리 화면처럼: 기간별 합계·지난 기간 비교·어디에 많이 썼을까(막대)
+  const now = new Date(), today = ymd(now), st0 = new Date(now); st0.setHours(0, 0, 0, 0);
+  const PER = ['d', 'w', 'm', 'y'].map(k => { let from, to = today, title, pf, pt;
+    if (k === 'd'){ from = today; title = '오늘'; const y = new Date(st0); y.setDate(y.getDate() - 1); pf = pt = ymd(y); }
+    if (k === 'w'){ const a = new Date(st0); a.setDate(a.getDate() - a.getDay()); from = ymd(a); title = '이번 주 (' + (a.getMonth() + 1) + '/' + a.getDate() + '~)'; const b = new Date(a); b.setDate(b.getDate() - 7); const c = new Date(a); c.setDate(c.getDate() - 1); pf = ymd(b); pt = ymd(c); }
+    if (k === 'm'){ from = today.slice(0, 8) + '01'; title = (now.getMonth() + 1) + '월'; pf = ymd(new Date(now.getFullYear(), now.getMonth() - 1, 1)); pt = ymd(new Date(now.getFullYear(), now.getMonth(), 0)); }
+    if (k === 'y'){ from = now.getFullYear() + '-01-01'; title = now.getFullYear() + '년'; pf = (now.getFullYear() - 1) + '-01-01'; pt = (now.getFullYear() - 1) + '-12-31'; }
+    const Rr = E.filter(e => e.date >= from && e.date <= to), Pp = E.filter(e => e.date >= pf && e.date <= pt), t1 = Rr.reduce((a, e) => a + e.amt, 0), t0 = Pp.reduce((a, e) => a + e.amt, 0);
+    return { k, title, Rr, t1, t0, cmp: t0 ? ('지난 ' + { d: '날', w: '주', m: '달', y: '해' }[k] + ' ' + won(t0) + ' · ' + (t1 >= t0 ? won(t1 - t0) + ' 더 썼어요' : won(t0 - t1) + ' 덜 썼어요')) : '비교할 지난 기록이 아직 없어요' }; });
+  const s0 = { name: '분석', widths: [14, 16, 34, 9], merges: ['A1:D1', 'A2:D2'], rows: [R([C('지출 분석', 4)], 30), R([C('만든 날 ' + ymd(new Date()) + '   ·   음성 머니북 히스토리', 9)], 20)] };
+  PER.forEach(o => { s0.rows.push(R([], 12), R([C(o.title, 13), C('', 13), C('', 13), C('', 13)], 26), R([C(Math.round(o.t1), 14), null, C(o.cmp, 15)], 30));
+    const by2 = {}; o.Rr.forEach(e => { const c = catOf(e.cat)[0]; by2[c] = (by2[c] || 0) + e.amt; }); const arr = Object.entries(by2).sort((a, b) => b[1] - a[1]), mx = arr.length ? arr[0][1] : 1;
+    if (!arr.length){ s0.rows.push(R([C('아직 기록이 없어요', 9)], 20)); return; }
+    s0.rows.push(R([C('어디에 많이 썼을까', 11), C('', 11), C('', 11), C('', 11)], 22));
+    arr.forEach(([c, v]) => s0.rows.push(R([C(c, 10), C(Math.round(v), 2), C('█'.repeat(Math.max(1, Math.round(v / mx * 24))), 12), C(o.t1 ? v / o.t1 : 0, 3)], 20))); });
+  const sheets = [s0, s1, s2, s3];
   // 4) 오늘의 한 줄
   const dk = Object.keys(DIARY).sort(); if (dk.length){ const s4 = { name: '오늘의 한 줄', widths: [12, 6, 60], freeze: 4, merges: ['A1:C1', 'A2:C2'], rows: head('오늘의 한 줄', 3) };
     s4.rows.push(R(['날짜', '요일', '내용'].map(t => C(t, 1)), 24));
