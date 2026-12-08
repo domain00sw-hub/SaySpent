@@ -30,6 +30,35 @@ import java.util.ArrayList;
 public class MainActivity extends Activity {
     private static final int REQ_MIC = 8;
     private static final int REQ_SHOT = 21;
+    private static final int REQ_SAVE = 22;
+    private static final int REQ_OPEN = 23;
+    private String pendSave = null;
+
+    // 파일로 저장: 저장할 곳을 사용자가 고름 (권한 필요 없음)
+    private void saveFile(String name, String mime, String text) {
+        pendSave = text;
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE); i.setType(mime); i.putExtra(Intent.EXTRA_TITLE, name);
+        try { startActivityForResult(i, REQ_SAVE); } catch (Exception e) { js("window.onFileSaved && window.onFileSaved(false)"); }
+    }
+    private void openFile() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("*/*");
+        i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"text/*", "text/csv", "text/comma-separated-values", "application/csv", "application/json", "application/vnd.ms-excel", "application/octet-stream"});
+        try { startActivityForResult(i, REQ_OPEN); } catch (Exception e) { js("window.onFileText && window.onFileText(null)"); }
+    }
+    // 엑셀이 저장한 CSV는 한글이 EUC-KR(CP949)일 때가 있어요 → UTF-8이 아니면 CP949로 읽기
+    private static String decodeText(byte[] b) {
+        int off = (b.length >= 3 && (b[0] & 0xff) == 0xEF && (b[1] & 0xff) == 0xBB && (b[2] & 0xff) == 0xBF) ? 3 : 0;
+        try {
+            return java.nio.charset.StandardCharsets.UTF_8.newDecoder()
+                .onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+                .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
+                .decode(java.nio.ByteBuffer.wrap(b, off, b.length - off)).toString();
+        } catch (Exception e) {
+            try { return new String(b, "MS949"); } catch (Exception e2) { return new String(b); }
+        }
+    }
     private android.net.Uri shotUri;
 
     // 영수증: 사진 찍기 또는 앨범에서 고르기 → 폰 안에서 글자 읽기(한국어) → 화면으로 글자 넘김
@@ -51,6 +80,22 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_SAVE) {
+            boolean ok = false;
+            if (res == RESULT_OK && data != null && data.getData() != null && pendSave != null) {
+                try (java.io.OutputStream o = getContentResolver().openOutputStream(data.getData(), "wt")) { o.write(pendSave.getBytes(java.nio.charset.StandardCharsets.UTF_8)); ok = true; } catch (Exception ignored) {}
+            }
+            pendSave = null; js("window.onFileSaved && window.onFileSaved(" + (res == RESULT_OK ? ok : "null") + ")"); return;
+        }
+        if (req == REQ_OPEN) {
+            if (res != RESULT_OK || data == null || data.getData() == null) { js("window.onFileText && window.onFileText('')"); return; }
+            try (java.io.InputStream in = getContentResolver().openInputStream(data.getData())) {
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n;
+                while ((n = in.read(buf)) > 0) { bo.write(buf, 0, n); if (bo.size() > 20_000_000) break; }
+                js("window.onFileText && window.onFileText(" + org.json.JSONObject.quote(decodeText(bo.toByteArray())) + ")");
+            } catch (Exception e) { js("window.onFileText && window.onFileText(null)"); }
+            return;
+        }
         if (req != REQ_SHOT) return;
         if (res != RESULT_OK) { js("window.onReceipt && window.onReceipt('')"); return; }
         android.net.Uri u = data != null && data.getData() != null ? data.getData() : shotUri;
@@ -305,6 +350,18 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void cancel() { runOnUiThread(() -> { listenAfter = false; try { if (tts != null) tts.stop(); } catch (Exception ignored) {} stopListen(false); }); }   // '취소' 버튼
+
+        @JavascriptInterface
+        public void copy(final String text) { runOnUiThread(() -> { try { ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("음성 머니북 백업", text)); } catch (Exception ignored) {} }); }
+
+        @JavascriptInterface
+        public String paste() { try { android.content.ClipboardManager c = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE); android.content.ClipData d = c.getPrimaryClip(); if (d == null || d.getItemCount() == 0) return ""; CharSequence t = d.getItemAt(0).coerceToText(MainActivity.this); return t == null ? "" : t.toString(); } catch (Exception e) { return ""; } }
+
+        @JavascriptInterface
+        public void saveFile(final String name, final String mime, final String text) { runOnUiThread(() -> MainActivity.this.saveFile(name, mime, text)); }
+
+        @JavascriptInterface
+        public void openFile() { runOnUiThread(MainActivity.this::openFile); }
 
         @JavascriptInterface
         public void receipt() { runOnUiThread(MainActivity.this::pickReceipt); }

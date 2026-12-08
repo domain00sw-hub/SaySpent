@@ -193,6 +193,20 @@ button{font-family:inherit;cursor:pointer}
 .diary textarea::placeholder{color:var(--mut2)}
 .day b.dm{position:absolute;top:4px;right:6px;width:5px;height:5px;border-radius:3px;background:#7C8BF5}
 .day{position:relative}
+.tabs .bdg{font-style:normal;display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:#F2683A;color:#fff;font-size:10px;font-weight:800;margin-left:3px;padding:0 4px;vertical-align:1px}
+.tc{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line)}
+.tc .th{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut2)}.tc .src{display:flex;align-items:center;gap:4px;color:#F2683A;font-weight:700}
+.tc .tr{display:flex;flex-wrap:wrap;gap:6px}
+.tc .chip{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:10px;padding:5px 9px 5px 5px;font-size:14px;font-weight:600}
+.tc .chip i{font-style:normal;font-size:11px;font-weight:800;padding:2px 6px;border-radius:7px}
+.tc .chip b{font-weight:800}.tc .chip b.miss{color:#E5484D}
+.tc .tf{display:flex;justify-content:space-between;align-items:center}.tc .tf>b{font-size:17px;font-weight:800}.tc .tf small{font-size:12px;color:#E5484D;font-weight:700}
+.tc .tf span{display:flex;gap:6px}
+.tc .tf button{height:34px;padding:0 12px;border-radius:17px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font-size:13.5px;font-weight:700}
+.tc .tf button[data-a=del]{width:34px;padding:0;color:var(--mut2)}
+.tc .tf button.pri{background:#F2683A;border-color:#F2683A;color:#fff}
+.sn{font-size:12.5px;color:var(--mut2);line-height:1.55}.sn b{color:var(--fg)}
+#setSheet .card{gap:14px}
 </style>
 </head>
 <body>
@@ -228,7 +242,15 @@ button{font-family:inherit;cursor:pointer}
     <div class="box"><small id="hTitle"></small><span class="big" id="hTot"></span><small id="hCmp"></small></div>
     <div class="box" id="hCats"></div>
   </section>
-  <nav class="tabs" id="tabs"><button data-s="sCal" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>달력</span></button><button data-s="sCart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h11L21 8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><span>장보기</span></button><button data-s="sHis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>히스토리</span></button><button id="typeBtn" aria-label="글로 기록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>글로 쓰기</span></button></nav>
+  <!-- 임시보관함: 밖에서 넣어 두고 집에서 확인·확정 -->
+  <section class="scr" id="sTmp">
+    <div class="top"><b>임시보관함</b><span id="tmpC" style="font-size:13px;color:var(--mut2);padding-right:10px"></span></div>
+    <div class="hint" style="padding:0 18px 4px">밖에서 말하거나 찍은 기록이 여기 모여요. 집에서 확인하고 <b style="color:#F2683A">확정</b>하면 달력에 들어가요.</div>
+    <div class="list" id="tmpList"></div>
+    <div class="btns" id="tmpAllW" style="padding:0 16px 18px"><button class="btn pri" id="tmpAll">모두 확정</button></div>
+  </section>
+  <nav class="tabs" id="tabs"><button data-s="sCal" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>달력</span></button><button data-s="sCart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h11L21 8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><span>장보기</span></button><button data-s="sHis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>히스토리</span></button><button data-s="sTmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 3h5L16 13h5"/></svg><span>임시보관함<em class="bdg" id="tmpN"></em></span></button></nav>
+  <button id="typeBtn" style="display:none" aria-hidden="true"></button>
 </div>
 
 <!-- 기록 확인·고치기 -->
@@ -264,15 +286,27 @@ button{font-family:inherit;cursor:pointer}
     <div class="rc"><button id="lPause" class="big" aria-label="일시 중지"><span id="lPauseIc"></span></button><small id="lPauseLb">일시 중지</small></div>
     <div class="rc"><button id="lDone" aria-label="다 말했어요"><span style="width:20px;height:20px;border-radius:4px;background:#fff"></span></button><small>다 말했어요</small></div>
   </div>
-  <div class="btns" id="lBtnsB" style="display:none"><button class="btn" id="lRetry" style="background:transparent;color:#fff;border-color:#3A3F4A;white-space:nowrap">처음부터</button><button class="btn" id="lMore" style="background:transparent;color:#fff;border-color:#3A3F4A;white-space:nowrap">자세히</button><button class="btn pri" id="lOk">저장</button></div>
+  <div class="btns" id="lBtnsB" style="display:none"><button class="btn" id="lRetry" style="background:transparent;color:#fff;border-color:#3A3F4A;white-space:nowrap">처음부터</button><button class="btn" id="lMore" style="background:transparent;color:#fff;border-color:#3A3F4A;white-space:nowrap">임시저장</button><button class="btn pri" id="lOk">저장</button></div>
 </div></div>
 
 <!-- 설정 -->
 <div class="sheet" id="setSheet"><div class="card">
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">설정</b><button class="nav" id="setClose" aria-label="닫기" style="width:40px;height:40px;font-size:20px">✕</button></div>
   <div class="f"><label>화면</label><div class="seg" id="thSeg" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))"><button data-t="light">밝게</button><button data-t="dark">어둡게</button><button data-t="system">시스템</button></div></div>
-  <div class="f"><label>데이터</label><button id="resetAll" style="height:48px;border-radius:12px;border:1.5px solid #EF4444;background:transparent;color:#EF4444;font-size:15px;font-weight:700;font-family:inherit">전체 초기화 (기록·장보기·배운 단어)</button></div>
-  <div style="font-size:12.5px;color:var(--mut2)">시스템을 고르면 폰 설정(다크 모드)에 맞춰 바뀌어요.</div>
+  <div class="f"><label>백업</label>
+    <div class="sn">폰 설정 → 구글 → 백업이 켜져 있으면, 기록이 내 구글 계정에 <b>자동으로 백업</b>돼요 (하루에 한 번쯤, 충전 중·와이파이일 때). 새 폰에서 같은 구글 계정으로 시작하면 기록이 돌아와요. 로그인은 필요 없어요.</div>
+    <div class="sn">직접 백업하려면 <b>백업 복사</b>를 눌러 메모장 등에 붙여 두세요. 나중에 그 글을 복사한 뒤 <b>백업 복원</b>을 누르면 그대로 돌아와요.</div>
+    <div class="row2"><button id="bkCopy" style="height:46px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font-size:14.5px;font-weight:700;font-family:inherit;width:100%">백업 복사</button><button id="bkRest" style="height:46px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font-size:14.5px;font-weight:700;font-family:inherit;width:100%">백업 복원</button></div>
+  </div>
+  <div class="f"><label>엑셀 보고서</label>
+    <button id="xlsBtn" style="height:46px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font-size:14.5px;font-weight:700;font-family:inherit;width:100%;border-color:#F2683A;color:#F2683A">엑셀로 보고서 저장</button>
+    <div class="sn">지출 기록 전체(날짜·분류·이름·금액·메모)와 분류별·월별 합계, 오늘의 한 줄을 엑셀에서 열리는 파일로 저장해요. 저장할 곳(다운로드 등)을 고르면 돼요.</div>
+  </div>
+  <div class="f"><label>데이터</label>
+    <div class="row2"><button id="resetAll" style="height:46px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font-size:14.5px;font-weight:700;font-family:inherit;width:100%;border-color:#EF4444;color:#EF4444">기록 초기화</button><button id="undoBk" style="height:46px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font-size:14.5px;font-weight:700;font-family:inherit;width:100%">되돌리기</button></div>
+    <div class="sn">초기화는 지출 기록·장보기·임시보관함·오늘의 한 줄·배운 단어를 모두 지워요. 초기화나 백업 복원 직전의 기록은 자동으로 보관돼서 <b>되돌리기</b>로 살릴 수 있어요.</div>
+  </div>
+  <div class="sn" style="text-align:center">화면에서 <b>시스템</b>을 고르면 폰의 다크 모드 설정을 따라가요.</div>
 </div></div>
 
 <!-- 글로 쓰기 -->
@@ -529,7 +563,7 @@ $('seg').addEventListener('click', e => { const b = e.target.closest('button'); 
 // ── 탭·버튼
 let cur = 'sCal';
 function go(s){ cur = s; document.querySelectorAll('.scr').forEach(x => x.classList.toggle('on', x.id === s)); [...$('tabs').children].forEach(b => b.dataset.s && b.classList.toggle('on', b.dataset.s === s));
-  $('micLb').textContent = s === 'sCart' ? '말로 담기' : '말하기'; if (s === 'sHis') paintHis(); if (s === 'sCart') paintCart(); }
+  $('micLb').textContent = s === 'sCart' ? '말로 담기' : '말하기'; if (s === 'sHis') paintHis(); if (s === 'sCart') paintCart(); if (s === 'sTmp') paintTmp(); }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) go(b.dataset.s); });
 // ── 말로 기록: 앱은 조용히 듣고, 말하는 대로 카드가 쌓여요. 금액이 빠진 카드만 빨간색 → 그 칸만 다시 말하거나 입력
 let lRev = false, LR = [], LD = null, amtIdx = -1, memoIdx = -1, lN = 0, PREV = [];
@@ -632,7 +666,7 @@ function merge(prev, cur){ prev = (prev || '').trim(); cur = (cur || '').trim();
   if (prev.slice(0, 2) === cur.slice(0, 2)) return cur; // 같은 말을 고쳐서 다시 들은 것
   return prev + ' ' + cur; }
 const sig = r => (r.sub || '') + '|' + (r.amt || 0), keep = r => { if (r.sub && REN[r.sub]){ r.sub = REN[r.sub]; const c = catFind(r.sub + ' '); if (c) r.cat = c; } return !DELS.has(sig(r)); };   // 이어서 말하기: 앞에서 정리한 카드·글자
-function listen(m, append, resume){ mode = m; amtIdx = -1; HEARD = ''; PAUSED = false; PAUSING = false; if (!append){ DELS = new Set(); REN = {}; DLINES = new Set(); } EDITING = false; FROZ = [];
+function listen(m, append, resume){ mode = m; amtIdx = -1; HEARD = ''; PAUSED = false; PAUSING = false; if (!append){ DELS = new Set(); REN = {}; DLINES = new Set(); TMPID = null; TSRC = 'voice'; } EDITING = false; FROZ = [];
   APP = append ? { rows: LR.slice(), text: $('lText').value.trim(), date: LD } : null;
   lN = append ? LR.length : 0; $('lText').value = append ? APP.text : ''; if (!append){ LR = []; LD = null; } lMode(false, resume); pauseUi(); lPaint();
   if (window.Android && Android.listen){ $('lSheet').classList.add('on'); if (Android.hush) Android.hush(); Android.listen('ko-KR'); }
@@ -721,7 +755,7 @@ window.onReceipt = t => {
   if (t === '') return;   // 그냥 닫음
   if (!t || !t.trim()){ toast('글자를 못 읽었어요. 밝은 곳에서 영수증을 펴고 다시 찍어 주세요'); return; }
   const R = parseReceipt(t);
-  mode = 'spend'; APP = null; DELS = new Set(); REN = {}; FROZ = []; EDITING = false;
+  mode = 'spend'; APP = null; DELS = new Set(); REN = {}; FROZ = []; EDITING = false; TMPID = null; TSRC = 'receipt';
   LR = [{ cat: R.cat, sub: R.store || '영수증', item: R.item, amt: R.amt, memo: '영수증' }]; LD = R.date;
   $('lText').value = '영수증' + (R.date ? ' ' + R.date : '') + ' · ' + (R.store || '가게 이름 못 찾음') + (R.amt ? ' · 합계 ' + won(R.amt) : ' · 합계 못 찾음');
   $('lSheet').classList.add('on'); lMode(true); lPaint();
@@ -735,14 +769,40 @@ function keyEdit(){ const x = $('lText'); x.readOnly = false; x.focus(); const n
 function wantKey(){ if (lRev){ keyEdit(); return; } if (!$('lText').value.trim()){ if (window.Android && Android.cancel) Android.cancel(); review(''); setTimeout(keyEdit, 60); return; } keyAfter = true; if (window.Android && Android.done) Android.done(); else window.onVoice(null); }
 $('lKey').onclick = wantKey;
 $('lText').addEventListener('click', () => { if (!lRev && amtIdx < 0 && $('lText').value.trim()) wantKey(); });
-$('lMore').onclick = () => { if (!LR.length) return; $('lSheet').classList.remove('on'); openSheet({ rows: LR.map(r => ({ ...r })), date: LD || sel, text: $('lText').value.trim() }); };
+// ── 임시보관함
+let TMP = load('ss.tmp', []), TMPID = null, TSRC = 'voice';
+const MICI = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', RCI = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>';
+function paintTmp(){ const n = TMP.length; $('tmpN').textContent = n || ''; $('tmpN').style.display = n ? '' : 'none'; $('tmpC').textContent = n ? n + '건' : ''; $('tmpAllW').style.display = n ? '' : 'none';
+  $('tmpList').innerHTML = n ? TMP.map(d => { const tot = d.rows.reduce((a, r) => a + (r.amt || 0), 0), miss = d.rows.filter(r => !r.amt).length, dd = new Date((d.date || ymd(new Date(d.at))) + 'T00:00:00'), tm = new Date(d.at);
+    return `<div class="tc" data-id="${d.id}"><div class="th"><span class="src">${d.src === 'receipt' ? RCI + ' 영수증' : MICI + ' 말하기'}</span><span>${dd.getMonth() + 1}월 ${dd.getDate()}일 · ${String(tm.getHours()).padStart(2, '0')}:${String(tm.getMinutes()).padStart(2, '0')}</span></div>`
+      + `<div class="tr">${d.rows.map(r => { const c = catOf(r.cat); return `<span class="chip"><i style="${chipCss(c)}">${SHORT[c[0]] || c[0]}</i>${esc(r.sub || c[0])}<b${r.amt ? '' : ' class="miss"'}>${r.amt ? won(r.amt) : '금액?'}</b></span>`; }).join('')}</div>`
+      + `<div class="tf"><b>${won(tot)}${miss ? `<small> · 금액 빠짐 ${miss}</small>` : ''}</b><span><button data-a="del" aria-label="지우기">✕</button><button data-a="open">고치기</button><button data-a="ok" class="pri">확정</button></span></div></div>`; }).join('')
+    : '<div class="empty">비어 있어요.<br>밖에서 말하거나 영수증을 찍고 <b style="color:#F2683A">임시저장</b>을 누르면 여기 모여요.</div>'; }
+function tmpPut(){ if (!LR.length){ toast('넣을 항목이 없어요'); return; }
+  const d = { id: TMPID || 't' + Date.now(), rows: LR.map(r => ({ cat: r.cat, sub: r.sub, item: r.item || '', amt: r.amt || 0, memo: r.memo || '' })), text: $('lText').value.trim(), date: LD || sel, at: (TMP.find(x => x.id === TMPID) || {}).at || Date.now(), src: TSRC };
+  TMP = TMP.filter(x => x.id !== d.id); TMP.unshift(d); save('ss.tmp', TMP); TMPID = null;
+  try { localStorage.removeItem('ss.draft'); } catch (e) {} if (window.Android && Android.cancel) Android.cancel(); recOn(false);
+  $('lSheet').classList.remove('on'); paintTmp(); toast('임시보관함에 넣었어요 · 나중에 확정하세요'); }
+function tmpOpen(d){ TMPID = d.id; TSRC = d.src || 'voice'; mode = 'spend'; APP = null; DELS = new Set(); REN = {}; FROZ = []; DLINES = new Set(); EDITING = false;
+  LR = d.rows.map(r => ({ ...r })); LD = d.date || null; $('lText').value = d.text || ''; $('lSheet').classList.add('on'); lMode(true); lPaint(); }
+function tmpOk(d){ if (d.rows.some(r => !r.amt)){ toast('금액이 빠진 항목이 있어요. 고쳐서 확정해 주세요'); tmpOpen(d); return false; }
+  learn(d.rows); saveRows(d.rows, d.date || ymd(new Date(d.at)), d.text || '', null); TMP = TMP.filter(x => x.id !== d.id); save('ss.tmp', TMP); return true; }
+$('tmpList').addEventListener('click', e => { const b = e.target.closest('button[data-a]'), c = e.target.closest('.tc'); if (!c) return; const d = TMP.find(x => x.id === c.dataset.id); if (!d) return;
+  const a = b ? b.dataset.a : 'open';
+  if (a === 'del'){ if (!confirm('이 임시 기록을 지울까요?')) return; TMP = TMP.filter(x => x.id !== d.id); save('ss.tmp', TMP); paintTmp(); }
+  else if (a === 'ok'){ if (tmpOk(d)){ paintTmp(); paintCal(); paintHis(); toast('확정했어요 · 달력에 들어갔어요'); } }
+  else tmpOpen(d); });
+$('tmpAll').onclick = () => { const ok = TMP.filter(d => !d.rows.some(r => !r.amt)); if (!ok.length){ toast('금액이 다 채워진 기록이 없어요'); return; }
+  if (!confirm(ok.length + '건을 모두 확정할까요?')) return; ok.forEach(d => tmpOk(d)); paintTmp(); paintCal(); paintHis();
+  const left = TMP.length; toast(ok.length + '건 확정했어요' + (left ? ' · 금액 빠진 ' + left + '건은 남겼어요' : '')); };
+$('lMore').onclick = tmpPut;
 $('lOk').onclick = () => {
   if (mode === 'cart'){ if (!LR.length){ toast('담을 게 없어요'); return; } if (LR.some(r => !r.amt)){ toast('빨간 칸 가격을 넣거나 ✕로 빼 주세요'); return; }
     LR.forEach((r, k) => CART.push({ n: (r.sub || '물건') + (r.item ? ' ' + r.item : ''), v: r.amt, id: 'c' + Date.now() + '_' + k }));
     save('ss.cart', CART); paintCart(); $('lSheet').classList.remove('on'); toast(LR.length + '개 담았어요 · 합계 ' + won(CART.reduce((a, c) => a + c.v, 0))); return; }
   if (!LR.length){ toast('정리된 항목이 없어요'); return; }
   if (LR.some(r => !r.amt)){ toast('빨간 칸 금액을 넣거나 ✕로 빼 주세요'); return; }
-  learn(LR); saveRows(LR, LD || sel, $('lText').value.trim(), null); try { localStorage.removeItem('ss.draft'); } catch (e) {} $('lSheet').classList.remove('on'); };
+  learn(LR); saveRows(LR, LD || sel, $('lText').value.trim(), null); try { localStorage.removeItem('ss.draft'); } catch (e) {} if (TMPID){ TMP = TMP.filter(x => x.id !== TMPID); save('ss.tmp', TMP); TMPID = null; paintTmp(); } $('lSheet').classList.remove('on'); };
 $('lDone').onclick = () => { if (PAUSED){ PAUSED = false; lMode(true); lPaint(); aiFix(); setTimeout(() => nextMiss(0, false), 60); return; } if (window.Android && Android.done) Android.done(); };
 $('lPause').onclick = () => {
   if (PAUSING) return;
@@ -788,13 +848,47 @@ function applyTheme(){ const dark = theme === 'dark' || (theme === 'system' && s
   if (window.Android && Android.setBar) Android.setBar(dark ? '#0F1115' : '#F5F6F8', !dark); try { paintCal(); } catch (e) {} }
 document.addEventListener('click', e => { if (e.target.closest('.gear')) $('setSheet').classList.add('on'); });
 $('setClose').onclick = () => $('setSheet').classList.remove('on');
-$('resetAll').onclick = () => { if (!confirm('지출 기록, 장보기, 배운 단어를 모두 지울까요?\n되돌릴 수 없어요.')) return;
-  ['ss.items', 'ss.cart', 'ss.learn'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
-  E = []; CART = []; LEARN = {}; DIARY = {}; $('setSheet').classList.remove('on'); paintCal(); paintHis(); paintCart(); toast('초기화했어요'); };
+// ── 백업·복원·되돌리기·엑셀 보고서
+const BKEYS = ['ss.items', 'ss.cart', 'ss.learn', 'ss.diary', 'ss.tmp'];
+const snap = () => { const d = {}; BKEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v != null) d[k] = v; } catch (e) {} }); return d; };
+function applyData(d){ BKEYS.forEach(k => { try { if (d[k] != null) localStorage.setItem(k, d[k]); else localStorage.removeItem(k); } catch (e) {} });
+  E = load('ss.items', []); CART = load('ss.cart', []); LEARN = load('ss.learn', {}); DIARY = load('ss.diary', {}); TMP = load('ss.tmp', []);
+  paintCal(); paintHis(); paintCart(); paintTmp(); }
+const autoBak = () => save('ss.bak', { at: Date.now(), data: snap() });
+const fmtAt = t => { const d = new Date(t); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const cntOf = d => { let n = 0, m = 0; try { n = JSON.parse(d['ss.items'] || '[]').length; m = Object.keys(JSON.parse(d['ss.diary'] || '{}')).length; } catch (e) {} return '지출 ' + n + '건 · 오늘의 한 줄 ' + m + '개'; };
+$('bkCopy').onclick = () => { const t = JSON.stringify({ app: '음성 머니북', v: 1, at: Date.now(), data: snap() });
+  if (window.Android && Android.copy) Android.copy(t); else { try { navigator.clipboard.writeText(t); } catch (e) {} }
+  toast('백업을 복사했어요 · ' + cntOf(snap()) + ' · 메모장 등에 붙여 두세요'); };
+$('bkRest').onclick = () => { let t = window.Android && Android.paste ? Android.paste() : '';
+  let o = null; const parse = x => { try { const j = JSON.parse(x); return j && j.data && j.data['ss.items'] != null ? j : null; } catch (e) { return null; } };
+  o = parse(t); if (!o){ t = prompt('복사해 둔 백업 글을 붙여 넣어 주세요', '') || ''; if (!t.trim()) return; o = parse(t.trim()); }
+  if (!o){ alert('백업 글이 아니에요. "백업 복사"로 만든 글 전체를 붙여 넣어 주세요.'); return; }
+  if (!confirm(fmtAt(o.at) + '에 만든 백업으로 바꿀까요?\n(' + cntOf(o.data) + ')\n\n지금 기록은 자동으로 보관돼서 되돌리기로 살릴 수 있어요.')) return;
+  autoBak(); applyData(o.data); $('setSheet').classList.remove('on'); toast('백업을 복원했어요'); };
+$('undoBk').onclick = () => { const b = load('ss.bak', null); if (!b || !b.data){ toast('되돌릴 기록이 없어요'); return; }
+  if (!confirm(fmtAt(b.at) + ' 직전 기록으로 되돌릴까요?\n(' + cntOf(b.data) + ')')) return;
+  const cur = snap(); applyData(b.data); save('ss.bak', { at: Date.now(), data: cur }); $('setSheet').classList.remove('on'); toast('되돌렸어요 · 한 번 더 누르면 다시 바뀌어요'); };
+$('resetAll').onclick = () => { if (!confirm('지출 기록·장보기·임시보관함·오늘의 한 줄·배운 단어를 모두 지울까요?\n\n지우기 전 기록은 자동 보관돼서 되돌리기로 살릴 수 있어요.')) return;
+  autoBak(); applyData({}); $('setSheet').classList.remove('on'); toast('초기화했어요 · 되돌리기로 살릴 수 있어요'); };
+$('xlsBtn').onclick = () => { if (!E.length){ toast('저장할 지출 기록이 없어요'); return; }
+  const q = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }, row = a => a.map(q).join(',');
+  const W = '일월화수목금토', rows = [...E].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.t || 0) - (b.t || 0));
+  const L = ['음성 머니북 지출 보고서', '만든 날,' + ymd(new Date()), '', row(['날짜', '요일', '시간', '분류', '이름', '금액', '메모'])];
+  rows.forEach(e => { const d = new Date(e.date + 'T00:00:00'), t = e.t ? new Date(e.t) : null; L.push(row([e.date, W[d.getDay()], t ? String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') : '', catOf(e.cat)[0], e.name, Math.round(e.amt || 0), e.memo || ''])); });
+  const tot = rows.reduce((a, e) => a + (e.amt || 0), 0); L.push(row(['합계', '', '', '', rows.length + '건', Math.round(tot), '']));
+  const by = {}, mon = {}; rows.forEach(e => { const c = catOf(e.cat)[0]; by[c] = (by[c] || 0) + e.amt; const m = e.date.slice(0, 7); mon[m] = (mon[m] || 0) + e.amt; });
+  L.push('', '분류별 합계', row(['분류', '금액', '비율'])); Object.entries(by).sort((a, b) => b[1] - a[1]).forEach(([c, v]) => L.push(row([c, Math.round(v), (v / tot * 100).toFixed(1) + '%'])));
+  L.push('', '월별 합계', row(['월', '금액', '건수'])); Object.keys(mon).sort().forEach(m => L.push(row([m, Math.round(mon[m]), rows.filter(e => e.date.startsWith(m)).length])));
+  const dk = Object.keys(DIARY).sort(); if (dk.length){ L.push('', '오늘의 한 줄', row(['날짜', '내용'])); dk.forEach(k => L.push(row([k, DIARY[k]]))); }
+  const csv = '﻿' + L.join('\r\n'), name = '음성머니북_지출보고서_' + ymd(new Date()).replace(/-/g, '') + '.csv';
+  if (window.Android && Android.saveFile) Android.saveFile(name, 'text/csv', csv);
+  else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = name; a.click(); } };
+window.onFileSaved = ok => { if (ok === true) toast('엑셀 보고서를 저장했어요'); else if (ok === false) toast('저장하지 못했어요. 다른 곳을 골라 주세요'); };
 $('thSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; theme = b.dataset.t; save('ss.theme', theme); applyTheme(); });
 window.onSystemTheme = () => { if (theme === 'system') applyTheme(); };
 applyTheme();
-paintCal(); paintCart(); paintHis();
+paintCal(); paintCart(); paintHis(); paintTmp();
 })();
 </script>
 </body>
