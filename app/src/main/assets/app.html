@@ -550,7 +550,7 @@ function lParse(t){ t = (t || '').replace(/\s*\n\s*/g, ' ').replace(/휘발류|�
     const q = (r.seg || '').match(QTY); if (q && r.item.indexOf(q[0].replace(/\s/g, '')) < 0) r.item = (r.item ? r.item + ' ' : '') + q[0].replace(/\s/g, ''); });
   return R; }
 function lPaint(){
-  const el = $('lCards'); if (EDITING) return;
+  const el = $('lCards'); if (EDITING){ const tt = LR.reduce((s, r) => s + (r.amt || 0), 0); $('lCnt').textContent = LR.length ? LR.length + '개' : ''; $('lSum').textContent = LR.length ? won(tt) : ''; return; }
   $('lTop').style.display = (lRev || amtIdx >= 0) ? 'flex' : 'none';
   if (false){}
   else if (!LR.length){ el.innerHTML = `<div style="color:#6B7280;text-align:center;padding:26px 0;font-size:14px">${lRev ? '알아들은 항목이 없어요. 다시 말해 주세요.' : (mode === 'cart' ? '예) 우유 삼천원, 계란 육천구백원' : '예) 스타벅스 오천원, 택시 만이천원, 점심 김밥천국 팔천원') + '<br><br>말하는 대로 여기에 카드로 정리돼요'}</div>`; }
@@ -603,9 +603,9 @@ function review(t, talk){ $('lText').value = t; LR = lParse(t).filter(keep); $('
   if (keyAfter){ keyAfter = false; talk = false; setTimeout(keyEdit, 60); }
   if (talk){ const n = LR.length, m = LR.filter(r => !r.amt).length; say(!n ? '잘 못 들었어요. 다시 말씀해 주세요.' : m ? n + '개 정리했어요. 빨간 칸 금액만 알려 주세요.' : n + '개 정리했어요. 맞으면 저장해 주세요.'); } }
 $('lText').addEventListener('input', () => { if (!lRev) return; LR = lParse($('lText').value); lMode(true); lPaint(); });
-$('lCards').addEventListener('input', e => { const c = e.target.closest('.lc'); if (!c) return; if (e.target.classList.contains('nmi')){ LR[+c.dataset.i].sub = e.target.value; return; } if (e.target.classList.contains('itm')){ LR[+c.dataset.i].item = e.target.value; return; } if (e.target.classList.contains('mmo')){ LR[+c.dataset.i].memo = e.target.value; return; } if (e.target.classList.contains('chs')) return; if (!e.target.classList.contains('amt')) return; const v = parseInt(e.target.value.replace(/\D/g, '')) || 0; LR[+c.dataset.i].amt = v;
+$('lCards').addEventListener('input', e => { if (e.target.classList.contains('nmx')) return; const c = e.target.closest('.lc'); if (!c) return; if (e.target.classList.contains('nmi')){ LR[+c.dataset.i].sub = e.target.value; return; } if (e.target.classList.contains('itm')){ LR[+c.dataset.i].item = e.target.value; return; } if (e.target.classList.contains('mmo')){ LR[+c.dataset.i].memo = e.target.value; return; } if (e.target.classList.contains('chs')) return; if (!e.target.classList.contains('amt')) return; const v = parseInt(e.target.value.replace(/\D/g, '')) || 0; LR[+c.dataset.i].amt = v;
   c.classList.toggle('miss', !v); const tot = LR.reduce((s, r) => s + (r.amt || 0), 0); $('lSum').textContent = won(tot); });
-$('lCards').addEventListener('change', e => { const c = e.target.closest('.lc'); if (!c) return; const r = LR[+c.dataset.i]; if (!r) return;   // 다시 그리지 않고 그 자리만 고쳐요 (버튼 누름이 씹히지 않게)
+$('lCards').addEventListener('change', e => { if (e.target.classList.contains('nmx')) return; const c = e.target.closest('.lc'); if (!c) return; const r = LR[+c.dataset.i]; if (!r) return;   // 다시 그리지 않고 그 자리만 고쳐요 (버튼 누름이 씹히지 않게)
   const paintChip = k => { const sel = c.querySelector('.chs'), cc = catOf(k); if (sel){ sel.value = cc[0]; sel.style.background = cc[1]; sel.style.color = cc[2]; } };
   if (e.target.classList.contains('chs')){ r.cat = e.target.value; r._fix = true; paintChip(r.cat); }
   else if (e.target.classList.contains('nmi')){ if (r.cat === '기타'){ const k = catFind(r.sub + ' '); if (k){ r.cat = k; paintChip(k); } } }
@@ -623,10 +623,9 @@ $('lCards').addEventListener('click', e => {
   if (e.target.closest('.x')){ LR.splice(i, 1); lMode(true); lPaint(); }
   else if (e.target.closest('.mm') && window.Android && Android.ask){ memoIdx = i; $('lHead').textContent = (LR[i].sub || '이것') + ' 메모를 말하세요'; $('lHint').textContent = '예) 친구랑 반반, 회사 회식'; $('lDot').style.opacity = '1'; recOn(true); $('lBtnsA').style.display = 'flex'; $('lBtnsB').style.display = 'none'; Android.ask('', 'ko-KR'); }
   else if (e.target.closest('.mk') && window.Android && Android.ask){ amtIdx = i; $('lHead').textContent = (LR[i].sub || '이것') + ' 금액만 말하세요'; $('lHint').textContent = '예) 오천원'; $('lDot').style.opacity = '1'; recOn(true); $('lBtnsA').style.display = 'flex'; $('lBtnsB').style.display = 'none'; Android.ask('', 'ko-KR'); } });
-// 듣는 중 이름 고치기: 누르면 잠깐 멈추고 그 자리에서 고쳐요 (계속 누르면 이어서 녹음)
+// 듣는 중 이름 고치기: 녹음은 계속되고, 그 카드 이름만 그 자리에서 고쳐요
 function nameEdit(card, i){
-  if (!PAUSED){ if (!PAUSING) $('lPause').onclick(); let n = 0; const w = setInterval(() => { if (PAUSED || ++n > 20){ clearInterval(w); openName(i); } }, 80); return; }
-  openName(i);
+  openName(i);   // 녹음은 멈추지 않아요: 말하면서 바로 고쳐요
 }
 function openName(i){
   const card = $('lCards').querySelectorAll('.lc')[i], r = LR[i], nm = card && card.querySelector('.nm'); if (!r || !nm) return; EDITING = true;
