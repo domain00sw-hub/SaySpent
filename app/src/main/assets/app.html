@@ -175,6 +175,7 @@ button{font-family:inherit;cursor:pointer}
 .lc .nm.ed{cursor:pointer}.lc .pen{font-style:normal;font-size:13px;color:#6B7280;margin-left:6px}
 .lc .nmx{flex:1 1 0;width:0;min-width:0;height:40px;border:1.5px solid #F2683A !important;border-radius:10px;background:#2E323B !important;color:#fff;font-size:16px;font-weight:600;text-align:left;padding:0 10px}
 .lc .recd{flex:none;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#F87171;white-space:nowrap}.lc .recd i{width:9px;height:9px;border-radius:5px;background:#EF4444;display:block}
+#lSheet.kb #lRec,#lSheet.kb #lTxtW,#lSheet.kb #lTop,#lSheet.kb #lBtnsA,#lSheet.kb #lBtnsB{display:none !important}
 </style>
 </head>
 <body>
@@ -641,9 +642,10 @@ $('lCards').addEventListener('click', e => {
   if (e.target.closest('.x')){ LR.splice(i, 1); lMode(true); lPaint(); }
   else if (e.target.closest('.mm') && window.Android && Android.ask){ memoIdx = i; $('lHead').textContent = (LR[i].sub || '이것') + ' 메모를 말하세요'; $('lHint').textContent = '예) 친구랑 반반, 회사 회식'; $('lDot').style.opacity = '1'; recOn(true); $('lBtnsA').style.display = 'flex'; $('lBtnsB').style.display = 'none'; Android.ask('', 'ko-KR'); }
   else if (e.target.closest('.mk') && window.Android && Android.ask){ amtIdx = i; $('lHead').textContent = (LR[i].sub || '이것') + ' 금액만 말하세요'; $('lHint').textContent = '예) 오천원'; $('lDot').style.opacity = '1'; recOn(true); $('lBtnsA').style.display = 'flex'; $('lBtnsB').style.display = 'none'; Android.ask('', 'ko-KR'); } });
-// 듣는 중 이름 고치기: 녹음은 계속되고, 그 카드 이름만 그 자리에서 고쳐요
+// 듣는 중 이름 고치기: 누르면 녹음이 잠깐 멈추고, 그 카드 이름만 그 자리에서 고쳐요
 function nameEdit(card, i){
-  openName(i);   // 녹음은 멈추지 않아요: 말하면서 바로 고쳐요
+  if (!PAUSED){ if (!PAUSING) $('lPause').onclick(); let n = 0; const w = setInterval(() => { if (PAUSED || ++n > 20){ clearInterval(w); openName(i); } }, 80); return; }   // 고치는 동안은 녹음 자동 멈춤 (계속을 누르면 이어서)
+  openName(i);
 }
 function openName(i){
   const card = $('lCards').querySelectorAll('.lc')[i], r = LR[i], nm = card && card.querySelector('.nm'); if (!r || !nm) return; EDITING = true;
@@ -651,12 +653,15 @@ function openName(i){
   const x = card.querySelector('.nmx'); x.focus(); try { x.select(); } catch (e) {}
   let done = false; const fin = () => { if (done) return; done = true; const v = x.value.trim(); const old = r.sub;
     if (v && v !== old){ if (old) REN[old] = v; const ct = catFind(v + ' '); [r, ...LR.filter(y => y.sub === old)].forEach(y => { y.sub = v; if (ct) y.cat = ct; }); }
-    EDITING = false; lPaint(); };
+    EDITING = false; $('lSheet').classList.remove('kb'); lPaint(); };
   x.addEventListener('blur', fin); x.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); x.blur(); } });
 }
 (function(){ const ta = $('lText'), D = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
   const brk = itemBrk;
   Object.defineProperty(ta, 'value', { get(){ return D.get.call(this); }, set(v){ D.set.call(this, brk(v)); this.scrollTop = this.scrollHeight; }, configurable: true }); })();
+// 키보드가 뜨면 위쪽(시계·글자 칸·버튼)을 접고, 고치는 칸을 화면 가운데로
+$('lCards').addEventListener('focusin', e => { if (!e.target.matches('input,select')) return; $('lSheet').classList.add('kb'); const t = e.target; [80, 350, 700].forEach(ms => setTimeout(() => { if (document.activeElement === t) t.scrollIntoView({ block: 'center' }); }, ms)); });
+$('lCards').addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !$('lCards').contains(a) || !a.matches('input,select')) $('lSheet').classList.remove('kb'); }, 120));
 $('lRetry').onclick = () => { if (LR.length && !confirm('정리한 카드를 지우고 처음부터 다시 말할까요?')) return; try { localStorage.removeItem('ss.draft'); } catch (e) {} listen(mode); };
 // 키보드로 고치기: 듣는 중이면 멈추고, 글자 칸에 커서를 놓아 키보드를 띄워요
 let keyAfter = false;
