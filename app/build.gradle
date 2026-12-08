@@ -41,3 +41,9 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+dependencies {
+    // 영수증 글자 읽기 (폰 안에서, 인터넷 없이 · 한국어)
+    implementation 'com.google.mlkit:text-recognition-korean:16.0.1'
+    implementation 'androidx.core:core:1.12.0'
+}

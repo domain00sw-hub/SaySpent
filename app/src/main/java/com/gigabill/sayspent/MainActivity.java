@@ -29,6 +29,40 @@ import java.util.ArrayList;
 
 public class MainActivity extends Activity {
     private static final int REQ_MIC = 8;
+    private static final int REQ_SHOT = 21;
+    private android.net.Uri shotUri;
+
+    // 영수증: 사진 찍기 또는 앨범에서 고르기 → 폰 안에서 글자 읽기(한국어) → 화면으로 글자 넘김
+    private void pickReceipt() {
+        try {
+            java.io.File dir = new java.io.File(getCacheDir(), "shots"); dir.mkdirs();
+            java.io.File f = new java.io.File(dir, "r" + System.currentTimeMillis() + ".jpg");
+            shotUri = androidx.core.content.FileProvider.getUriForFile(this, "com.gigabill.sayspent.files", f);
+            Intent cam = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+            cam.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, shotUri);
+            cam.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent gal = new Intent(Intent.ACTION_GET_CONTENT); gal.setType("image/*"); gal.addCategory(Intent.CATEGORY_OPENABLE);
+            Intent ch = Intent.createChooser(gal, "영수증 사진");
+            ch.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{ cam });
+            startActivityForResult(ch, REQ_SHOT);
+        } catch (Exception e) { js("window.onReceipt && window.onReceipt(null)"); }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_SHOT) return;
+        if (res != RESULT_OK) { js("window.onReceipt && window.onReceipt('')"); return; }
+        android.net.Uri u = data != null && data.getData() != null ? data.getData() : shotUri;
+        js("window.onReceiptBusy && window.onReceiptBusy()");
+        try {
+            com.google.mlkit.vision.common.InputImage img = com.google.mlkit.vision.common.InputImage.fromFilePath(this, u);
+            com.google.mlkit.vision.text.TextRecognizer r = com.google.mlkit.vision.text.TextRecognition.getClient(new com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions.Builder().build());
+            r.process(img)
+                .addOnSuccessListener(t -> js("window.onReceipt && window.onReceipt(" + org.json.JSONObject.quote(t.getText()) + ")"))
+                .addOnFailureListener(e -> js("window.onReceipt && window.onReceipt(null)"));
+        } catch (Exception e) { js("window.onReceipt && window.onReceipt(null)"); }
+    }
     private WebView web;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
@@ -271,6 +305,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void cancel() { runOnUiThread(() -> { listenAfter = false; try { if (tts != null) tts.stop(); } catch (Exception ignored) {} stopListen(false); }); }   // '취소' 버튼
+
+        @JavascriptInterface
+        public void receipt() { runOnUiThread(MainActivity.this::pickReceipt); }
 
         @JavascriptInterface
         public void toast(final String msg) { runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show()); }
