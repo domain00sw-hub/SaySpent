@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- 한국어 폰 아이콘 밑 이름 -->
-    <string name="app_name">말하는 가계부</string>
+    <string name="app_name">음성인식 지출</string>
 </resources>
