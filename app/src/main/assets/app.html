@@ -535,7 +535,7 @@ function nextMiss(from, voice){ const j = LR.findIndex((r, k) => k >= 0 && !r.am
   return true; }
 const QTY = /([0-9]+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(병|잔|개|캔|마리|봉지|봉|팩|인분|박스|권|벌|켤레|근|통|판|줄|그릇)(?![가-힣])/;
 // 한 항목(…원 [들었어])이 끝나면 줄을 나눠요
-const itemBrk = v => String(v == null ? '' : v).replace(/\s*\n\s*/g, ' ').replace(/\s+\/\s+/g, '\n').replace(/((?:\d[\d,]*|[일이삼사오육칠팔구십백천만]+)\s*원(?:에|이에요|이요|어치|짜리|정도|쯤)?(?:\s+(?:주고|주구|내고|들었|샀|썼|냈|나왔|줬|했|결제|계산|이었|였|정도|쯤)[가-힣]*)*)[ \t]+(?=\S)/g, '$1\n');
+const itemBrk = v => String(v == null ? '' : v).replace(/\s*\n\s*/g, ' ').replace(/\s+\/\s+/g, '\n').replace(/((?:\d[\d,]*|[일이삼사오육칠팔구십백천만]+)\s*원(?:에|이에요|이요|어치|짜리|정도|쯤)?(?:\s+(?:주고|주구|내고|들었|샀|썼|냈|나왔|줬|했|결제|계산|이었|였|정도|쯤)[가-힣]*)*)[ \t]+(?=\S)(?!(?:주고|주구|내고|들었|샀|썼|냈|나왔|줬|했|결제|계산|이었|였|정도|쯤))/g, '$1\n');
 // 고쳐 말하기: "주임 천원, 아니 쪽파 천원" → 앞 항목을 버리고 뒤 것만. "방금 거 지워"도 앞 항목 지우기
 const FIXW = /^(?:아니\s*아니|아니고|아니야|아니요|아니|정정|다시\s*말할게요?|잘못\s*말했어요?|그거\s*말고|말고)(?=\s|,|$)[\s,]*/, DROPW = /^(?:방금\s*(?:거|것)?\s*|그거\s*)?(?:지워\s*줘|지워|빼\s*줘|빼|취소)(?:요)?(?=\s|,|$)[\s,]*/;
 function fixLines(t){ const out = []; let cut = 1e9;
@@ -543,6 +543,8 @@ function fixLines(t){ const out = []; let cut = 1e9;
     if (DROPW.test(l)){ out.pop(); cut = Math.min(cut, out.length); l = l.replace(DROPW, '').trim(); if (!l) return; }
     if (FIXW.test(l)){ const prev = out.pop() || ''; cut = Math.min(cut, out.length); l = l.replace(FIXW, '').trim(); if (!l) return;
       if (/^(?:\d[\d,]*|[일이삼사오육칠팔구십백천만]+)\s*원/.test(l)){ const nm = prev.replace(/(?:\d[\d,]*|[일이삼사오육칠팔구십백천만]+)\s*원.*$/, '').trim(); if (nm) l = nm + ' ' + l; } }   // "택시 9800원 아니고 9500원" → 택시 9,500
+    const nz = x => (x || '').replace(/\s+/g, ' ').replace(/,/g, '');
+    if (out.length && nz(out[out.length - 1]) === nz(l)) return;   // 같은 말이 두 번 들어오면 하나만
     out.push(l); });
   return { lines: out, cut }; }
 // 마감: 금액까지 말하고 다음 말로 넘어간 항목은 굳혀요 (뒤에서 글자가 흔들려도 안 바뀜). 틀린 건 ✕로 지우거나 "아니 …"로 고쳐 말하기
@@ -566,7 +568,7 @@ function lParse1(t){ t = (t || '').replace(/휘발류|휘발이/g, '휘발유');
           const parts = tail.split(/[,，]|그리고|하고/).flatMap(p => { const tk = p.trim().split(/\s+/).filter(Boolean); const TIME = /^(점심|저녁|아침|야식|간식|오늘|어제|아까)$/; const tk2 = tk.filter(x => !TIME.test(x)); return tk2.length > 1 && tk2.every(x => catFind(x + ' ') || BRAND.test(x)) ? tk2 : [tk2.join(' ') || p]; }).map(p => p.trim()).filter(p => p.length >= 2);
           const rows = parts.map(p => { const sb = subOf(p + ' '), ct = catFind(p + ' '); return (sb && sb.length >= 2 && !VERB.test(sb)) || ct ? { cat: ct || '기타', sub: sb || ct, amt: 0, memo: '' } : null; }).filter(Boolean);
           if (rows.length > 1) R.push(...rows); else R.push({ cat: cat || '기타', sub: sub || cat, amt: 0, memo: '' }); } } } }
-  R.forEach(r => { if (r.cat === '기타'){ const c = catFind((r.sub || '') + ' '); if (c) r.cat = c; } if (r.item == null) r.item = itemOf(r.seg, r.sub);
+  R.forEach(r => { const own = catFind((r.sub || '') + ' '); if (own) r.cat = own; /* 분류는 그 항목 이름으로 (같은 줄의 '소주' 때문에 택시비가 술로 가지 않게) */ if (r.item == null) r.item = itemOf(r.seg, r.sub);
     const q = (r.seg || '').match(QTY); if (q && r.item.indexOf(q[0].replace(/\s/g, '')) < 0) r.item = (r.item ? r.item + ' ' : '') + q[0].replace(/\s/g, ''); });
   return R; }
 function lPaint(){
