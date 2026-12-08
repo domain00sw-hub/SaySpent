@@ -33,6 +33,7 @@ public class MainActivity extends Activity {
     private static final int REQ_SAVE = 22;
     private static final int REQ_OPEN = 23;
     private String pendSave = null;
+    private byte[] pendBytes = null;
 
     // 파일로 저장: 저장할 곳을 사용자가 고름 (권한 필요 없음)
     private void saveFile(String name, String mime, String text) {
@@ -82,10 +83,10 @@ public class MainActivity extends Activity {
         super.onActivityResult(req, res, data);
         if (req == REQ_SAVE) {
             boolean ok = false;
-            if (res == RESULT_OK && data != null && data.getData() != null && pendSave != null) {
-                try (java.io.OutputStream o = getContentResolver().openOutputStream(data.getData(), "wt")) { o.write(pendSave.getBytes(java.nio.charset.StandardCharsets.UTF_8)); ok = true; } catch (Exception ignored) {}
+            if (res == RESULT_OK && data != null && data.getData() != null && (pendSave != null || pendBytes != null)) {
+                try (java.io.OutputStream o = getContentResolver().openOutputStream(data.getData(), "wt")) { o.write(pendBytes != null ? pendBytes : pendSave.getBytes(java.nio.charset.StandardCharsets.UTF_8)); ok = true; } catch (Exception ignored) {}
             }
-            pendSave = null; js("window.onFileSaved && window.onFileSaved(" + (res == RESULT_OK ? ok : "null") + ")"); return;
+            pendSave = null; pendBytes = null; js("window.onFileSaved && window.onFileSaved(" + (res == RESULT_OK ? ok : "null") + ")"); return;
         }
         if (req == REQ_OPEN) {
             if (res != RESULT_OK || data == null || data.getData() == null) { js("window.onFileText && window.onFileText('')"); return; }
@@ -359,6 +360,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void saveFile(final String name, final String mime, final String text) { runOnUiThread(() -> MainActivity.this.saveFile(name, mime, text)); }
+
+        @JavascriptInterface
+        public void saveFileB64(final String name, final String mime, final String b64) { runOnUiThread(() -> { try { byte[] b = android.util.Base64.decode(b64, android.util.Base64.DEFAULT); MainActivity.this.saveFile(name, mime, null); pendBytes = b; } catch (Exception e) { js("window.onFileSaved && window.onFileSaved(false)"); } }); }
 
         @JavascriptInterface
         public void openFile() { runOnUiThread(MainActivity.this::openFile); }

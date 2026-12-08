@@ -300,7 +300,7 @@ button{font-family:inherit;cursor:pointer}
   </div>
   <div class="f"><label>엑셀 보고서</label>
     <button id="xlsBtn" style="height:46px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font-size:14.5px;font-weight:700;font-family:inherit;width:100%;border-color:#F2683A;color:#F2683A">엑셀로 보고서 저장</button>
-    <div class="sn">지출 기록 전체(날짜·분류·이름·금액·메모)와 분류별·월별 합계, 오늘의 한 줄을 엑셀에서 열리는 파일로 저장해요. 저장할 곳(다운로드 등)을 고르면 돼요.</div>
+    <div class="sn">엑셀 파일(.xlsx)로 저장해요. 시트가 4장이에요: 지출 내역 · 분류별 합계 · 월별 합계 · 오늘의 한 줄. 저장할 곳(다운로드 등)을 고르면 돼요.</div>
   </div>
   <div class="f"><label>데이터</label>
     <div class="row2"><button id="resetAll" style="height:46px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font-size:14.5px;font-weight:700;font-family:inherit;width:100%;border-color:#EF4444;color:#EF4444">기록 초기화</button><button id="undoBk" style="height:46px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font-size:14.5px;font-weight:700;font-family:inherit;width:100%">되돌리기</button></div>
@@ -871,19 +871,94 @@ $('undoBk').onclick = () => { const b = load('ss.bak', null); if (!b || !b.data)
   const cur = snap(); applyData(b.data); save('ss.bak', { at: Date.now(), data: cur }); $('setSheet').classList.remove('on'); toast('되돌렸어요 · 한 번 더 누르면 다시 바뀌어요'); };
 $('resetAll').onclick = () => { if (!confirm('지출 기록·장보기·임시보관함·오늘의 한 줄·배운 단어를 모두 지울까요?\n\n지우기 전 기록은 자동 보관돼서 되돌리기로 살릴 수 있어요.')) return;
   autoBak(); applyData({}); $('setSheet').classList.remove('on'); toast('초기화했어요 · 되돌리기로 살릴 수 있어요'); };
-$('xlsBtn').onclick = () => { if (!E.length){ toast('저장할 지출 기록이 없어요'); return; }
-  const q = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }, row = a => a.map(q).join(',');
+// ── 진짜 엑셀(.xlsx) 만들기: 시트 4개(지출 내역·분류별·월별·오늘의 한 줄), 머리줄 색·금액 표시·칸 너비
+const XL = (() => {
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const enc = new TextEncoder();
+  function zip(files){ const parts = [], cen = []; let off = 0;
+    files.forEach(([name, text]) => { const nb = enc.encode(name), db = enc.encode(text), c = crc(db), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint32(14, c, true); h.setUint32(18, db.length, true); h.setUint32(22, db.length, true); h.setUint16(26, nb.length, true);
+      parts.push(new Uint8Array(h.buffer), nb, db);
+      const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint32(16, c, true); ch.setUint32(20, db.length, true); ch.setUint32(24, db.length, true); ch.setUint16(28, nb.length, true); ch.setUint32(42, off, true);
+      cen.push(new Uint8Array(ch.buffer), nb); off += 30 + nb.length + db.length; });
+    const cs = cen.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+    const all = parts.concat(cen, [new Uint8Array(e.buffer)]), out = new Uint8Array(all.reduce((a, b) => a + b.length, 0)); let p = 0; all.forEach(b => { out.set(b, p); p += b.length; }); return out; }
+  const x = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const col = i => { let s = ''; i++; while (i){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  // 시트: { name, widths, rows:[[{v,s}]], merges:[], freeze }
+  function sheet(sh){ const rows = sh.rows.map((r, ri) => `<row r="${ri + 1}"${r.h ? ` ht="${r.h}" customHeight="1"` : ''}>` + r.cells.map((c, ci) => { if (c == null) return ''; const ref = col(ci) + (ri + 1), st = c.s ? ` s="${c.s}"` : '';
+      return typeof c.v === 'number' ? `<c r="${ref}"${st}><v>${c.v}</v></c>` : (c.v == null || c.v === '' ? `<c r="${ref}"${st}/>` : `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${x(c.v)}</t></is></c>`); }).join('') + '</row>').join('');
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">`
+      + `<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0">${sh.freeze ? `<pane ySplit="${sh.freeze}" topLeftCell="A${sh.freeze + 1}" activePane="bottomLeft" state="frozen"/>` : ''}</sheetView></sheetViews>`
+      + `<cols>${sh.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData>`
+      + (sh.merges && sh.merges.length ? `<mergeCells count="${sh.merges.length}">${sh.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '') + `<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`; }
+  const STY = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0&quot;원&quot;"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts>
+<fonts count="5"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font><font><b/><sz val="16"/><color rgb="FF15171C"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font><font><sz val="10"/><color rgb="FF7A808C"/><name val="맑은 고딕"/></font></fonts>
+<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2683A"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF1EA"/></patternFill></fill></fills>
+<borders count="3"><border/><border><bottom style="thin"><color rgb="FFE3E5E9"/></bottom></border><border><top style="medium"><color rgb="FFF2683A"/></top></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="12">
+<xf xfId="0" borderId="0" fillId="0" fontId="0" numFmtId="0"/>
+<xf xfId="0" borderId="0" numFmtId="0" fontId="1" fillId="2" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf xfId="0" fillId="0" fontId="0" numFmtId="164" borderId="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf xfId="0" fillId="0" fontId="0" numFmtId="165" borderId="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf xfId="0" borderId="0" fillId="0" numFmtId="0" fontId="2" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf xfId="0" numFmtId="164" fontId="3" fillId="3" borderId="2" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf xfId="0" numFmtId="0" fontId="3" fillId="3" borderId="2" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf xfId="0" fillId="0" fontId="0" numFmtId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1" indent="1"/></xf>
+<xf xfId="0" fillId="0" fontId="0" numFmtId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf xfId="0" borderId="0" fillId="0" numFmtId="0" fontId="4" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf xfId="0" fillId="0" fontId="0" numFmtId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf xfId="0" numFmtId="0" fontId="3" fillId="3" borderId="2" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  function book(sheets){ const files = [
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${x(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', STY]].concat(sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheet(s)]));
+    return zip(files); }
+  return { book };
+})();
+// 스타일 번호: 1 머리줄, 2 금액, 3 비율, 4 제목, 5 합계 금액, 6 합계 글자(가운데), 7 줄바꿈 글, 8 가운데, 9 작은 회색, 10 보통, 11 합계 글자
+function buildReport(){
   const W = '일월화수목금토', rows = [...E].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.t || 0) - (b.t || 0));
-  const L = ['음성 머니북 지출 보고서', '만든 날,' + ymd(new Date()), '', row(['날짜', '요일', '시간', '분류', '이름', '금액', '메모'])];
-  rows.forEach(e => { const d = new Date(e.date + 'T00:00:00'), t = e.t ? new Date(e.t) : null; L.push(row([e.date, W[d.getDay()], t ? String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') : '', catOf(e.cat)[0], e.name, Math.round(e.amt || 0), e.memo || ''])); });
-  const tot = rows.reduce((a, e) => a + (e.amt || 0), 0); L.push(row(['합계', '', '', '', rows.length + '건', Math.round(tot), '']));
-  const by = {}, mon = {}; rows.forEach(e => { const c = catOf(e.cat)[0]; by[c] = (by[c] || 0) + e.amt; const m = e.date.slice(0, 7); mon[m] = (mon[m] || 0) + e.amt; });
-  L.push('', '분류별 합계', row(['분류', '금액', '비율'])); Object.entries(by).sort((a, b) => b[1] - a[1]).forEach(([c, v]) => L.push(row([c, Math.round(v), (v / tot * 100).toFixed(1) + '%'])));
-  L.push('', '월별 합계', row(['월', '금액', '건수'])); Object.keys(mon).sort().forEach(m => L.push(row([m, Math.round(mon[m]), rows.filter(e => e.date.startsWith(m)).length])));
-  const dk = Object.keys(DIARY).sort(); if (dk.length){ L.push('', '오늘의 한 줄', row(['날짜', '내용'])); dk.forEach(k => L.push(row([k, DIARY[k]]))); }
-  const csv = '﻿' + L.join('\r\n'), name = '음성머니북_지출보고서_' + ymd(new Date()).replace(/-/g, '') + '.csv';
-  if (window.Android && Android.saveFile) Android.saveFile(name, 'text/csv', csv);
-  else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = name; a.click(); } };
+  const tot = rows.reduce((a, e) => a + (e.amt || 0), 0), first = rows[0].date, last = rows[rows.length - 1].date;
+  const C = (v, s) => ({ v, s }), R = (cells, h) => ({ cells, h });
+  const head = (title, n) => [R([C(title, 4)], 30), R([C('기간 ' + first + ' ~ ' + last + '   ·   만든 날 ' + ymd(new Date()) + '   ·   음성 머니북', 9)], 20), R([], 8)];
+  // 1) 지출 내역
+  const s1 = { name: '지출 내역', widths: [12, 6, 8, 12, 24, 14, 28], freeze: 4, merges: ['A1:G1', 'A2:G2'], rows: head('지출 내역', 7) };
+  s1.rows.push(R(['날짜', '요일', '시간', '분류', '이름', '금액', '메모'].map(t => C(t, 1)), 24));
+  rows.forEach(e => { const d = new Date(e.date + 'T00:00:00'), t = e.t ? new Date(e.t) : null;
+    s1.rows.push(R([C(e.date, 8), C(W[d.getDay()], 8), C(t ? String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') : '', 8), C(catOf(e.cat)[0], 8), C(e.name || '', 10), C(Math.round(e.amt || 0), 2), C(e.memo || '', 7)], 20)); });
+  s1.rows.push(R([C('합계', 6), C('', 6), C('', 6), C('', 6), C(rows.length + '건', 6), C(Math.round(tot), 5), C('', 11)], 24));
+  // 2) 분류별
+  const by = {}; rows.forEach(e => { const c = catOf(e.cat)[0]; by[c] = by[c] || { v: 0, n: 0 }; by[c].v += e.amt || 0; by[c].n++; });
+  const s2 = { name: '분류별', widths: [16, 16, 10, 8], freeze: 4, merges: ['A1:D1', 'A2:D2'], rows: head('분류별 합계', 4) };
+  s2.rows.push(R(['분류', '금액', '비율', '건수'].map(t => C(t, 1)), 24));
+  Object.entries(by).sort((a, b) => b[1].v - a[1].v).forEach(([c, o]) => s2.rows.push(R([C(c, 8), C(Math.round(o.v), 2), C(tot ? o.v / tot : 0, 3), C(o.n, 8)], 20)));
+  s2.rows.push(R([C('합계', 6), C(Math.round(tot), 5), C('100%', 6), C(rows.length, 6)], 24));
+  // 3) 월별
+  const mon = {}; rows.forEach(e => { const m = e.date.slice(0, 7); mon[m] = mon[m] || { v: 0, n: 0 }; mon[m].v += e.amt || 0; mon[m].n++; });
+  const s3 = { name: '월별', widths: [12, 16, 8, 16], freeze: 4, merges: ['A1:D1', 'A2:D2'], rows: head('월별 합계', 4) };
+  s3.rows.push(R(['월', '금액', '건수', '하루 평균'].map(t => C(t, 1)), 24));
+  Object.keys(mon).sort().forEach(m => { const [y, mm] = m.split('-').map(Number), days = new Date(y, mm, 0).getDate();
+    s3.rows.push(R([C(y + '년 ' + mm + '월', 8), C(Math.round(mon[m].v), 2), C(mon[m].n, 8), C(Math.round(mon[m].v / days), 2)], 20)); });
+  s3.rows.push(R([C('합계', 6), C(Math.round(tot), 5), C(rows.length, 6), C('', 6)], 24));
+  const sheets = [s1, s2, s3];
+  // 4) 오늘의 한 줄
+  const dk = Object.keys(DIARY).sort(); if (dk.length){ const s4 = { name: '오늘의 한 줄', widths: [12, 6, 60], freeze: 4, merges: ['A1:C1', 'A2:C2'], rows: head('오늘의 한 줄', 3) };
+    s4.rows.push(R(['날짜', '요일', '내용'].map(t => C(t, 1)), 24));
+    dk.forEach(k => { const d = new Date(k + 'T00:00:00'), lines = (DIARY[k].match(/\n/g) || []).length + 1; s4.rows.push(R([C(k, 8), C(W[d.getDay()], 8), C(DIARY[k], 7)], Math.max(20, lines * 16 + 6))); });
+    sheets.push(s4); }
+  return XL.book(sheets);
+}
+$('xlsBtn').onclick = () => { if (!E.length){ toast('저장할 지출 기록이 없어요'); return; }
+  const bytes = buildReport(), name = '음성머니북_지출보고서_' + ymd(new Date()).replace(/-/g, '') + '.xlsx', MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  if (window.Android && Android.saveFileB64){ let b = ''; for (let i = 0; i < bytes.length; i += 0x8000) b += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); Android.saveFileB64(name, MIME, btoa(b)); }
+  else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: MIME })); a.download = name; a.click(); } };
 window.onFileSaved = ok => { if (ok === true) toast('엑셀 보고서를 저장했어요'); else if (ok === false) toast('저장하지 못했어요. 다른 곳을 골라 주세요'); };
 $('thSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; theme = b.dataset.t; save('ss.theme', theme); applyTheme(); });
 window.onSystemTheme = () => { if (theme === 'system') applyTheme(); };
