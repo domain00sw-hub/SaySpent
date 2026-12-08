@@ -174,6 +174,7 @@ button{font-family:inherit;cursor:pointer}
 .fab b{font-size:16px;font-weight:800}
 .lc .nm.ed{cursor:pointer}.lc .pen{font-style:normal;font-size:13px;color:#6B7280;margin-left:6px}
 .lc .nmx{flex:1 1 0;width:0;min-width:0;height:40px;border:1.5px solid #F2683A !important;border-radius:10px;background:#2E323B !important;color:#fff;font-size:16px;font-weight:600;text-align:left;padding:0 10px}
+.lc .recd{flex:none;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#F87171;white-space:nowrap}.lc .recd i{width:9px;height:9px;border-radius:5px;background:#EF4444;display:block}
 </style>
 </head>
 <body>
@@ -546,7 +547,7 @@ function fixLines(t){ const out = []; let cut = 1e9;
 let FROZ = [];
 function lParse(t){ const F = fixLines(t || ''); if (F.cut < FROZ.length) FROZ.length = F.cut; const R = [];
   F.lines.forEach((l, i) => { const last = i === F.lines.length - 1; if (!last && FROZ[i]){ R.push(...FROZ[i]); return; }
-    const rs = lParse1(l); if (!last && rs.length && rs.every(r => r.amt)) FROZ[i] = rs; R.push(...rs); });
+    const rs = lParse1(l); rs.forEach(r => r._done = !last); if (!last && rs.length && rs.every(r => r.amt)) FROZ[i] = rs; R.push(...rs); });
   const all = F.lines.join(' '); LD = /오늘|어제|그저께|그제/.test(all) ? parseAll(all).date : null; return R; }
 function lParse1(t){ t = (t || '').replace(/휘발류|휘발이/g, '휘발유'); const P = parseAll(t); LD = /오늘|어제|그저께|그제/.test(t) ? P.date : null;
   const R = P.rows.filter(r => r.amt || (r.sub && r.sub.trim() && r.sub !== '기타'));
@@ -578,7 +579,7 @@ function lPaint(){
         + (mode === 'cart' ? '</div>' : '') + (mode === 'cart' ? '' : `<div class="r3"><input class="mmo" value="${esc(r.memo || '')}" placeholder="메모 (예: 친구랑 반반)"><button class="mm" aria-label="메모 말하기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></div>`); }
     const fx = r.amt && !PREV[i] ? ' fix' : '', live = !lRev && miss && i === LR.length - 1 ? ' live' : '';
     return `<div class="lc${i >= lN ? ' nw' : ''}${miss && !live ? ' miss' : ''}${fx}${live}" data-i="${i}"><button class="del" aria-label="이 카드 지우기">✕</button>${mode === 'cart' ? '' : `<span class="ch" style="${chipCss(c)}">${esc(c[0])}</span>`}<span class="nm ed">${esc(r.sub || c[0])}<i class="pen" aria-hidden="true">✎</i>${r.item ? ` <span style="color:#9AA0AB;font-weight:500">· ${esc(r.item)}</span>` : ''}${r.memo ? `<small style="display:block;font-size:12px;color:#9AA0AB;font-weight:400">${esc(r.memo)}</small>` : ''}</span>`
-      + (live ? `<b style="font-size:14px;color:#F2683A;font-weight:600">금액을 말해 주세요…</b>` : `<b style="font-size:17px;color:${miss ? '#F87171' : '#fff'}">${miss ? '금액?' : won(r.amt)}</b>`) + (miss ? '' : OK) + '</div>'; }).join('');
+      + (live ? `<b style="font-size:14px;color:#F2683A;font-weight:600">금액을 말해 주세요…</b>` : `<b style="font-size:17px;color:${miss ? '#F87171' : '#fff'}">${miss ? '금액?' : won(r.amt)}</b>`) + (miss ? '' : (r._done !== false || PAUSED || PAUSING || (APP && APP.rows.includes(r)) ? OK : '<span class="recd"><i class="blink"></i>듣는 중</span>')) + '</div>'; }).join('');
   PREV = LR.map(r => r.amt || 0); lN = LR.length; if (lRev && mode !== 'cart' && !APP) save('ss.draft', { rows: LR, text: $('lText').value, date: LD, at: Date.now() });   // 저장 전 카드는 따로 보관
   const tot = LR.reduce((s, r) => s + (r.amt || 0), 0);
   $('lCnt').textContent = LR.length ? LR.length + '개' : ''; $('lSum').textContent = LR.length ? won(tot) : '';
