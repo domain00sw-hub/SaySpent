@@ -207,6 +207,7 @@ button{font-family:inherit;cursor:pointer}
 .tc .tf button.pri{background:#F2683A;border-color:#F2683A;color:#fff}
 .sn{font-size:12.5px;color:var(--mut2);line-height:1.55}.sn b{color:var(--fg)}
 #setSheet .card{gap:14px}
+.aiRow{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border:1.5px solid var(--line2);border-radius:12px;font-size:14.5px}.aiRow b{font-size:13px;color:var(--mut)}.aiRow b.on{color:#16A34A}
 </style>
 </head>
 <body>
@@ -293,6 +294,10 @@ button{font-family:inherit;cursor:pointer}
 <div class="sheet" id="setSheet"><div class="card">
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">설정</b><button class="nav" id="setClose" aria-label="닫기" style="width:40px;height:40px;font-size:20px">✕</button></div>
   <div class="f"><label>화면</label><div class="seg" id="thSeg" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))"><button data-t="light">밝게</button><button data-t="dark">어둡게</button><button data-t="system">시스템</button></div></div>
+  <div class="f"><label>AI</label>
+    <div class="aiRow"><span>AI 음성 항목 분류</span><b class="aiSt"></b></div>
+    <div class="aiRow"><span>AI 영수증 항목 분류</span><b class="aiSt"></b></div>
+  </div>
   <div class="f"><label>백업</label>
     <div class="sn">폰 설정 → 구글 → 백업이 켜져 있으면, 기록이 내 구글 계정에 <b>자동으로 백업</b>돼요 (하루에 한 번쯤, 충전 중·와이파이일 때). 새 폰에서 같은 구글 계정으로 시작하면 기록이 돌아와요. 로그인은 필요 없어요.</div>
     <div class="sn">직접 백업하려면 <b>백업 복사</b>를 눌러 메모장 등에 붙여 두세요. 나중에 그 글을 복사한 뒤 <b>백업 복원</b>을 누르면 그대로 돌아와요.</div>
@@ -673,6 +678,9 @@ function listen(m, append, resume){ mode = m; amtIdx = -1; HEARD = ''; PAUSED = 
   else $('typeBtn').onclick(); }
 // ── AI 분류: 사전에 없어서 '기타'가 된 것만 서버(Claude)에 물어봐요. 서버 주소가 없거나 인터넷이 없으면 그냥 넘어가요
 const AI_URL = '', AI_TOKEN = 'ss_OvGr0peBPc-hc9O9spP1VoLf';
+const AI_UID = (() => { try { let u = localStorage.getItem('ss.uid'); if (!u){ u = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('ss.uid', u); } return u; } catch (e) { return ''; } })();
+const aiPost = (body, ms) => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || 8000);
+  return fetch(AI_URL, { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', 'X-App-Token': AI_TOKEN, 'X-User': AI_UID }, body: JSON.stringify(body) }).then(r => r.json()).finally(() => clearTimeout(t)); };
 let aiSeq = 0;
 async function aiFix(){
   const idx = LR.map((r, i) => r.cat === '기타' ? i : -1).filter(i => i >= 0);
@@ -680,8 +688,7 @@ async function aiFix(){
   const my = ++aiSeq, txt = $('lText').value.trim();
   idx.forEach(i => LR[i]._ai = 1); lPaint();
   try {
-    const res = await fetch(AI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-App-Token': AI_TOKEN }, body: JSON.stringify({ text: txt, items: idx.map(i => ({ sub: LR[i].sub, item: LR[i].item })) }) });
-    const d = await res.json(); if (my !== aiSeq || !lRev) return;
+    const d = await aiPost({ text: txt, items: idx.map(i => ({ sub: LR[i].sub, item: LR[i].item })) }); if (my !== aiSeq || !lRev) return;
     (d.rows || []).forEach((x, k) => { const r = LR[idx[k]]; if (!r || r.cat !== '기타') return;
       if (x.cat && x.cat !== '기타'){ r.cat = x.cat; r._fix = true; }   // 저장하면 사전에 배워 둬서 다음엔 인터넷 없이도 바로
       if (!r.item && x.item && x.item !== r.sub) r.item = x.item; });
@@ -759,8 +766,25 @@ window.onReceipt = t => {
   LR = [{ cat: R.cat, sub: R.store || '영수증', item: R.item, amt: R.amt, memo: '영수증' }]; LD = R.date;
   $('lText').value = '영수증' + (R.date ? ' ' + R.date : '') + ' · ' + (R.store || '가게 이름 못 찾음') + (R.amt ? ' · 합계 ' + won(R.amt) : ' · 합계 못 찾음');
   $('lSheet').classList.add('on'); lMode(true); lPaint();
+  if (AI_URL){ aiReceipt(t, R); return; }
   if (!R.amt) toast('합계를 못 찾았어요. 금액 칸에 넣어 주세요');
 };
+// AI 영수증: 폰이 읽은 글자를 AI가 다시 정리 — 사람이 이미 고친 칸은 건드리지 않고, 실패하면 폰에서 읽은 그대로
+async function aiReceipt(t, R){
+  const my = ++aiSeq, r0 = LR[0], before = { sub: r0.sub, item: r0.item, amt: r0.amt, cat: r0.cat };
+  r0._ai = 1; lPaint();
+  let o = {}; try { o = await aiPost({ kind: 'receipt', ocr: t }, 10000) || {}; } catch (e) {}
+  const r = LR[0]; if (my !== aiSeq || r !== r0 || !lRev){ if (r0) delete r0._ai; return; }
+  delete r._ai;
+  if (o.store && r.sub === before.sub) r.sub = o.store;
+  if (o.amt && r.amt === before.amt) r.amt = o.amt;
+  if (o.items && o.items.length && r.item === before.item) r.item = o.items.slice(0, 3).join(', ') + (o.items.length > 3 ? ' 외 ' + (o.items.length - 3) + '개' : '');
+  if (o.cat && o.cat !== '기타' && r.cat === before.cat){ r.cat = o.cat; r._fix = true; }
+  if (o.date && !LD) LD = o.date;
+  if (o.store || o.amt) $('lText').value = '영수증' + (LD ? ' ' + LD : '') + ' · ' + (r.sub || '가게 이름 못 찾음') + (r.amt ? ' · 합계 ' + won(r.amt) : ' · 합계 못 찾음');
+  lMode(true); lPaint();
+  if (!r.amt) toast('합계를 못 찾았어요. 금액 칸에 넣어 주세요');
+}
 $('rcBtn').onclick = () => { if (window.Android && Android.receipt) Android.receipt(); else toast('영수증은 폰 앱에서 찍을 수 있어요'); };
 $('lRetry').onclick = () => { if (LR.length && !confirm('정리한 카드를 지우고 처음부터 다시 말할까요?')) return; try { localStorage.removeItem('ss.draft'); } catch (e) {} listen(mode); };
 // 키보드로 고치기: 듣는 중이면 멈추고, 글자 칸에 커서를 놓아 키보드를 띄워요
@@ -846,7 +870,8 @@ function applyTheme(){ const dark = theme === 'dark' || (theme === 'system' && s
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   [...$('thSeg').children].forEach(b => b.classList.toggle('on', b.dataset.t === theme));
   if (window.Android && Android.setBar) Android.setBar(dark ? '#0F1115' : '#F5F6F8', !dark); try { paintCal(); } catch (e) {} }
-document.addEventListener('click', e => { if (e.target.closest('.gear')) $('setSheet').classList.add('on'); });
+function aiState(){ const on = !!AI_URL && navigator.onLine !== false; document.querySelectorAll('.aiSt').forEach(b => { b.textContent = !AI_URL ? '준비 중' : on ? '사용 중' : '인터넷 연결 안 됨'; b.classList.toggle('on', on); }); }
+document.addEventListener('click', e => { if (e.target.closest('.gear')){ aiState(); $('setSheet').classList.add('on'); } });
 $('setClose').onclick = () => $('setSheet').classList.remove('on');
 // ── 백업·복원·되돌리기·엑셀 보고서
 const BKEYS = ['ss.items', 'ss.cart', 'ss.learn', 'ss.diary', 'ss.tmp'];

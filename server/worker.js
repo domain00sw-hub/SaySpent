@@ -1,38 +1,79 @@
-// SaySpent AI 분류 서버 (Cloudflare Worker)
-// 앱이 사전에 없는 단어('기타')만 보내면, Claude가 대항목·소항목·품목을 정해서 돌려줘요.
-// 필요한 설정: Secret ANTHROPIC_API_KEY, (선택) APP_TOKEN, (선택) MODEL
+// 음성 머니북 AI 서버 (Cloudflare Worker)
+// 1) 말하기: 사전에 없어서 '기타'가 된 것만 보내면 Claude가 대항목·가게·품목을 정해 줘요
+// 2) 영수증: 폰이 읽은 영수증 글자를 보내면 가게·날짜·합계·품목·대항목을 뽑아 줘요
+// 필요한 설정: Secret ANTHROPIC_API_KEY, APP_TOKEN · (선택) MODEL · (선택) KV 바인딩 LIMIT = 1인당 한도
+// 한도를 넘으면 알림 없이 빈 결과를 돌려주고, 앱은 조용히 규칙(사전) 방식으로 처리해요
 const CATS = ['외식','카페·간식','술·유흥','장보기','편의점','교통','자동차','쇼핑','생활용품','주거·관리비','통신·구독','의료·건강','운동','미용','교육','육아','반려동물','문화·여가','여행·숙박','경조사·선물','보험·세금','기부','사업','기타'];
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, X-App-Token' };
+const MAX = { voice: 600, receipt: 150 };   // 한 사람이 한 달에 쓸 수 있는 횟수
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, X-App-Token, X-User' };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS } });
+
+async function overLimit(env, user, kind){
+  if (!env.LIMIT || !user) return false;
+  const key = kind + ':' + new Date().toISOString().slice(0, 7) + ':' + user;
+  const n = parseInt(await env.LIMIT.get(key) || '0', 10);
+  if (n >= MAX[kind]) return true;
+  await env.LIMIT.put(key, String(n + 1), { expirationTtl: 60 * 60 * 24 * 40 });
+  return false;
+}
+
+async function ask(env, prompt, maxTokens){
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model: env.MODEL || 'claude-haiku-5-5', max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] })
+  });
+  if (!r.ok) throw new Error('ai ' + r.status);
+  const d = await r.json();
+  return (d.content || []).map(c => c.text || '').join('');
+}
+const pick = (s, a, b) => { try { return JSON.parse(s.slice(s.indexOf(a), s.lastIndexOf(b) + 1)); } catch (e) { return null; } };
 
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
-    if (req.method !== 'POST') return json({ ok: true, name: 'SaySpent AI' });
+    if (req.method !== 'POST') return json({ ok: true, name: 'Voice Moneybook AI' });
     if (env.APP_TOKEN && req.headers.get('X-App-Token') !== env.APP_TOKEN) return json({ error: 'forbidden' }, 403);
     let body; try { body = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
+    const user = String(req.headers.get('X-User') || '').slice(0, 40);
+
+    // ── 영수증
+    if (body.kind === 'receipt'){
+      const ocr = String(body.ocr || '').slice(0, 2500);
+      if (!ocr.trim() || await overLimit(env, user, 'receipt')) return json({});
+      const prompt = `아래는 폰 카메라로 읽은 한국 영수증 글자예요 (오타·줄 섞임이 있을 수 있어요).
+${ocr}
+---
+JSON 하나만 출력하세요. 설명은 쓰지 마세요.
+{"store":가게 이름(지점명 빼고 짧게), "date":"YYYY-MM-DD" 또는 null, "amt":최종 결제 금액(숫자, 원), "items":[산 물건 이름(명사) 최대 5개], "cat":대항목}
+대항목은 반드시 이 중 하나: ${CATS.join(', ')}`;
+      try {
+        const o = pick(await ask(env, prompt, 300), '{', '}') || {};
+        const amt = Math.round(Number(o.amt) || 0);
+        return json({
+          store: String(o.store || '').slice(0, 20),
+          date: /^20\d{2}-\d{2}-\d{2}$/.test(o.date || '') ? o.date : null,
+          amt: amt > 0 && amt < 1e8 ? amt : 0,
+          items: (Array.isArray(o.items) ? o.items : []).map(x => String(x).slice(0, 20)).filter(Boolean).slice(0, 5),
+          cat: CATS.includes(o.cat) ? o.cat : '기타'
+        });
+      } catch (e) { return json({}); }
+    }
+
+    // ── 말하기 분류
     const text = String(body.text || '').slice(0, 300);
     const items = (Array.isArray(body.items) ? body.items : []).slice(0, 10).map(x => ({ sub: String(x.sub || '').slice(0, 30), item: String(x.item || '').slice(0, 30) }));
-    if (!text || !items.length) return json({ rows: [] });
-
+    if (!text || !items.length || await overLimit(env, user, 'voice')) return json({ rows: [] });
     const prompt = `한국어 지출 메모를 분류해 주세요.
 문장: "${text}"
 분류할 것(순서대로): ${JSON.stringify(items)}
 대항목은 반드시 이 중 하나: ${CATS.join(', ')}
 각 항목마다 {"cat":대항목, "sub":가게나 대상 이름(명사), "item":산 물건(명사, 없으면 빈칸)}을 만들어
 JSON 배열만 출력하세요. 설명은 쓰지 마세요.`;
-
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: env.MODEL || 'claude-haiku-5-5', max_tokens: 400, messages: [{ role: 'user', content: prompt }] })
-    });
-    if (!r.ok) return json({ error: 'ai ' + r.status }, 502);
-    const d = await r.json();
-    const out = (d.content || []).map(c => c.text || '').join('');
-    let rows = [];
-    try { rows = JSON.parse(out.slice(out.indexOf('['), out.lastIndexOf(']') + 1)); } catch (e) {}
-    rows = (Array.isArray(rows) ? rows : []).map(x => ({ cat: CATS.includes(x.cat) ? x.cat : '기타', sub: String(x.sub || ''), item: String(x.item || '') }));
-    return json({ rows });
+    try {
+      let rows = pick(await ask(env, prompt, 400), '[', ']');
+      rows = (Array.isArray(rows) ? rows : []).map(x => ({ cat: CATS.includes(x.cat) ? x.cat : '기타', sub: String(x.sub || ''), item: String(x.item || '') }));
+      return json({ rows });
+    } catch (e) { return json({ rows: [] }); }
   }
 };
