@@ -677,7 +677,7 @@ function listen(m, append, resume){ mode = m; amtIdx = -1; HEARD = ''; PAUSED = 
   if (window.Android && Android.listen){ $('lSheet').classList.add('on'); if (Android.hush) Android.hush(); Android.listen('ko-KR'); }
   else $('typeBtn').onclick(); }
 // ── AI 분류: 사전에 없어서 '기타'가 된 것만 서버(Claude)에 물어봐요. 서버 주소가 없거나 인터넷이 없으면 그냥 넘어가요
-const AI_URL = '', AI_TOKEN = 'ss_OvGr0peBPc-hc9O9spP1VoLf';
+const AI_URL = 'https://moneybook-ai.domain00sw.workers.dev', AI_TOKEN = 'mb_hvSJhydjpYCavDyS2TqF9HE5';
 const AI_UID = (() => { try { let u = localStorage.getItem('ss.uid'); if (!u){ u = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('ss.uid', u); } return u; } catch (e) { return ''; } })();
 const aiPost = (body, ms) => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || 8000);
   return fetch(AI_URL, { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', 'X-App-Token': AI_TOKEN, 'X-User': AI_UID }, body: JSON.stringify(body) }).then(r => r.json()).finally(() => clearTimeout(t)); };
