@@ -66,12 +66,16 @@ JSON 하나만 출력하세요. 설명은 쓰지 마세요.
     if (!text || !items.length || await overLimit(env, user, 'voice')) return json({ rows: [] });
     const prompt = `한국어 지출 메모를 분류해 주세요.
 문장: "${text}"
-분류할 것(순서대로): ${JSON.stringify(items)}
+앱이 뽑은 것(순서대로, 이름이 잘못 잘렸거나 품목이 빠졌을 수 있어요): ${JSON.stringify(items)}
+문장을 보고 바로잡아서, 앱이 뽑은 것과 같은 개수·같은 순서로 답하세요.
 대항목은 반드시 이 중 하나: ${CATS.join(', ')}
-각 항목마다 {"cat":대항목, "sub":가게나 대상 이름(명사), "item":산 물건(명사, 없으면 빈칸)}을 만들어
-JSON 배열만 출력하세요. 설명은 쓰지 마세요.`;
+각 항목마다 {"cat":대항목, "sub":가게·사이트·대상 이름(명사), "item":산 물건(명사, 없으면 빈칸)}
+예) 문장 "냉장고 중고나라에서 3만원 주고 샀어", 앱이 뽑은 것 [{"sub":"나라","item":""}] → [{"cat":"쇼핑","sub":"중고나라","item":"냉장고"}]
+JSON 배열 하나만 출력하세요. 설명은 쓰지 마세요.`;
     try {
-      let rows = pick(await ask(env, prompt, 400), '[', ']');
+      const out = await ask(env, prompt, 400);
+      let rows = pick(out, '[', ']');
+      if (!Array.isArray(rows)){ const o = pick(out, '{', '}'); rows = o && Array.isArray(o.rows) ? o.rows : o ? [o] : []; }
       rows = (Array.isArray(rows) ? rows : []).map(x => ({ cat: CATS.includes(x.cat) ? x.cat : '기타', sub: String(x.sub || ''), item: String(x.item || '') }));
       return json({ rows });
     } catch (e) { return json({ rows: [] }); }
