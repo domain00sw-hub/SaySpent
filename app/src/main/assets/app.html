@@ -686,12 +686,15 @@ async function aiFix(){
   const idx = LR.map((r, i) => r.cat === '기타' ? i : -1).filter(i => i >= 0);
   if (!AI_URL || !idx.length) return;
   const my = ++aiSeq, txt = $('lText').value.trim();
+  const items0 = idx.map(i => ({ sub: LR[i].sub, item: LR[i].item }));
   idx.forEach(i => LR[i]._ai = 1); lPaint();
   try {
-    const d = await aiPost({ text: txt, items: idx.map(i => ({ sub: LR[i].sub, item: LR[i].item })) }); if (my !== aiSeq || !lRev) return;
+    const d = await aiPost({ text: txt, items: items0 }); if (my !== aiSeq || !lRev) return;
     (d.rows || []).forEach((x, k) => { const r = LR[idx[k]]; if (!r || r.cat !== '기타') return;
-      if (x.cat && x.cat !== '기타'){ r.cat = x.cat; r._fix = true; }   // 저장하면 사전에 배워 둬서 다음엔 인터넷 없이도 바로
-      if (!r.item && x.item && x.item !== r.sub) r.item = x.item; });
+      const s0 = items0[k] || {};   // 사람이 그새 고친 칸은 그대로 두고, 앱이 잘못 자른 이름(예: 중고나라 → 나라)·품목은 AI 것으로
+      if (x.sub && r.sub === s0.sub && !Object.values(REN).includes(r.sub)) r.sub = x.sub;
+      if (x.item && x.item !== r.sub && (!r.item || r.item === s0.item)) r.item = x.item;
+      if (x.cat && x.cat !== '기타'){ r.cat = x.cat; r._fix = true; } });   // 저장하면 사전에 배워 둬서 다음엔 인터넷 없이도 바로
   } catch (e) {}
   if (my === aiSeq){ LR.forEach(r => delete r._ai); if (lRev) lPaint(); }
 }
