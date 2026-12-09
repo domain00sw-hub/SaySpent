@@ -77,7 +77,7 @@ JSON 배열 하나만 출력하세요. 설명은 쓰지 마세요.`;
       let rows = pick(out, '[', ']');
       if (!Array.isArray(rows)){ const o = pick(out, '{', '}'); rows = o && Array.isArray(o.rows) ? o.rows : o ? [o] : []; }
       rows = (Array.isArray(rows) ? rows : []).map(x => ({ cat: CATS.includes(x.cat) ? x.cat : '기타', sub: String(x.sub || ''), item: String(x.item || '') }));
-      return json({ rows });
-    } catch (e) { return json({ rows: [] }); }
+      return json(body.debug ? { rows, out } : { rows });
+    } catch (e) { return json(body.debug ? { rows: [], err: String(e.message) } : { rows: [] }); }
   }
 };
