@@ -277,7 +277,7 @@ button{font-family:inherit;cursor:pointer}
   </div>
   <div id="lTop" style="display:flex;align-items:center;gap:14px">
     <div id="lDot" style="flex:none;width:58px;height:58px;border-radius:29px;background:#F2683A;display:flex;align-items:center;justify-content:center;transition:box-shadow .12s"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
-    <div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:700" id="lHead">어디에 얼마 썼는지 말하세요</div><div style="font-size:15px;color:var(--mut2);margin-top:4px;line-height:1.5" id="lHint">한 번에 여러 개 말해도 돼요</div></div>
+    <div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:700" id="lHead">뭘 얼마 썼는지 말하세요</div><div style="font-size:15px;color:var(--mut2);margin-top:4px;line-height:1.5" id="lHint">한 번에 여러 개 말해도 돼요</div></div>
   </div>
   <div id="lTxtW" style="position:relative;flex:none"><textarea id="lText" readonly placeholder="말하면 여기에 글자가 바로 나와요" style="width:100%;height:132px;display:block;background:#22252C;color:#fff;border:0;border-radius:14px;padding:12px 14px 30px;font-size:19px;line-height:1.5;font-weight:500;word-break:keep-all;font-family:inherit;resize:none;outline:none"></textarea><button id="lKey" style="position:absolute;right:8px;bottom:8px;height:30px;padding:0 12px;border:0;border-radius:15px;background:#3A3F4A;color:#fff;font-size:13px;font-weight:600;font-family:inherit">⌨ 글자 고치기</button></div>
   <div id="lCards" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div>
@@ -497,30 +497,12 @@ $('dayList').addEventListener('click', e => { const dl = e.target.closest('.del'
 let draft = null;
 const catOpts = cur => CATS.map(c => `<option${c[0] === cur ? ' selected' : ''}>${c[0]}</option>`).join('');
 // 말하기 안내 (빈 화면) — 글씨 크게, 예시 자세히
-function guideHtml(){
-  const ex = (say, out) => `<div style="background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:10px"><div style="font-size:17px;font-weight:600;color:var(--fg);line-height:1.5">“${say}”</div><div style="font-size:15px;color:var(--mut);margin-top:4px;line-height:1.5">→ ${out}</div></div>`;
-  const tip = t => `<div style="font-size:16px;color:var(--fg);line-height:1.6;margin-top:6px">• ${t}</div>`;
-  if (mode === 'cart') return `<div style="padding:8px 4px 18px;text-align:left">
-    <div style="font-size:18px;font-weight:700;color:var(--fg)">이렇게 말해 보세요</div>
-    ${ex('우유 삼천원, 계란 육천구백원', '우유 3,000원 · 계란 6,900원')}
-    ${ex('두부 천오백원 그리고 라면 사천팔백원', '두부 1,500원 · 라면 4,800원')}
-    <div style="font-size:18px;font-weight:700;color:var(--fg);margin-top:20px">알아 두세요</div>
-    ${tip('물건 이름 다음에 가격을 말하면 돼요')}
-    ${tip('카트에 담을 때마다 합계가 늘어나요')}
-    ${tip('장보기 계산은 지출로 저장되지 않아요')}</div>`;
-  return `<div style="padding:8px 4px 18px;text-align:left">
-    <div style="font-size:18px;font-weight:700;color:var(--fg)">이렇게 말해 보세요</div>
-    ${ex('스타벅스 오천원', '카페·간식 · 스타벅스 · 5,000원')}
-    ${ex('택시 만이천원, 점심 김밥천국 팔천원', '교통 · 택시 · 12,000원<br>→ 외식 · 김밥천국 · 8,000원')}
-    ${ex('친구랑 횟집에서 육만원, 반반 냈어', '외식 · 횟집 · 30,000원<br>→ 메모: 반반 (전체 60,000원)')}
-    ${ex('어제 주유소 휘발유 오만원', '어제 날짜로 · 자동차 · 휘발유 · 50,000원')}
-    <div style="font-size:18px;font-weight:700;color:var(--fg);margin-top:20px">알아 두세요</div>
-    ${tip('<b>가게나 물건 이름 + 금액</b>만 말하면 돼요')}
-    ${tip('한 번에 여러 개 말해도 하나씩 카드로 나눠요')}
-    ${tip('“어제”, “그저께”라고 하면 그 날짜로 들어가요')}
-    ${tip('금액을 빠뜨리면 <b style="color:#E5484D">빨간 칸</b>만 채우면 돼요')}
-    ${tip('틀리면 바로 <b>“아니 칠천원”</b>처럼 고쳐 말해요')}
-    ${tip('다 말하면 <b>다 말했어요</b> 버튼을 누르세요')}</div>`;
+function guideHtml(){   // 말하기 안내 (빈 화면) — 필요한 것만: 뭘 · 얼마 (대항목은 자동 분류)
+  const chip = t => `<span style="background:rgba(242,104,58,.14);color:#F2683A;font-size:20px;font-weight:700;padding:9px 18px;border-radius:999px">${t}</span>`;
+  const [a, b, ex] = mode === 'cart' ? ['물건', '가격', '우유 삼천원'] : ['뭘', '얼마', '커피 2천원'];
+  return `<div style="padding:34px 8px 24px;text-align:center">
+    <div style="display:flex;justify-content:center;align-items:center;gap:10px">${chip(a)}<span style="font-size:20px;color:var(--mut)">·</span>${chip(b)}</div>
+    <div style="font-size:18px;color:var(--mut);margin-top:18px">예) ${ex}</div></div>`;
 }
 function rowHtml(r){ return `<div class="rg" style="display:flex;flex-direction:column;gap:4px;padding-bottom:6px;border-bottom:1px solid var(--soft)"><div class="rw"><select>${catOpts(r.cat || '기타')}</select><input class="sb" value="${esc(r.sub || '')}" placeholder="스타벅스"><input class="am" inputmode="numeric" value="${r.amt ? Math.round(r.amt) : ''}" placeholder="0"><button aria-label="이 줄 빼기">✕</button></div><input class="mm" value="${esc(r.memo || '')}" placeholder="메모 (예: 친구랑 반반)" style="height:38px;border:1.5px solid var(--soft);border-radius:10px;padding:0 10px;font-size:14px;font-family:inherit;color:var(--fg)"></div>`; }
 function sumRows(){ let t = 0; $('rows').querySelectorAll('.am').forEach(i => t += parseInt(i.value.replace(/\D/g, '')) || 0); $('fSum').value = won(t); }
@@ -621,7 +603,7 @@ function drawWave(){ const c = $('lWave'), r = window.devicePixelRatio || 1, w =
   const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#EF444400'); gr.addColorStop(.5, '#EF4444'); gr.addColorStop(1, '#EF444400'); g.fillStyle = gr; g.fillRect(cx, 0, 2, h); }
 function lMode(review, keep){ lRev = review; recOn(!review, keep); $('lBtnsA').style.display = review ? 'none' : 'flex'; $('lBtnsB').style.display = review ? '' : 'none'; $('lText').readOnly = !review;
   $('lDot').style.opacity = review ? '.35' : '1'; $('lDot').style.boxShadow = 'none';
-  $('lOk').textContent = mode === 'cart' ? '카트에 담기' : '저장'; $('lMore').style.display = mode === 'cart' ? 'none' : ''; $('lHead').textContent = review ? (mode === 'cart' ? '물건·가격 확인하고 담기' : '항목·가격 확인하고 저장') : mode === 'cart' ? '담은 물건과 가격을 말하세요' : '어디에 얼마 썼는지 말하세요';
+  $('lOk').textContent = mode === 'cart' ? '카트에 담기' : '저장'; $('lMore').style.display = mode === 'cart' ? 'none' : ''; $('lHead').textContent = review ? (mode === 'cart' ? '물건·가격 확인하고 담기' : '항목·가격 확인하고 저장') : mode === 'cart' ? '담은 물건과 가격을 말하세요' : '뭘 얼마 썼는지 말하세요';
   const miss = LR.filter(r => !r.amt).length;
   $('lHint').textContent = review ? (miss ? '빨간 칸 ' + miss + '개만 금액을 넣으면 끝나요' : (LR.length ? '다 됐어요! ' + (mode === 'cart' ? '카트에 담기를' : '저장을') + ' 누르세요' : '')) : '한 번에 여러 개 말해도 돼요';
   $('lOk').classList.toggle('ready', review && LR.length > 0 && !miss); }
