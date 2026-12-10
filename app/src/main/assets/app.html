@@ -541,7 +541,11 @@ function fitText(root, n){ if (!root.clientWidth || !root.clientHeight){ if ((n 
 if (window.ResizeObserver) new ResizeObserver(() => { const el = $('lCards'); if (el.querySelector('.guide')) fitText(el); }).observe($('lCards'));
 function rowHtml(r){ return `<div class="rg" style="display:flex;flex-direction:column;gap:4px;padding-bottom:6px;border-bottom:1px solid var(--soft)"><div class="rw"><select>${catOpts(r.cat || '기타')}</select><input class="sb" value="${esc(r.sub || '')}" placeholder="스타벅스"><input class="am" inputmode="numeric" value="${r.amt ? Math.round(r.amt) : ''}" placeholder="0"><button aria-label="이 줄 빼기">✕</button></div><input class="mm" value="${esc(r.memo || '')}" placeholder="메모 (예: 친구랑 반반)" style="height:38px;border:1.5px solid var(--soft);border-radius:10px;padding:0 10px;font-size:14px;font-family:inherit;color:var(--fg)"></div>`; }
 function sumRows(){ let t = 0; $('rows').querySelectorAll('.am').forEach(i => t += parseInt(i.value.replace(/\D/g, '')) || 0); $('fSum').value = won(t); }
-$('rows').addEventListener('input', sumRows);
+$('rows').addEventListener('input', e => { sumRows(); if (!e.target.classList.contains('sb')) return;   // 키보드로 이름을 넣으면 대항목도 자동으로 (직접 고른 건 그대로)
+  const sel = e.target.closest('.rg').querySelector('select'); if (sel.dataset.man) return; const c = catFind(e.target.value + ' '); if (c) sel.value = c; else if (!e.target.value.trim()) sel.value = '기타'; });
+$('rows').addEventListener('change', async e => { if (e.target.tagName === 'SELECT'){ e.target.dataset.man = '1'; return; } if (!e.target.classList.contains('sb')) return;
+  const sel = e.target.closest('.rg').querySelector('select'), v = e.target.value.trim(); if (sel.dataset.man || !v || sel.value !== '기타' || !AI_URL) return;   // 사전에 없는 이름은 AI에 물어봐요
+  try { const d = await aiPost({ text: v, items: [{ sub: v, item: '' }] }); const x = (d.rows || [])[0]; if (x && x.cat && x.cat !== '기타' && sel.value === '기타' && !sel.dataset.man && e.target.value.trim() === v) sel.value = x.cat; } catch (x) {} });
 $('rows').addEventListener('click', e => { const b = e.target.closest('button'); if (b && $('rows').children.length > 1){ b.closest('.rg').remove(); sumRows(); } });
 $('rowAdd').onclick = () => { $('rows').insertAdjacentHTML('beforeend', rowHtml({ cat: '기타', sub: '', amt: 0, memo: '' })); sumRows(); };
 function openSheet(r, speakBack){
