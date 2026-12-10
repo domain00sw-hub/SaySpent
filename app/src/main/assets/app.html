@@ -102,6 +102,7 @@ button{font-family:inherit;cursor:pointer}
 .box small{font-size:13px;color:var(--mut)}
 .bar{height:8px;border-radius:4px;background:var(--soft)}.bar div{height:8px;border-radius:4px;background:#F2683A}
 .cr{display:flex;justify-content:space-between;font-size:13.5px}
+.addW{display:flex;gap:8px;margin-top:2px}.addRow{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:52px;border:1.5px dashed var(--line2);border-radius:16px;background:transparent;color:var(--mut);font-size:15.5px;font-weight:700;font-family:inherit;margin-top:2px}
 .cart .ci{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:12px 12px 12px 16px}
 .cart .ci b{flex:1;font-size:15px;font-weight:500}
 .cart .ci span{font-size:15px;font-weight:700}
@@ -483,6 +484,7 @@ function paintCal(){
   let L = `<div class="lh"><span>${dd.getMonth() + 1}월 ${dd.getDate()}일 ${'일월화수목금토'[dd.getDay()]}요일${it.length ? ' · ' + won(it.reduce((s, e) => s + e.amt, 0)) : ''}</span><span class="cnt">${it.length ? it.length + '건' : ''}</span></div>`;
   L += it.length ? it.map(e => { const c = catOf(e.cat); return `<button class="it" data-id="${e.id}"><span class="del" role="button" aria-label="삭제">✕</span><span class="ic" style="${chipCss(c)}">${SHORT[c[0]] || c[0]}</span><span class="nm"><b>${esc(e.name)}</b><small>${esc(c[0])} · ${hm(e.t)}${e.memo ? ' · ' + esc(e.memo) : ''}</small></span><span class="won">${won(e.amt)}</span></button>`; }).join('')
     : '<div class="empty">이날은 기록이 없어요.<br>위 <b style="color:#F2683A">말하기</b>로 "스타벅스 오천원"처럼 말하거나<br><b style="color:#F2683A">영수증</b>을 찍어 보세요.</div>';
+  L += `<div class="addW"><button class="addRow" id="moreRow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>이어서 말하기</button><button class="addRow" id="addRow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>키보드로 추가</button></div>`;   // 고른 날짜에 말로 더 넣거나, 키보드로 한 건씩
   $('dayList').innerHTML = L;
   paintDiary();
 }
@@ -495,7 +497,8 @@ $('dText').addEventListener('focus', () => setTimeout(() => $('dText').scrollInt
 $('cMic').onclick = () => $('micBtn').onclick();
 $('mPrev').onclick = () => { view.setMonth(view.getMonth() - 1); paintCal(); };
 $('mNext').onclick = () => { view.setMonth(view.getMonth() + 1); paintCal(); };
-$('dayList').addEventListener('click', e => { const dl = e.target.closest('.del'); if (dl){ const id = dl.closest('.it').dataset.id, x = E.find(y => y.id === id); if (x && confirm((x.name || '') + ' ' + won(x.amt) + ' 기록을 지울까요?')){ E = E.filter(y => y.id !== id); save('ss.items', E); paintCal(); paintHis(); toast('지웠어요'); } return; } const b = e.target.closest('.it'); if (b) openSheet(E.find(x => x.id === b.dataset.id)); });
+$('dayList').addEventListener('click', e => { if (e.target.closest('#moreRow')){ TDATE = sel; try { localStorage.removeItem('ss.draft'); } catch (x) {} listen('spend'); return; }
+  if (e.target.closest('#addRow')){ TDATE = null; openSheet({ manual: true, name: '', amt: 0, cat: '기타', date: sel, rows: [{ cat: '기타', sub: '', amt: 0, memo: '' }] }); return; } const dl = e.target.closest('.del'); if (dl){ const id = dl.closest('.it').dataset.id, x = E.find(y => y.id === id); if (x && confirm((x.name || '') + ' ' + won(x.amt) + ' 기록을 지울까요?')){ E = E.filter(y => y.id !== id); save('ss.items', E); paintCal(); paintHis(); toast('지웠어요'); } return; } const b = e.target.closest('.it'); if (b) openSheet(E.find(x => x.id === b.dataset.id)); });
 
 // ── 확인 시트: 대항목 · 소항목 · 금액 줄들
 let draft = null;
@@ -544,7 +547,7 @@ $('rowAdd').onclick = () => { $('rows').insertAdjacentHTML('beforeend', rowHtml(
 function openSheet(r, speakBack){
   draft = r; editId = r.id || null;
   const rows = r.rows || [{ cat: r.cat, sub: r.name, amt: r.amt, memo: r.memo }];
-  $('shHead').textContent = editId ? '기록 고치기' : '이렇게 정리했어요 · 맞으면 저장';
+  $('shHead').textContent = editId ? '기록 고치기' : r.manual ? '직접 추가 · 대항목·이름·금액을 넣고 저장' : '이렇게 정리했어요 · 맞으면 저장';
   $('said').style.display = r.text ? '' : 'none'; $('said').textContent = r.text ? '“' + r.text + '”' : '';
   $('rows').innerHTML = rows.map(rowHtml).join(''); $('rowAdd').style.display = editId ? 'none' : '';
   $('fDate').value = r.date || sel; sumRows();
@@ -720,6 +723,7 @@ function lPaint(){
   const g = !!el.querySelector('.guide'); $('lSheet').classList.toggle('gd', g);   // 안내가 보일 때만 글자 칸·파형을 줄여 예시 자리를 확보 (말하기 시작하면 원래 크기)   // 안내는 고정 (스크롤 없이 맨 위에, 줄마다 글씨를 폭에 맞춰)
   el.style.overflowY = g ? 'hidden' : 'auto'; el.scrollTop = g ? 0 : 1e6; if (g) fitText(el);
 }
+let TDATE = null;   // 위쪽 말하기·영수증은 오늘로, 날짜 아래 '이어서 말하기'는 고른 날짜로 (말로 '어제'라고 하면 그 날짜)
 let APP = null, HEARD = '';   // HEARD: 이번 녹음에서 들은 글자 (구글이 앞부분을 빼먹어도 지키려고)
 function merge(prev, cur){ prev = (prev || '').trim(); cur = (cur || '').trim(); if (!prev) return cur; if (!cur) return prev;
   if (cur.includes(prev)) return cur;                 // 평소처럼 뒤에 이어짐
@@ -869,7 +873,7 @@ async function aiReceipt(t, R){
   if (!r.amt) toast('합계를 못 찾았어요. 금액 칸에 넣어 주세요');
 }
 $('cRc').onclick = () => { if (window.Android && Android.receipt){ RCART = true; Android.receipt(); } else toast('영수증은 폰 앱에서 찍을 수 있어요'); };
-$('rcBtn').onclick = () => { RCART = false;  if (window.Android && Android.receipt) Android.receipt(); else toast('영수증은 폰 앱에서 찍을 수 있어요'); };
+$('rcBtn').onclick = () => { RCART = false; TDATE = ymd(new Date());  if (window.Android && Android.receipt) Android.receipt(); else toast('영수증은 폰 앱에서 찍을 수 있어요'); };
 let tmpAfter = false;   // 녹음 중 임시저장: 들은 걸 마무리하고 바로 임시보관함으로
 $('lTmpRec').onclick = () => { if (!$('lText').value.trim() && !LR.length){ toast('넣을 항목이 없어요'); return; } tmpAfter = true; if (window.Android && Android.done) Android.done(); else window.onVoice(null); };
 $('lRestart').onclick = () => { const has = LR.length || $('lText').value.trim(); if (has && !confirm('지금까지 말한 걸 지우고 처음부터 다시 말할까요?')) return; if (window.Android && Android.cancel) Android.cancel(); try { localStorage.removeItem('ss.draft'); } catch (e) {} setTimeout(() => listen(mode), 250); };   // 녹음 중 처음부터 다시
@@ -890,7 +894,7 @@ function paintTmp(){ const n = TMP.length; $('tmpN').textContent = n || ''; $('t
       + `<div class="tf"><b>${won(tot)}${miss ? `<small> · 금액 빠짐 ${miss}</small>` : ''}</b><span><button data-a="del" aria-label="지우기">✕</button><button data-a="open">고치기</button><button data-a="ok" class="pri">확정</button></span></div></div>`; }).join('')
     : '<div class="empty">비어 있어요.<br>밖에서 말하거나 영수증을 찍고 <b style="color:#F2683A">임시저장</b>을 누르면 여기 모여요.</div>'; }
 function tmpPut(){ if (!LR.length){ toast('넣을 항목이 없어요'); return; }
-  const d = { id: TMPID || 't' + Date.now(), rows: LR.map(r => ({ cat: r.cat, sub: r.sub, item: r.item || '', amt: r.amt || 0, memo: r.memo || '' })), text: $('lText').value.trim(), date: LD || sel, at: (TMP.find(x => x.id === TMPID) || {}).at || Date.now(), src: TSRC };
+  const d = { id: TMPID || 't' + Date.now(), rows: LR.map(r => ({ cat: r.cat, sub: r.sub, item: r.item || '', amt: r.amt || 0, memo: r.memo || '' })), text: $('lText').value.trim(), date: LD || TDATE || sel, at: (TMP.find(x => x.id === TMPID) || {}).at || Date.now(), src: TSRC };
   TMP = TMP.filter(x => x.id !== d.id); TMP.unshift(d); save('ss.tmp', TMP); TMPID = null;
   try { localStorage.removeItem('ss.draft'); } catch (e) {} if (window.Android && Android.cancel) Android.cancel(); recOn(false);
   $('lSheet').classList.remove('on'); paintTmp(); toast('임시보관함에 넣었어요 · 나중에 확정하세요'); }
@@ -913,7 +917,7 @@ $('lOk').onclick = () => {
     save('ss.cart', CART); paintCart(); $('lSheet').classList.remove('on'); toast(LR.length + '개 담았어요 · 합계 ' + won(CART.reduce((a, c) => a + c.v, 0))); return; }
   if (!LR.length){ toast('정리된 항목이 없어요'); return; }
   if (LR.some(r => !r.amt)){ toast('빨간 칸 금액을 넣거나 ✕로 빼 주세요'); return; }
-  learn(LR); saveRows(LR, LD || sel, $('lText').value.trim(), null); try { localStorage.removeItem('ss.draft'); } catch (e) {} if (TMPID){ TMP = TMP.filter(x => x.id !== TMPID); save('ss.tmp', TMP); TMPID = null; paintTmp(); } $('lSheet').classList.remove('on'); };
+  learn(LR); saveRows(LR, LD || TDATE || sel, $('lText').value.trim(), null); try { localStorage.removeItem('ss.draft'); } catch (e) {} if (TMPID){ TMP = TMP.filter(x => x.id !== TMPID); save('ss.tmp', TMP); TMPID = null; paintTmp(); } $('lSheet').classList.remove('on'); };
 $('lDone').onclick = () => { if (PAUSED){ PAUSED = false; lMode(true); lPaint(); aiFix(); setTimeout(() => nextMiss(0, false), 60); return; } if (window.Android && Android.done) Android.done(); };
 $('lPause').onclick = () => {
   if (PAUSING) return;
@@ -922,7 +926,7 @@ $('lPause').onclick = () => {
   if (window.Android && Android.done) Android.done(); else window.onVoice('');
 };
 $('lCancel').onclick = () => { if ((PAUSED || PAUSING) && LR.length && !confirm('지금까지 말한 걸 지울까요?')) return; PAUSED = PAUSING = false; recOn(false); if (amtIdx >= 0 || memoIdx >= 0){ amtIdx = -1; memoIdx = -1; if (window.Android && Android.cancel) Android.cancel(); lMode(true); lPaint(); return; } if (APP){ const a = APP; APP = null; if (window.Android && Android.cancel) Android.cancel(); $('lText').value = a.text; LR = a.rows; LD = a.date; lMode(true); lPaint(); return; } if (window.Android && Android.cancel) Android.cancel(); $('lSheet').classList.remove('on'); };
-$('micBtn').onclick = () => { if (cur !== 'sCart'){ const d = load('ss.draft', null); if (d && d.rows && d.rows.length && Date.now() - (d.at || 0) < 6 * 3600e3){ mode = 'spend'; $('lText').value = d.text || ''; LR = d.rows; LD = d.date || null; $('lSheet').classList.add('on'); toast('저장 안 한 카드에 이어서 들을게요'); listen('spend', true); return; } }   // 저장 안 한 카드가 있으면 그 뒤에 이어서 녹음
+$('micBtn').onclick = () => { TDATE = ymd(new Date()); if (cur !== 'sCart'){ const d = load('ss.draft', null); if (d && d.rows && d.rows.length && Date.now() - (d.at || 0) < 6 * 3600e3){ mode = 'spend'; $('lText').value = d.text || ''; LR = d.rows; LD = d.date || null; $('lSheet').classList.add('on'); toast('저장 안 한 카드에 이어서 들을게요'); listen('spend', true); return; } }   // 저장 안 한 카드가 있으면 그 뒤에 이어서 녹음
   try { localStorage.removeItem('ss.draft'); } catch (e) {} listen(cur === 'sCart' ? 'cart' : 'spend'); };
 let QUIET = false, quietT = null;   // 말이 1.2초 멈추면 마지막 항목도 끝난 걸로 (듣는 중 → 체크)
 let LASTP = '';
