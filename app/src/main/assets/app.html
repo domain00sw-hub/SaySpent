@@ -81,6 +81,7 @@ button{font-family:inherit;cursor:pointer}
 .lc{min-width:0}.lc .itm{flex:none}.lc .nmi{flex:1 1 0;width:0;min-width:0;text-align:left;font-size:16px;font-weight:600}
 .lc .chs{flex:none;max-width:96px;height:32px;border:0;border-radius:9px;padding:0 6px;font-size:13px;font-weight:700;font-family:inherit;-webkit-appearance:none;appearance:none;text-align:center}
 .lc .mk,.lc .x{flex:none;width:34px;height:34px;border:0;border-radius:17px;background:#2E323B;color:#C9CDD5;font-size:14px;display:flex;align-items:center;justify-content:center}
+.lc .x,.lc .del,.ll button{background:rgba(239,68,68,.18)!important;color:#F87171!important;border:1.5px solid rgba(248,113,113,.55)!important;font-weight:800}
 .lc .mk{background:#F2683A;color:#fff}
 @keyframes pl{0%{box-shadow:0 0 0 0 #F2683A66}100%{box-shadow:0 0 0 34px #F2683A00}}
 .pulse{animation:pl 1.4s ease-out infinite}
@@ -214,6 +215,8 @@ button{font-family:inherit;cursor:pointer}
 .lc .recd{flex:none;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#F87171;white-space:nowrap}.lc .recd i{width:9px;height:9px;border-radius:5px;background:#EF4444;display:block}
 #lSheet.kb #lRec,#lSheet.kb #lTxtW,#lSheet.kb #lTop,#lSheet.kb #lBtnsA,#lSheet.kb #lRestartW,#lSheet.kb #lBtnsB{display:none !important}
 #lSheet.gd #lText{height:104px !important}
+.lc.going{position:relative;padding-top:30px!important}
+.newTag{position:absolute;left:12px;top:7px;font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:#DC2626;padding:2px 9px;border-radius:9px;line-height:16px;letter-spacing:-.2px;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .okNow{flex:none;height:30px;padding:0 12px;border:1.5px solid #22C55E;border-radius:15px;background:transparent;color:#22C55E;font-size:14px;font-weight:700;font-family:inherit}
 .ll{display:flex;align-items:flex-start;gap:8px;padding:4px 0;border-bottom:1px solid #2E323B}.ll:last-child{border-bottom:0}.ll span{flex:1;font-size:19px;line-height:1.45;font-weight:500;color:#fff;word-break:keep-all}.ll button{flex:none;width:28px;height:28px;margin-top:1px;border:0;border-radius:14px;background:#3A3F4A;color:#C9CDD5;font-size:13px}#lSheet.gd #lWave{height:30px !important}
 #lSheet.many #lClock{font-size:26px !important}#lSheet.many #lWave{height:36px !important}#lSheet.many #lText{height:120px !important}
@@ -798,7 +801,9 @@ function lPaint(){
         + `<div class="r2"><input class="itm" value="${esc(r.item || '')}" placeholder="품목 · 수량 (예: 2병)"><input class="amt" inputmode="numeric" value="${r.amt ? Math.round(r.amt).toLocaleString('ko-KR') : ''}" placeholder="금액">${miss ? '<button class="mk" aria-label="금액 말하기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : ''}</div>`
         + (mode === 'cart' ? '</div>' : '') + (mode === 'cart' ? '' : `<div class="r3"><input class="mmo" value="${esc(r.memo || '')}" placeholder="메모 (예: 친구랑 반반)"><button class="mm" aria-label="메모 말하기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></div>`); }
     const fx = r.amt && !PREV[i] ? ' fix' : '', live = !lRev && miss && i === LR.length - 1 ? ' live' : '';
-    return `<div class="lc${i >= lN ? ' nw' : ''}${miss && !live ? ' miss' : ''}${fx}${live}" data-i="${i}"><button class="del" aria-label="이 카드 지우기">✕</button>${mode === 'cart' ? '' : `<span class="ch" style="${chipCss(c)}">${esc(c[0])}</span>`}<span class="nm ed">${esc(r.sub || c[0])}<i class="pen" aria-hidden="true">✎</i>${r.item ? ` <span style="color:#9AA0AB;font-weight:500">· ${esc(r.item)}</span>` : ''}${r.memo ? `<small style="display:block;font-size:12px;color:#9AA0AB;font-weight:400">${esc(r.memo)}</small>` : ''}</span>`
+    const going = !lRev && i === LR.length - 1 && (live || (!miss && !(r._done !== false || QUIET || PAUSED || PAUSING || (APP && APP.rows.includes(r)))));   // 지금 만들고 있는 카드
+    const tag = going ? '<em class="newTag">✕ 누르면 삭제하고 다시 말하기</em>' : '';
+    return `<div class="lc${i >= lN ? ' nw' : ''}${miss && !live ? ' miss' : ''}${fx}${live}${going ? ' going' : ''}" data-i="${i}">${tag}<button class="del" aria-label="이 카드 지우기">✕</button>${mode === 'cart' ? '' : `<span class="ch" style="${chipCss(c)}">${esc(c[0])}</span>`}<span class="nm ed">${esc(r.sub || c[0])}<i class="pen" aria-hidden="true">✎</i>${r.item ? ` <span style="color:#9AA0AB;font-weight:500">· ${esc(r.item)}</span>` : ''}${r.memo ? `<small style="display:block;font-size:12px;color:#9AA0AB;font-weight:400">${esc(r.memo)}</small>` : ''}</span>`
       + (live ? `<b style="font-size:14px;color:#F2683A;font-weight:600">금액을 말해 주세요…</b>` : `<b style="font-size:17px;color:${miss ? '#F87171' : '#fff'}">${miss ? '금액?' : won(r.amt)}</b>`) + (miss ? '' : (r._done !== false || QUIET || PAUSED || PAUSING || (APP && APP.rows.includes(r)) ? OK : '<button class="okNow" aria-label="이 항목 완료">완료</button>')) + '</div>'; }).join('');
   PREV = LR.map(r => r.amt || 0); lN = LR.length; if (lRev && lOn() && mode !== 'cart' && !APP && !TMPID) save('ss.draft2', { rows: LR, text: $('lText').value, date: LD, at: Date.now() });   // 저장 전 카드는 따로 보관
   const tot = LR.reduce((s, r) => s + (r.amt || 0), 0);
