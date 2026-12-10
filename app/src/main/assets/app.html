@@ -175,7 +175,7 @@ button{font-family:inherit;cursor:pointer}
 .lc .nm.ed{cursor:pointer}.lc .pen{font-style:normal;font-size:13px;color:#6B7280;margin-left:6px}
 .lc .nmx{flex:1 1 0;width:0;min-width:0;height:40px;border:1.5px solid #F2683A !important;border-radius:10px;background:#2E323B !important;color:#fff;font-size:16px;font-weight:600;text-align:left;padding:0 10px}
 .lc .recd{flex:none;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#F87171;white-space:nowrap}.lc .recd i{width:9px;height:9px;border-radius:5px;background:#EF4444;display:block}
-#lSheet.kb #lRec,#lSheet.kb #lTxtW,#lSheet.kb #lTop,#lSheet.kb #lBtnsA,#lSheet.kb #lBtnsB{display:none !important}
+#lSheet.kb #lRec,#lSheet.kb #lTxtW,#lSheet.kb #lTop,#lSheet.kb #lBtnsA,#lSheet.kb #lRestartW,#lSheet.kb #lBtnsB{display:none !important}
 #lSheet.many #lClock{font-size:32px !important}#lSheet.many #lWave{height:36px !important}#lSheet.many #lText{height:120px !important}
 .fabs{position:fixed;left:14px;right:14px;bottom:76px;display:flex;gap:10px;z-index:10}
 .fabs .fab{position:static;flex:1.35;justify-content:center;padding:0 12px}
@@ -231,8 +231,8 @@ button{font-family:inherit;cursor:pointer}
   <section class="scr" id="sCart">
     <div class="top"><b>장보기 계산</b><button class="nav gear" aria-label="설정" style="width:44px;height:44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <div class="ctot"><div><small style="font-size:13px;opacity:.75">담은 물건</small><div id="cCnt" style="font-size:15px;font-weight:700">0개</div></div><div style="text-align:right"><small style="font-size:13px;opacity:.75">합계</small><b id="cTot" style="display:block">0원</b></div></div>
-    <div class="hint" style="padding:10px 20px 0">아래 <b style="color:#F2683A">말로 담기</b>를 누르고 "우유 삼천원, 계란 육천구백원"처럼 말하세요. 지출로 저장하기 전까지는 합계만 세요.</div>
-    <div class="acts" style="padding:12px 16px 0"><button class="fab" id="cMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><b>말로 담기</b></button></div>
+    <div class="hint" style="padding:10px 20px 0"><b style="color:#F2683A">말로 담기</b>로 "우유 삼천원, 계란 육천구백원"처럼 말하거나, <b style="color:#F2683A">영수증</b>을 찍으면 물건과 가격이 한 번에 담겨요. 지출로 저장하기 전까지는 합계만 세요.</div>
+    <div class="acts fabs" style="padding:12px 16px 0"><button class="fab" id="cMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><b>말로 담기</b></button><button class="fab rc2" id="cRc" aria-label="영수증 찍어서 담기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><b>영수증</b></button></div>
     <div class="list cart" id="cartList"></div>
     <div class="btns" style="padding:4px 16px 12px"><button class="btn del" id="cClear">비우기</button><button class="btn pri" id="cSave">지출로 저장</button></div>
   </section>
@@ -287,6 +287,7 @@ button{font-family:inherit;cursor:pointer}
     <div class="rc"><button id="lPause" class="big" aria-label="일시 중지"><span id="lPauseIc"></span></button><small id="lPauseLb">일시 중지</small></div>
     <div class="rc"><button id="lDone" aria-label="다 말했어요"><span style="width:20px;height:20px;border-radius:4px;background:#fff"></span></button><small>다 말했어요</small></div>
   </div>
+  <div id="lRestartW" style="display:none;justify-content:space-between;margin-top:-4px;padding:0 8px"><button id="lRestart" style="background:none;border:0;font-family:inherit;color:#9AA1AE;font-size:14px;padding:6px 10px;display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>처음부터 다시 말하기</button><button id="lTmpRec" style="background:none;border:0;font-family:inherit;color:#9AA1AE;font-size:14px;padding:6px 10px;display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h4l2 3h4l2-3h4"/><path d="M5 5h14l1 8v6H4v-6z"/></svg>임시저장</button></div>
   <div class="btns" id="lBtnsB" style="display:none"><button class="btn" id="lRetry" style="background:transparent;color:#fff;border-color:#3A3F4A;white-space:nowrap">처음부터</button><button class="btn" id="lMore" style="background:transparent;color:#fff;border-color:#3A3F4A;white-space:nowrap">임시저장</button><button class="btn pri" id="lOk">저장</button></div>
 </div></div>
 
@@ -502,20 +503,25 @@ const GSAVED = () => { try { return localStorage.getItem('ss.guide') !== 'closed
 let GOPEN = GSAVED();
 function guideHtml(){
   const fit = 'class="fit" style="white-space:nowrap;overflow:hidden"';
-  const row = (k, lines) => `<div style="display:flex;gap:8px;align-items:baseline;min-width:0"><span style="font-size:14px;color:#F2683A;font-weight:700;flex:none;width:46px">${k}</span><div style="font-size:16px;color:#E7EAF0;line-height:1.65;min-width:0;flex:1">${lines.map(l => `<div ${fit}>${l}</div>`).join('')}</div></div>`;
+  const row = (k, lines) => `<div style="display:flex;gap:8px;align-items:baseline;min-width:0"><span style="font-size:14px;color:#F2683A;font-weight:700;flex:none;width:${cart ? 62 : 46}px;white-space:nowrap">${k}</span><div style="font-size:16px;color:#E7EAF0;line-height:1.65;min-width:0;flex:1">${lines.map(l => `<div ${fit}>${l}</div>`).join('')}</div></div>`;
   const hr = '<div style="height:1px;background:#343845;margin:10px 0"></div>';
   const cart = mode === 'cart';
   const title = cart ? '담은 물건과 가격을 말해주세요.' : '오늘 이용한 업소와 금액, 구매한 물건과 가격을 말해주세요.';
-  const body = cart ? row('물건', ['라면 3천원, 생수 2천원, 우유 3천원', '휴지 9천원, 세제 8천원, 계란 7천원'])
-    : row('음식점', ['한식 3만원, 일식 3만원, 중국집 4만원', '횟집 7만원, 분식 1만원, 치킨집 2만원']) + hr
-      + row('물건', ['라면 3천원, 생수 2천원, 우유 3천원', '휴지 9천원, 세제 8천원, 담배 4천5백원']) + hr
-      + row('쇼핑몰', ['쿠팡 5만원, 컬리 3만원, 테무 9천원', '네이버쇼핑 4만원, 지마켓 3만원, 11번가 2만원'])
+  const body = cart ? row('채소·과일', ['양파 3천원, 대파 2천원, 사과 1만원', '바나나 4천원, 감자 5천원, 상추 2천원']) + hr
+      + row('고기·생선', ['삼겹살 2만원, 닭고기 9천원, 고등어 5천원']) + hr
+      + row('먹거리', ['라면 4천원, 우유 3천원, 계란 7천원', '두부 1천5백원, 과자 2천원, 생수 2천원']) + hr
+      + row('생활용품', ['휴지 9천원, 세제 8천원, 샴푸 1만원'])
+      + '<div style="font-size:13px;color:#9AA1AE;margin:8px 0 0 70px">말할 때마다 카트에 담기고 합계가 늘어나요</div>'
+    : row('음식점', ['고깃집 6만원, 중국집 4만원, 횟집 7만원', '돈까스집 1만원, 치킨집 2만원, 김밥천국 8천원']) + hr
+      + row('카페', ['스타벅스 6천원, 투썸 1만원, 메가커피 2천원', '빽다방 3천원, 파리바게뜨 8천원, 설빙 1만원']) + hr
+      + row('물건', ['라면 3천원, 생수 2천원, 우유 3천원', '휴지 9천원, 세제 8천원, 계란 7천원']) + hr
+      + row('쇼핑몰', ['네이버쇼핑 4만원, 쿠팡 5만원, 지마켓 3만원'])
       + '<div style="font-size:13px;color:#9AA1AE;margin:8px 0 0 54px">쇼핑몰은 합계만 말해도 돼요</div>';
   const btn = 'background:none;border:0;font-family:inherit;padding:6px 2px;font-size:14px;color:#9AA1AE';
   return `<div class="guide" style="padding:2px 2px 6px;min-width:0;width:100%;overflow:hidden;flex:none">
     <div ${fit.replace('style="', 'style="font-size:19px;font-weight:700;color:#E7EAF0;text-align:center;')}>${title}</div>
     ${GOPEN ? `<div style="background:#232630;border-radius:14px;padding:6px 12px 6px 14px;margin-top:12px;text-align:left;min-width:0;overflow:hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px;color:#9AA1AE;font-weight:600">예시</b><button class="gTog" style="${btn}">닫기 ▲</button></div>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center"><b style="font-size:14px;color:#9AA1AE;font-weight:600;justify-self:start">예시</b><span style="font-size:12px;color:#7A808C;white-space:nowrap">${cart ? '장보기는 지출로 저장되지 않아요' : '항목은 음성AI가 자동으로 분류해요'}</span><button class="gTog" style="${btn};justify-self:end">닫기 ▲</button></div>
       ${body}
       <div style="display:flex;justify-content:flex-end;margin-top:4px"><button class="gHide" style="${btn};font-size:13px">다시 안 보기</button></div></div>`
     : `<div style="text-align:center;margin-top:8px"><button class="gTog" style="${btn};font-size:15px">예시 보기 ▼</button></div>`}</div>`;
@@ -619,7 +625,7 @@ function drawWave(){ const c = $('lWave'), r = window.devicePixelRatio || 1, w =
     const bh = Math.max(2, v * (h - 8)); g.fillStyle = v > 0.08 ? '#E5E7EB' : '#4B5160'; g.fillRect(x, mid - bh / 2, 2, bh); }
   g.fillStyle = '#4B5160'; for (let x = cx + 6; x < w; x += step) g.fillRect(x, mid - 1, 2, 2);
   const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#EF444400'); gr.addColorStop(.5, '#EF4444'); gr.addColorStop(1, '#EF444400'); g.fillStyle = gr; g.fillRect(cx, 0, 2, h); }
-function lMode(review, keep){ lRev = review; recOn(!review, keep); $('lBtnsA').style.display = review ? 'none' : 'flex'; $('lBtnsB').style.display = review ? '' : 'none'; $('lText').readOnly = !review;
+function lMode(review, keep){ lRev = review; recOn(!review, keep); $('lBtnsA').style.display = review ? 'none' : 'flex'; $('lRestartW').style.display = review ? 'none' : 'flex'; $('lBtnsB').style.display = review ? '' : 'none'; $('lText').readOnly = !review;
   $('lDot').style.opacity = review ? '.35' : '1'; $('lDot').style.boxShadow = 'none';
   $('lOk').textContent = mode === 'cart' ? '카트에 담기' : '저장'; $('lMore').style.display = mode === 'cart' ? 'none' : ''; $('lHead').textContent = review ? (mode === 'cart' ? '물건·가격 확인하고 담기' : '항목·가격 확인하고 저장') : mode === 'cart' ? '담은 물건과 가격을 말하세요' : '뭘 얼마 썼는지 말하세요';
   const miss = LR.filter(r => !r.amt).length;
@@ -730,6 +736,7 @@ async function aiFix(){
 }
 function review(t, talk){ $('lText').value = t; LR = lParse(t).filter(keep); $('lSheet').classList.add('on'); lMode(true); lPaint(); aiFix(); setTimeout(() => nextMiss(0, false), 60);
   if (keyAfter){ keyAfter = false; talk = false; setTimeout(keyEdit, 60); }
+  if (tmpAfter){ tmpAfter = false; setTimeout(tmpPut, 80); return; }
   if (talk){ const n = LR.length, m = LR.filter(r => !r.amt).length; say(!n ? '잘 못 들었어요. 다시 말씀해 주세요.' : m ? n + '개 정리했어요. 빨간 칸 금액만 알려 주세요.' : n + '개 정리했어요. 맞으면 저장해 주세요.'); } }
 $('lText').addEventListener('input', () => { if (!lRev) return; FROZ = []; LR = lParse($('lText').value); lMode(true); lPaint(); });
 $('lCards').addEventListener('input', e => { if (e.target.classList.contains('nmx')) return; const c = e.target.closest('.lc'); if (!c) return; if (e.target.classList.contains('nmi')){ LR[+c.dataset.i].sub = e.target.value; return; } if (e.target.classList.contains('itm')){ LR[+c.dataset.i].item = e.target.value; return; } if (e.target.classList.contains('mmo')){ LR[+c.dataset.i].memo = e.target.value; return; } if (e.target.classList.contains('chs')) return; if (!e.target.classList.contains('amt')) return; const v = parseInt(e.target.value.replace(/\D/g, '')) || 0; LR[+c.dataset.i].amt = v;
@@ -792,10 +799,20 @@ function parseReceipt(t){
   const cat = catFind(store + ' ') || catFind(t) || '기타';
   return { store, amt, date, cat, item: items.length ? items.slice(0, 3).join(', ') + (items.length > 3 ? ' 외 ' + (items.length - 3) + '개' : '') : '' };
 }
+function cartReceipt(t){   // 장보기 영수증: '물건 … 가격' 줄을 하나씩 카드로
+  const num = x => parseInt(String(x).replace(/[^\d]/g, ''), 10) || 0, rows = [];
+  t.split(/\n+/).map(x => x.trim()).forEach(l => { const m = l.match(/^([가-힣A-Za-z][가-힣A-Za-z0-9()\s.]{0,22}?)\s+(?:\d+\s+)?(\d{1,3}(?:[,.]\d{3})+|\d{3,7})$/);
+    if (!m || /(합\s*계|총\s*액|결\s*제|받을|부가세|과세|면세|공급가|할인|포인트|거스름|현금|카드|승인|번호|사업자|전화)/.test(m[1])) return; const v = num(m[2]); if (v >= 100 && v < 1e6) rows.push({ cat: '기타', sub: m[1].trim().slice(0, 20), item: '', amt: v, memo: '' }); });
+  return rows; }
+let RCART = false;
 window.onReceiptBusy = () => toast('영수증 글자를 읽고 있어요…');
 window.onReceipt = t => {
   if (t === '') return;   // 그냥 닫음
   if (!t || !t.trim()){ toast('글자를 못 읽었어요. 밝은 곳에서 영수증을 펴고 다시 찍어 주세요'); return; }
+  if (RCART){ RCART = false; let rows = cartReceipt(t); if (!rows.length){ const R0 = parseReceipt(t); if (R0.amt) rows = [{ cat: '기타', sub: R0.store || '영수증', item: '', amt: R0.amt, memo: '' }]; }
+    if (!rows.length){ toast('물건과 가격을 못 찾았어요. 밝은 곳에서 다시 찍어 주세요'); return; }
+    mode = 'cart'; APP = null; DELS = new Set(); REN = {}; FROZ = []; EDITING = false; TMPID = null; TSRC = 'receipt'; LR = rows; LD = null;
+    $('lText').value = '영수증 · ' + rows.length + '개'; $('lSheet').classList.add('on'); lMode(true); lPaint(); return; }
   const R = parseReceipt(t);
   mode = 'spend'; APP = null; DELS = new Set(); REN = {}; FROZ = []; EDITING = false; TMPID = null; TSRC = 'receipt';
   LR = [{ cat: R.cat, sub: R.store || '영수증', item: R.item, amt: R.amt, memo: '영수증' }]; LD = R.date;
@@ -820,7 +837,11 @@ async function aiReceipt(t, R){
   lMode(true); lPaint();
   if (!r.amt) toast('합계를 못 찾았어요. 금액 칸에 넣어 주세요');
 }
-$('rcBtn').onclick = () => { if (window.Android && Android.receipt) Android.receipt(); else toast('영수증은 폰 앱에서 찍을 수 있어요'); };
+$('cRc').onclick = () => { if (window.Android && Android.receipt){ RCART = true; Android.receipt(); } else toast('영수증은 폰 앱에서 찍을 수 있어요'); };
+$('rcBtn').onclick = () => { RCART = false;  if (window.Android && Android.receipt) Android.receipt(); else toast('영수증은 폰 앱에서 찍을 수 있어요'); };
+let tmpAfter = false;   // 녹음 중 임시저장: 들은 걸 마무리하고 바로 임시보관함으로
+$('lTmpRec').onclick = () => { if (!$('lText').value.trim() && !LR.length){ toast('넣을 항목이 없어요'); return; } tmpAfter = true; if (window.Android && Android.done) Android.done(); else window.onVoice(null); };
+$('lRestart').onclick = () => { const has = LR.length || $('lText').value.trim(); if (has && !confirm('지금까지 말한 걸 지우고 처음부터 다시 말할까요?')) return; if (window.Android && Android.cancel) Android.cancel(); try { localStorage.removeItem('ss.draft'); } catch (e) {} setTimeout(() => listen(mode), 250); };   // 녹음 중 처음부터 다시
 $('lRetry').onclick = () => { if (LR.length && !confirm('정리한 카드를 지우고 처음부터 다시 말할까요?')) return; try { localStorage.removeItem('ss.draft'); } catch (e) {} listen(mode); };
 // 키보드로 고치기: 듣는 중이면 멈추고, 글자 칸에 커서를 놓아 키보드를 띄워요
 let keyAfter = false;
