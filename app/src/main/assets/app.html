@@ -177,6 +177,7 @@ button{font-family:inherit;cursor:pointer}
 .lc .recd{flex:none;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#F87171;white-space:nowrap}.lc .recd i{width:9px;height:9px;border-radius:5px;background:#EF4444;display:block}
 #lSheet.kb #lRec,#lSheet.kb #lTxtW,#lSheet.kb #lTop,#lSheet.kb #lBtnsA,#lSheet.kb #lRestartW,#lSheet.kb #lBtnsB{display:none !important}
 #lSheet.gd #lText{height:104px !important}
+.okNow{flex:none;height:30px;padding:0 12px;border:1.5px solid #22C55E;border-radius:15px;background:transparent;color:#22C55E;font-size:14px;font-weight:700;font-family:inherit}
 .ll{display:flex;align-items:flex-start;gap:8px;padding:4px 0;border-bottom:1px solid #2E323B}.ll:last-child{border-bottom:0}.ll span{flex:1;font-size:19px;line-height:1.45;font-weight:500;color:#fff;word-break:keep-all}.ll button{flex:none;width:28px;height:28px;margin-top:1px;border:0;border-radius:14px;background:#3A3F4A;color:#C9CDD5;font-size:13px}#lSheet.gd #lWave{height:30px !important}
 #lSheet.many #lClock{font-size:26px !important}#lSheet.many #lWave{height:36px !important}#lSheet.many #lText{height:120px !important}
 .fabs{position:fixed;left:14px;right:14px;bottom:76px;display:flex;gap:10px;z-index:10}
@@ -707,7 +708,7 @@ function lPaint(){
         + (mode === 'cart' ? '</div>' : '') + (mode === 'cart' ? '' : `<div class="r3"><input class="mmo" value="${esc(r.memo || '')}" placeholder="메모 (예: 친구랑 반반)"><button class="mm" aria-label="메모 말하기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></div>`); }
     const fx = r.amt && !PREV[i] ? ' fix' : '', live = !lRev && miss && i === LR.length - 1 ? ' live' : '';
     return `<div class="lc${i >= lN ? ' nw' : ''}${miss && !live ? ' miss' : ''}${fx}${live}" data-i="${i}"><button class="del" aria-label="이 카드 지우기">✕</button>${mode === 'cart' ? '' : `<span class="ch" style="${chipCss(c)}">${esc(c[0])}</span>`}<span class="nm ed">${esc(r.sub || c[0])}<i class="pen" aria-hidden="true">✎</i>${r.item ? ` <span style="color:#9AA0AB;font-weight:500">· ${esc(r.item)}</span>` : ''}${r.memo ? `<small style="display:block;font-size:12px;color:#9AA0AB;font-weight:400">${esc(r.memo)}</small>` : ''}</span>`
-      + (live ? `<b style="font-size:14px;color:#F2683A;font-weight:600">금액을 말해 주세요…</b>` : `<b style="font-size:17px;color:${miss ? '#F87171' : '#fff'}">${miss ? '금액?' : won(r.amt)}</b>`) + (miss ? '' : (r._done !== false || QUIET || PAUSED || PAUSING || (APP && APP.rows.includes(r)) ? OK : '<span class="recd"><i class="blink"></i>듣는 중</span>')) + '</div>'; }).join('');
+      + (live ? `<b style="font-size:14px;color:#F2683A;font-weight:600">금액을 말해 주세요…</b>` : `<b style="font-size:17px;color:${miss ? '#F87171' : '#fff'}">${miss ? '금액?' : won(r.amt)}</b>`) + (miss ? '' : (r._done !== false || QUIET || PAUSED || PAUSING || (APP && APP.rows.includes(r)) ? OK : '<button class="okNow" aria-label="이 항목 완료">완료</button>')) + '</div>'; }).join('');
   PREV = LR.map(r => r.amt || 0); lN = LR.length; if (lRev && mode !== 'cart' && !APP) save('ss.draft', { rows: LR, text: $('lText').value, date: LD, at: Date.now() });   // 저장 전 카드는 따로 보관
   const tot = LR.reduce((s, r) => s + (r.amt || 0), 0);
   $('lCnt').textContent = LR.length ? LR.length + '개' : ''; $('lSum').textContent = LR.length ? won(tot) : '';
@@ -768,6 +769,7 @@ $('lCards').addEventListener('change', e => { if (e.target.classList.contains('n
   lMode(true); save('ss.draft', { rows: LR, text: $('lText').value, date: LD, at: Date.now() }); });
 $('lCards').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('amt')){ e.preventDefault(); e.target.blur(); setTimeout(() => { const nx = [...$('lCards').querySelectorAll('.lc')].find(x => !LR[+x.dataset.i].amt); const a = nx && nx.querySelector('.amt'); if (a) a.focus(); }, 30); } });
 $('lCards').addEventListener('click', e => {
+  if (e.target.closest('.okNow')){ QUIET = true; clearTimeout(quietT); lPaint(); return; }   // 말 다 했으면 사용자가 완료 → ✓
   if (e.target.closest('.gHide')){ GOPEN = false; try { localStorage.setItem('ss.guide', 'closed'); } catch (x) {} lPaint(); return; }
   if (e.target.closest('.gTog')){ GOPEN = !GOPEN; if (GOPEN) try { localStorage.setItem('ss.guide', 'open'); } catch (x) {} lPaint(); return; }
   if (e.target.closest('#lAppend')){ listen(mode, true); return; }
@@ -919,7 +921,10 @@ $('lCancel').onclick = () => { if ((PAUSED || PAUSING) && LR.length && !confirm(
 $('micBtn').onclick = () => { if (cur !== 'sCart'){ const d = load('ss.draft', null); if (d && d.rows && d.rows.length && Date.now() - (d.at || 0) < 6 * 3600e3){ mode = 'spend'; $('lText').value = d.text || ''; LR = d.rows; LD = d.date || null; $('lSheet').classList.add('on'); toast('저장 안 한 카드에 이어서 들을게요'); listen('spend', true); return; } }   // 저장 안 한 카드가 있으면 그 뒤에 이어서 녹음
   try { localStorage.removeItem('ss.draft'); } catch (e) {} listen(cur === 'sCart' ? 'cart' : 'spend'); };
 let QUIET = false, quietT = null;   // 말이 1.2초 멈추면 마지막 항목도 끝난 걸로 (듣는 중 → 체크)
-window.onVoicePartial = t => { if (PAUSED || PAUSING) return; QUIET = false; clearTimeout(quietT); quietT = setTimeout(() => { QUIET = true; if (lOn() && !lRev) lPaint(); }, 1200); if (memoIdx >= 0){ const x = $('lCards').querySelectorAll('.mmo')[memoIdx]; if (x && t) x.value = t; return; } if (amtIdx >= 0 || lRev) return; if (!(t || '').trim() && $('lText').value.trim()) return; /* 끊겨도 글자는 그대로 */ HEARD = merge(HEARD, t); t = HEARD; if (APP){ $('lText').value = APP.text + (t ? ' / ' + t : ''); LR = APP.rows.concat(lParse(t).filter(keep)); if (!LD) LD = APP.date; lPaint(); return; } $('lText').value = t || ''; LR = lParse(t).filter(keep); lPaint(); };
+let LASTP = '';
+window.onVoicePartial = t => { if (PAUSED || PAUSING) return;
+  const tt = (t || '').trim(); if (tt && tt !== LASTP){ LASTP = tt; QUIET = false; clearTimeout(quietT); quietT = setTimeout(() => { QUIET = true; if (lOn() && !lRev) lPaint(); }, 1200); }   // 새 글자가 들어올 때만 '듣는 중' (빈 신호·같은 글자가 반복돼도 1.2초 뒤엔 ✓)
+  if (memoIdx >= 0){ const x = $('lCards').querySelectorAll('.mmo')[memoIdx]; if (x && t) x.value = t; return; } if (amtIdx >= 0 || lRev) return; if (!(t || '').trim() && $('lText').value.trim()) return; /* 끊겨도 글자는 그대로 */ HEARD = merge(HEARD, t); t = HEARD; if (APP){ $('lText').value = APP.text + (t ? ' / ' + t : ''); LR = APP.rows.concat(lParse(t).filter(keep)); if (!LD) LD = APP.date; lPaint(); return; } $('lText').value = t || ''; LR = lParse(t).filter(keep); lPaint(); };
 window.onVoiceState = st => { if (st === 'off' && !PAUSED && !PAUSING && amtIdx < 0 && memoIdx < 0 && !lRev && !APP && !$('lText').value.trim()) $('lSheet').classList.remove('on'); };
 window.onVoiceLevel = v => { const n = Math.max(0, Math.min(1, (v + 1) / 10)); if (n > lvl) lvl = n; };
 $('typeBtn').onclick = () => { mode = cur === 'sCart' ? 'cart' : 'spend'; $('tIn').placeholder = mode === 'cart' ? '우유 3천원 계란 6900원' : '스타벅스 5천원, 택시 12000원'; $('tIn').value = ''; $('tSheet').classList.add('on'); setTimeout(() => $('tIn').focus(), 50); };
