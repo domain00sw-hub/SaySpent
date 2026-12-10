@@ -87,7 +87,8 @@ button{font-family:inherit;cursor:pointer}
 @keyframes bk{50%{opacity:.15}}.blink{animation:bk 1s steps(1) infinite}
 @keyframes zin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}.zin{animation:zin .35s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.rw{display:grid;grid-template-columns:1.15fr 1.3fr 1fr 36px;gap:6px;align-items:center}
+.cs{flex:none;height:38px;max-width:46%;border:0;border-radius:19px;padding:0 10px;font-size:13.5px;font-weight:700;font-family:inherit;background:var(--soft);color:var(--fg)}
+.rw{display:grid;grid-template-columns:1.7fr 1fr 36px;gap:6px;align-items:center}
 .rw select,.rw input{height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px;font-size:15px;font-family:inherit;background:var(--card);color:var(--fg);width:100%;min-width:0}
 .rw button{width:36px;height:36px;border:0;border-radius:18px;background:var(--bg);color:var(--mut2);font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -262,7 +263,7 @@ button{font-family:inherit;cursor:pointer}
 <div class="sheet" id="sheet"><div class="card">
   <div style="font-size:13px;color:var(--mut);font-weight:700" id="shHead">이렇게 정리했어요</div>
   <div class="said" id="said"></div>
-  <div style="display:grid;grid-template-columns:1.15fr 1.3fr 1fr 36px;gap:6px;font-size:12.5px;color:var(--mut);padding:0 2px"><span>대항목</span><span>소항목</span><span>금액 (원)</span><span></span></div>
+  <div style="display:grid;grid-template-columns:1.7fr 1fr 36px;gap:6px;font-size:12.5px;color:var(--mut);padding:0 2px"><span>이름</span><span>금액 (원)</span><span></span></div>
   <div id="rows" style="display:flex;flex-direction:column;gap:6px"></div>
   <button id="rowAdd" style="height:40px;border:1.5px dashed var(--line2);border-radius:12px;background:var(--card);color:var(--mut);font-size:14px">＋ 줄 추가</button>
   <div class="row2">
@@ -539,7 +540,7 @@ function fitText(root, n){ if (!root.clientWidth || !root.clientHeight){ if ((n 
   if (ex.length){ let f = 18; ex.forEach(el => { f = Math.min(f, shrink(el, f)); }); ex.forEach(el => el.style.fontSize = f + 'px'); }   // 예시 줄은 모두 같은 크기로
   const z = root.clientHeight / root.scrollHeight; if (z < 1) g.style.zoom = Math.max(0.55, z - 0.03); }   // 화면이 낮으면 안내 전체를 줄여서 스크롤 없이
 if (window.ResizeObserver) new ResizeObserver(() => { const el = $('lCards'); if (el.querySelector('.guide')) fitText(el); }).observe($('lCards'));
-function rowHtml(r){ return `<div class="rg" style="display:flex;flex-direction:column;gap:4px;padding-bottom:6px;border-bottom:1px solid var(--soft)"><div class="rw"><select>${catOpts(r.cat || '기타')}</select><input class="sb" value="${esc(r.sub || '')}" placeholder="스타벅스"><input class="am" inputmode="numeric" value="${r.amt ? Math.round(r.amt) : ''}" placeholder="0"><button aria-label="이 줄 빼기">✕</button></div><input class="mm" value="${esc(r.memo || '')}" placeholder="메모 (예: 친구랑 반반)" style="height:38px;border:1.5px solid var(--soft);border-radius:10px;padding:0 10px;font-size:14px;font-family:inherit;color:var(--fg)"></div>`; }
+function rowHtml(r){ return `<div class="rg" style="display:flex;flex-direction:column;gap:4px;padding-bottom:6px;border-bottom:1px solid var(--soft)"><div class="rw"><input class="sb" value="${esc(r.sub || '')}" placeholder="스타벅스"><input class="am" inputmode="numeric" value="${r.amt ? Math.round(r.amt) : ''}" placeholder="0"><button aria-label="이 줄 빼기">✕</button></div><div style="display:flex;gap:6px;align-items:center"><select class="cs" aria-label="대항목 (자동 분류, 눌러서 바꾸기)">${catOpts(r.cat || '기타')}</select><input class="mm" value="${esc(r.memo || '')}" placeholder="메모 (예: 친구랑 반반)" style="flex:1;min-width:0;height:38px;border:1.5px solid var(--soft);border-radius:10px;padding:0 10px;font-size:14px;font-family:inherit;color:var(--fg)"></div></div>`; }   // 이름·금액만 넣으면 대항목은 자동 (작은 칩을 눌러 바꿀 수 있음)
 function sumRows(){ let t = 0; $('rows').querySelectorAll('.am').forEach(i => t += parseInt(i.value.replace(/\D/g, '')) || 0); $('fSum').value = won(t); }
 $('rows').addEventListener('input', e => { sumRows(); if (!e.target.classList.contains('sb')) return;   // 키보드로 이름을 넣으면 대항목도 자동으로 (직접 고른 건 그대로)
   const sel = e.target.closest('.rg').querySelector('select'); if (sel.dataset.man) return; const c = catFind(e.target.value + ' '); if (c) sel.value = c; else if (!e.target.value.trim()) sel.value = '기타'; });
@@ -551,7 +552,7 @@ $('rowAdd').onclick = () => { $('rows').insertAdjacentHTML('beforeend', rowHtml(
 function openSheet(r, speakBack){
   draft = r; editId = r.id || null;
   const rows = r.rows || [{ cat: r.cat, sub: r.name, amt: r.amt, memo: r.memo }];
-  $('shHead').textContent = editId ? '기록 고치기' : r.manual ? '직접 추가 · 대항목·이름·금액을 넣고 저장' : '이렇게 정리했어요 · 맞으면 저장';
+  $('shHead').textContent = editId ? '기록 고치기' : r.manual ? '직접 추가 · 이름·금액만 넣으면 대항목은 음성AI가 자동 분류해요' : '이렇게 정리했어요 · 맞으면 저장';
   $('said').style.display = r.text ? '' : 'none'; $('said').textContent = r.text ? '“' + r.text + '”' : '';
   $('rows').innerHTML = rows.map(rowHtml).join(''); $('rowAdd').style.display = editId ? 'none' : '';
   $('fDate').value = r.date || sel; sumRows();
