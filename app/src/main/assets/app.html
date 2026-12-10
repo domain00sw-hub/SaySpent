@@ -507,9 +507,9 @@ function guideHtml(){
   const cart = mode === 'cart';
   const title = cart ? '담은 물건과 가격을 말해주세요.' : '오늘 이용한 업소와 금액, 구매한 물건과 가격을 말해주세요.';
   const body = cart ? row('물건', ['라면 3천원, 생수 2천원, 우유 3천원', '휴지 9천원, 세제 8천원, 계란 7천원'])
-    : row('음식점', ['한식 3만원, 일식 3만원, 중식 4만원', '횟집 7만원, 분식 1만원, 치킨 2만원']) + hr
+    : row('음식점', ['한식 3만원, 일식 3만원, 중국집 4만원', '횟집 7만원, 분식 1만원, 치킨집 2만원']) + hr
       + row('물건', ['라면 3천원, 생수 2천원, 우유 3천원', '휴지 9천원, 세제 8천원, 담배 4천5백원']) + hr
-      + row('쇼핑몰', ['쿠팡 5만원, 11번가 2만원, 컬리 3만원', '무신사 8만원, 알리 1만원, 테무 9천원'])
+      + row('쇼핑몰', ['쿠팡 5만원, 컬리 3만원, 테무 9천원', '네이버쇼핑 4만원, 지마켓 3만원, 11번가 2만원'])
       + '<div style="font-size:13px;color:#9AA1AE;margin:8px 0 0 54px">쇼핑몰은 합계만 말해도 돼요</div>';
   const btn = 'background:none;border:0;font-family:inherit;padding:6px 2px;font-size:14px;color:#9AA1AE';
   return `<div class="guide" style="padding:2px 2px 6px;min-width:0;width:100%;overflow:hidden;flex:none">
