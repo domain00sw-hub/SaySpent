@@ -152,10 +152,10 @@ button{font-family:inherit;cursor:pointer}
 #lOk.ready{animation:rdy 1.2s ease-in-out infinite}
 @keyframes rdy{50%{box-shadow:0 0 0 8px #F2683A44}}
 .lc.focus{border-color:#F2683A !important}
-.rc{display:flex;flex-direction:column;align-items:center;gap:7px;width:84px}
+.rc{display:flex;flex-direction:column;align-items:center;gap:5px;width:72px}
 .rc small{color:#C9CDD5;font-size:12.5px;white-space:nowrap}
-.rc button{width:58px;height:58px;border-radius:29px;border:0;background:#2E323B;display:flex;align-items:center;justify-content:center;margin-top:13px}
-.rc button.big{width:84px;height:84px;border-radius:42px;margin-top:0;background:#E53935;border:5px solid #fff;box-shadow:0 4px 18px #0006}
+.rc button{width:48px;height:48px;border-radius:24px;border:0;background:#2E323B;display:flex;align-items:center;justify-content:center;margin-top:10px}
+.rc button.big{width:68px;height:68px;border-radius:34px;margin-top:0;background:#E53935;border:4px solid #fff;box-shadow:0 4px 18px #0006}
 .rc button.big.paused{background:#2E323B;border-color:#E53935}
 .lc .del{flex:none;width:26px;height:26px;border:0;border-radius:13px;background:#3A3F4A;color:#C9CDD5;font-size:12px;display:flex;align-items:center;justify-content:center;margin-left:-4px}
 .it .del{flex:none;width:28px;height:28px;border:0;border-radius:14px;background:var(--soft);color:var(--mut2);font-size:13px;display:flex;align-items:center;justify-content:center;margin-left:-4px}
@@ -176,7 +176,7 @@ button{font-family:inherit;cursor:pointer}
 .lc .nmx{flex:1 1 0;width:0;min-width:0;height:40px;border:1.5px solid #F2683A !important;border-radius:10px;background:#2E323B !important;color:#fff;font-size:16px;font-weight:600;text-align:left;padding:0 10px}
 .lc .recd{flex:none;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#F87171;white-space:nowrap}.lc .recd i{width:9px;height:9px;border-radius:5px;background:#EF4444;display:block}
 #lSheet.kb #lRec,#lSheet.kb #lTxtW,#lSheet.kb #lTop,#lSheet.kb #lBtnsA,#lSheet.kb #lBtnsB{display:none !important}
-#lSheet.many #lClock{font-size:34px !important}#lSheet.many #lWave{height:44px !important}#lSheet.many #lText{height:104px !important}
+#lSheet.many #lClock{font-size:32px !important}#lSheet.many #lWave{height:36px !important}#lSheet.many #lText{height:120px !important}
 .fabs{position:fixed;left:14px;right:14px;bottom:76px;display:flex;gap:10px;z-index:10}
 .fabs .fab{position:static;flex:1.35;justify-content:center;padding:0 12px}
 .fabs .rc2{flex:1;background:var(--card);color:#F2683A;border:1.5px solid #F2683A;box-shadow:0 6px 18px #0003}
@@ -269,17 +269,17 @@ button{font-family:inherit;cursor:pointer}
 </div></div>
 
 <!-- 듣는 중 (완료를 누를 때까지) → 들은 글자 확인·키보드로 고치기 -->
-<div class="sheet" id="lSheet" style="background:#15171C;align-items:stretch"><div style="flex:1;display:flex;flex-direction:column;padding:24px 18px 22px;gap:14px;color:#fff;min-height:0">
+<div class="sheet" id="lSheet" style="background:#15171C;align-items:stretch"><div style="flex:1;display:flex;flex-direction:column;padding:24px 18px 22px;gap:14px;color:#fff;min-height:0;min-width:0">
   <div id="lRec" style="display:none;flex-direction:column;align-items:center;gap:6px;flex:none">
-    <div id="lClock" style="font-size:54px;font-weight:300;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1.1"><span style="color:#4B5160">00:0</span>0.0</div>
+    <div id="lClock" style="font-size:40px;font-weight:300;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1.1"><span style="color:#4B5160">00:0</span>0.0</div>
     <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700"><span class="blink" style="width:10px;height:10px;border-radius:5px;background:#EF4444"></span><span id="lRecT">음성 녹음 중</span></div>
-    <canvas id="lWave" style="width:100%;height:96px;margin-top:4px"></canvas>
+    <canvas id="lWave" style="width:100%;height:54px;margin-top:2px"></canvas>
   </div>
   <div id="lTop" style="display:flex;align-items:center;gap:14px">
     <div id="lDot" style="flex:none;width:58px;height:58px;border-radius:29px;background:#F2683A;display:flex;align-items:center;justify-content:center;transition:box-shadow .12s"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
     <div style="flex:1;min-width:0"><div style="font-size:17px;font-weight:700" id="lHead">뭘 얼마 썼는지 말하세요</div><div style="font-size:15px;color:var(--mut2);margin-top:4px;line-height:1.5" id="lHint">한 번에 여러 개 말해도 돼요</div></div>
   </div>
-  <div id="lTxtW" style="position:relative;flex:none"><textarea id="lText" readonly placeholder="말하면 여기에 글자가 바로 나와요" style="width:100%;height:132px;display:block;background:#22252C;color:#fff;border:0;border-radius:14px;padding:12px 14px 30px;font-size:19px;line-height:1.5;font-weight:500;word-break:keep-all;font-family:inherit;resize:none;outline:none"></textarea><button id="lKey" style="position:absolute;right:8px;bottom:8px;height:30px;padding:0 12px;border:0;border-radius:15px;background:#3A3F4A;color:#fff;font-size:13px;font-weight:600;font-family:inherit">⌨ 글자 고치기</button></div>
+  <div id="lTxtW" style="position:relative;flex:none"><textarea id="lText" readonly placeholder="말하면 여기에 글자가 바로 나와요" style="width:100%;height:160px;display:block;background:#22252C;color:#fff;border:0;border-radius:14px;padding:12px 14px 30px;font-size:19px;line-height:1.5;font-weight:500;word-break:keep-all;font-family:inherit;resize:none;outline:none"></textarea><button id="lKey" style="position:absolute;right:8px;bottom:8px;height:30px;padding:0 12px;border:0;border-radius:15px;background:#3A3F4A;color:#fff;font-size:13px;font-weight:600;font-family:inherit">⌨ 글자 고치기</button></div>
   <div id="lCards" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div>
   <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px"><span style="color:#9AA0AB;font-size:14px" id="lCnt"></span><b style="font-size:22px" id="lSum"></b></div>
   <div id="lBtnsA" style="display:flex;align-items:flex-start;justify-content:space-between;padding:4px 22px 0">
@@ -497,8 +497,9 @@ $('dayList').addEventListener('click', e => { const dl = e.target.closest('.del'
 let draft = null;
 const catOpts = cur => CATS.map(c => `<option${c[0] === cur ? ' selected' : ''}>${c[0]}</option>`).join('');
 // 말하기 안내 (빈 화면) — 글씨 크게, 예시 자세히
-// 말하기 안내 (빈 화면) — 제목 고정 + 예시 열기·닫기·다시 안 보기 (예시를 닫으면 다음에도 닫힌 채로)
-let GOPEN = (() => { try { return localStorage.getItem('ss.guide') !== 'closed'; } catch (e) { return true; } })();
+// 말하기 안내 (빈 화면) — 제목 고정 + 예시: 닫기(이번만) · 다시 안 보기(계속 접힘) · 예시 보기(다시 펼침)
+const GSAVED = () => { try { return localStorage.getItem('ss.guide') !== 'closed'; } catch (e) { return true; } };
+let GOPEN = GSAVED();
 function guideHtml(){
   const fit = 'class="fit" style="white-space:nowrap;overflow:hidden"';
   const row = (k, lines) => `<div style="display:flex;gap:8px;align-items:baseline;min-width:0"><span style="font-size:14px;color:#F2683A;font-weight:700;flex:none;width:46px">${k}</span><div style="font-size:16px;color:#E7EAF0;line-height:1.65;min-width:0;flex:1">${lines.map(l => `<div ${fit}>${l}</div>`).join('')}</div></div>`;
@@ -700,7 +701,7 @@ function merge(prev, cur){ prev = (prev || '').trim(); cur = (cur || '').trim();
   if (prev.slice(0, 2) === cur.slice(0, 2)) return cur; // 같은 말을 고쳐서 다시 들은 것
   return prev + ' ' + cur; }
 const sig = r => (r.sub || '') + '|' + (r.amt || 0), keep = r => { if (r.sub && REN[r.sub]){ r.sub = REN[r.sub]; const c = catFind(r.sub + ' '); if (c) r.cat = c; } return !DELS.has(sig(r)); };   // 이어서 말하기: 앞에서 정리한 카드·글자
-function listen(m, append, resume){ mode = m; amtIdx = -1; HEARD = ''; PAUSED = false; PAUSING = false; if (!append){ DELS = new Set(); REN = {}; DLINES = new Set(); TMPID = null; TSRC = 'voice'; } EDITING = false; FROZ = [];
+function listen(m, append, resume){ mode = m; if (!append) GOPEN = GSAVED(); amtIdx = -1; HEARD = ''; PAUSED = false; PAUSING = false; if (!append){ DELS = new Set(); REN = {}; DLINES = new Set(); TMPID = null; TSRC = 'voice'; } EDITING = false; FROZ = [];
   APP = append ? { rows: LR.slice(), text: $('lText').value.trim(), date: LD } : null;
   lN = append ? LR.length : 0; $('lText').value = append ? APP.text : ''; if (!append){ LR = []; LD = null; } lMode(false, resume); pauseUi(); lPaint();
   if (window.Android && Android.listen){ $('lSheet').classList.add('on'); if (Android.hush) Android.hush(); Android.listen('ko-KR'); }
@@ -743,7 +744,8 @@ $('lCards').addEventListener('change', e => { if (e.target.classList.contains('n
   lMode(true); save('ss.draft', { rows: LR, text: $('lText').value, date: LD, at: Date.now() }); });
 $('lCards').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('amt')){ e.preventDefault(); e.target.blur(); setTimeout(() => { const nx = [...$('lCards').querySelectorAll('.lc')].find(x => !LR[+x.dataset.i].amt); const a = nx && nx.querySelector('.amt'); if (a) a.focus(); }, 30); } });
 $('lCards').addEventListener('click', e => {
-  if (e.target.closest('.gTog') || e.target.closest('.gHide')){ GOPEN = !GOPEN && !e.target.closest('.gHide'); try { localStorage.setItem('ss.guide', GOPEN ? 'open' : 'closed'); } catch (x) {} lPaint(); return; }
+  if (e.target.closest('.gHide')){ GOPEN = false; try { localStorage.setItem('ss.guide', 'closed'); } catch (x) {} lPaint(); return; }
+  if (e.target.closest('.gTog')){ GOPEN = !GOPEN; if (GOPEN) try { localStorage.setItem('ss.guide', 'open'); } catch (x) {} lPaint(); return; }
   if (e.target.closest('#lAppend')){ listen(mode, true); return; }
   if (e.target.closest('.del')){ const c = e.target.closest('.lc'); const r = LR[+c.dataset.i]; if (r){ DELS.add(sig(r)); if (r._line && LR.filter(y => y._line === r._line).length === 1){ DLINES.add(r._line); $('lText').value = $('lText').value; } LR.splice(+c.dataset.i, 1); if (APP) APP.rows = APP.rows.filter(x => x !== r); lPaint(); } return; }
   if (e.target.closest('#lAddRow')){ LR.push({ cat: '기타', sub: '', item: '', amt: 0, memo: '' }); lMode(true); lPaint(); const ins = $('lCards').querySelectorAll('.nmi'); const x = ins[ins.length - 1]; if (x) x.focus(); return; }
