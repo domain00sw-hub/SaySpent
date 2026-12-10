@@ -526,8 +526,13 @@ function guideHtml(){
       <div style="display:flex;justify-content:flex-end;margin-top:4px"><button class="gHide" style="${btn};font-size:13px">다시 안 보기</button></div></div>`
     : `<div style="text-align:center;margin-top:8px"><button class="gTog" style="${btn};font-size:15px">예시 보기 ▼</button></div>`}</div>`;
 }
-function fitText(root, n){ if (!root.clientWidth){ if ((n || 0) < 20) setTimeout(() => fitText(root, (n || 0) + 1), 60); return; } root.querySelectorAll('.fit').forEach(el => { el.style.fontSize = ''; let f = parseFloat(getComputedStyle(el).fontSize); while (el.scrollWidth > el.clientWidth + 1 && f > 11){ f -= 0.5; el.style.fontSize = f + 'px'; } });
-  const g = root.querySelector('.guide'); if (g){ g.style.zoom = ''; const z = root.clientHeight / root.scrollHeight; if (z < 1) g.style.zoom = Math.max(0.6, z - 0.04); } }   // 화면이 낮으면 안내 전체를 살짝 줄여서 스크롤 없이
+function fitText(root, n){ if (!root.clientWidth || !root.clientHeight){ if ((n || 0) < 30) setTimeout(() => fitText(root, (n || 0) + 1), 60); return; }
+  const g = root.querySelector('.guide'); if (!g) return; g.style.zoom = '';
+  const els = [...g.querySelectorAll('.fit')], title = els[0], ex = els.slice(1), shrink = (el, f) => { el.style.fontSize = f + 'px'; let x = f; while (el.scrollWidth > el.clientWidth + 1 && x > 10){ x -= 0.5; el.style.fontSize = x + 'px'; } return x; };
+  if (title) shrink(title, 19);
+  if (ex.length){ let f = 16; ex.forEach(el => { f = Math.min(f, shrink(el, f)); }); ex.forEach(el => el.style.fontSize = f + 'px'); }   // 예시 줄은 모두 같은 크기로
+  const z = root.clientHeight / root.scrollHeight; if (z < 1) g.style.zoom = Math.max(0.55, z - 0.03); }   // 화면이 낮으면 안내 전체를 줄여서 스크롤 없이
+if (window.ResizeObserver) new ResizeObserver(() => { const el = $('lCards'); if (el.querySelector('.guide')) fitText(el); }).observe($('lCards'));
 function rowHtml(r){ return `<div class="rg" style="display:flex;flex-direction:column;gap:4px;padding-bottom:6px;border-bottom:1px solid var(--soft)"><div class="rw"><select>${catOpts(r.cat || '기타')}</select><input class="sb" value="${esc(r.sub || '')}" placeholder="스타벅스"><input class="am" inputmode="numeric" value="${r.amt ? Math.round(r.amt) : ''}" placeholder="0"><button aria-label="이 줄 빼기">✕</button></div><input class="mm" value="${esc(r.memo || '')}" placeholder="메모 (예: 친구랑 반반)" style="height:38px;border:1.5px solid var(--soft);border-radius:10px;padding:0 10px;font-size:14px;font-family:inherit;color:var(--fg)"></div>`; }
 function sumRows(){ let t = 0; $('rows').querySelectorAll('.am').forEach(i => t += parseInt(i.value.replace(/\D/g, '')) || 0); $('fSum').value = won(t); }
 $('rows').addEventListener('input', sumRows);
