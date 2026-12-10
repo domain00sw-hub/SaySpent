@@ -152,10 +152,10 @@ button{font-family:inherit;cursor:pointer}
 #lOk.ready{animation:rdy 1.2s ease-in-out infinite}
 @keyframes rdy{50%{box-shadow:0 0 0 8px #F2683A44}}
 .lc.focus{border-color:#F2683A !important}
-.rc{display:flex;flex-direction:column;align-items:center;gap:5px;width:72px}
-.rc small{color:#C9CDD5;font-size:12.5px;white-space:nowrap}
-.rc button{width:48px;height:48px;border-radius:24px;border:0;background:#2E323B;display:flex;align-items:center;justify-content:center;margin-top:10px}
-.rc button.big{width:68px;height:68px;border-radius:34px;margin-top:0;background:#E53935;border:4px solid #fff;box-shadow:0 4px 18px #0006}
+.rc{display:flex;flex-direction:column;align-items:center;gap:4px;width:66px}
+.rc small{color:#C9CDD5;font-size:12px;white-space:nowrap}
+.rc button{width:40px;height:40px;border-radius:20px;border:0;background:#2E323B;display:flex;align-items:center;justify-content:center;margin-top:8px}
+.rc button.big{width:56px;height:56px;border-radius:28px;margin-top:0;background:#E53935;border:3px solid #fff;box-shadow:0 4px 18px #0006}
 .rc button.big.paused{background:#2E323B;border-color:#E53935}
 .lc .del{flex:none;width:26px;height:26px;border:0;border-radius:13px;background:#3A3F4A;color:#C9CDD5;font-size:12px;display:flex;align-items:center;justify-content:center;margin-left:-4px}
 .it .del{flex:none;width:28px;height:28px;border:0;border-radius:14px;background:var(--soft);color:var(--mut2);font-size:13px;display:flex;align-items:center;justify-content:center;margin-left:-4px}
@@ -176,7 +176,8 @@ button{font-family:inherit;cursor:pointer}
 .lc .nmx{flex:1 1 0;width:0;min-width:0;height:40px;border:1.5px solid #F2683A !important;border-radius:10px;background:#2E323B !important;color:#fff;font-size:16px;font-weight:600;text-align:left;padding:0 10px}
 .lc .recd{flex:none;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#F87171;white-space:nowrap}.lc .recd i{width:9px;height:9px;border-radius:5px;background:#EF4444;display:block}
 #lSheet.kb #lRec,#lSheet.kb #lTxtW,#lSheet.kb #lTop,#lSheet.kb #lBtnsA,#lSheet.kb #lRestartW,#lSheet.kb #lBtnsB{display:none !important}
-#lSheet.many #lClock{font-size:32px !important}#lSheet.many #lWave{height:36px !important}#lSheet.many #lText{height:120px !important}
+#lSheet.gd #lText{height:104px !important}#lSheet.gd #lWave{height:30px !important}
+#lSheet.many #lClock{font-size:26px !important}#lSheet.many #lWave{height:36px !important}#lSheet.many #lText{height:120px !important}
 .fabs{position:fixed;left:14px;right:14px;bottom:76px;display:flex;gap:10px;z-index:10}
 .fabs .fab{position:static;flex:1.35;justify-content:center;padding:0 12px}
 .fabs .rc2{flex:1;background:var(--card);color:#F2683A;border:1.5px solid #F2683A;box-shadow:0 6px 18px #0003}
@@ -269,9 +270,9 @@ button{font-family:inherit;cursor:pointer}
 </div></div>
 
 <!-- 듣는 중 (완료를 누를 때까지) → 들은 글자 확인·키보드로 고치기 -->
-<div class="sheet" id="lSheet" style="background:#15171C;align-items:stretch"><div style="flex:1;display:flex;flex-direction:column;padding:24px 18px 22px;gap:14px;color:#fff;min-height:0;min-width:0">
+<div class="sheet" id="lSheet" style="background:#15171C;align-items:stretch"><div style="flex:1;display:flex;flex-direction:column;padding:18px 16px 14px;gap:10px;color:#fff;min-height:0;min-width:0">
   <div id="lRec" style="display:none;flex-direction:column;align-items:center;gap:6px;flex:none">
-    <div id="lClock" style="font-size:40px;font-weight:300;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1.1"><span style="color:#4B5160">00:0</span>0.0</div>
+    <div id="lClock" style="font-size:30px;font-weight:300;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1.1"><span style="color:#4B5160">00:0</span>0.0</div>
     <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700"><span class="blink" style="width:10px;height:10px;border-radius:5px;background:#EF4444"></span><span id="lRecT">음성 녹음 중</span></div>
     <canvas id="lWave" style="width:100%;height:54px;margin-top:2px"></canvas>
   </div>
@@ -283,9 +284,9 @@ button{font-family:inherit;cursor:pointer}
   <div id="lCards" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div>
   <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px"><span style="color:#9AA0AB;font-size:14px" id="lCnt"></span><b style="font-size:22px" id="lSum"></b></div>
   <div id="lBtnsA" style="display:flex;align-items:flex-start;justify-content:space-between;padding:4px 22px 0">
-    <div class="rc"><button id="lCancel" aria-label="취소"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><small>취소</small></div>
+    <div class="rc"><button id="lCancel" aria-label="취소"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><small>취소</small></div>
     <div class="rc"><button id="lPause" class="big" aria-label="일시 중지"><span id="lPauseIc"></span></button><small id="lPauseLb">일시 중지</small></div>
-    <div class="rc"><button id="lDone" aria-label="다 말했어요"><span style="width:20px;height:20px;border-radius:4px;background:#fff"></span></button><small>다 말했어요</small></div>
+    <div class="rc"><button id="lDone" aria-label="다 말했어요"><span style="width:15px;height:15px;border-radius:3px;background:#fff"></span></button><small>다 말했어요</small></div>
   </div>
   <div id="lRestartW" style="display:none;justify-content:space-between;margin-top:-4px;padding:0 8px"><button id="lRestart" style="background:none;border:0;font-family:inherit;color:#9AA1AE;font-size:14px;padding:6px 10px;display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>처음부터 다시 말하기</button><button id="lTmpRec" style="background:none;border:0;font-family:inherit;color:#9AA1AE;font-size:14px;padding:6px 10px;display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h4l2 3h4l2-3h4"/><path d="M5 5h14l1 8v6H4v-6z"/></svg>임시저장</button></div>
   <div class="btns" id="lBtnsB" style="display:none"><button class="btn" id="lRetry" style="background:transparent;color:#fff;border-color:#3A3F4A;white-space:nowrap">처음부터</button><button class="btn" id="lMore" style="background:transparent;color:#fff;border-color:#3A3F4A;white-space:nowrap">임시저장</button><button class="btn pri" id="lOk">저장</button></div>
@@ -503,27 +504,26 @@ const GSAVED = () => { try { return localStorage.getItem('ss.guide') !== 'closed
 let GOPEN = GSAVED();
 function guideHtml(){
   const fit = 'class="fit" style="white-space:nowrap;overflow:hidden"';
-  const row = (k, lines) => `<div style="display:flex;gap:8px;align-items:baseline;min-width:0"><span style="font-size:14px;color:#F2683A;font-weight:700;flex:none;width:${cart ? 62 : 46}px;white-space:nowrap">${k}</span><div style="font-size:16px;color:#E7EAF0;line-height:1.65;min-width:0;flex:1">${lines.map(l => `<div ${fit}>${l}</div>`).join('')}</div></div>`;
-  const hr = '<div style="height:1px;background:#343845;margin:10px 0"></div>';
+  const row = (k, lines) => `<div style="display:flex;gap:8px;align-items:baseline;min-width:0"><span style="font-size:14px;color:#F2683A;font-weight:700;flex:none;width:${cart ? 62 : 46}px;white-space:nowrap">${k}</span><div style="font-size:16px;color:#E7EAF0;line-height:1.5;min-width:0;flex:1">${lines.map(l => `<div ${fit}>${l}</div>`).join('')}</div></div>`;
+  const hr = '<div style="height:1px;background:#343845;margin:7px 0"></div>';
   const cart = mode === 'cart';
   const title = cart ? '담은 물건과 가격을 말해주세요.' : '오늘 이용한 업소와 금액, 구매한 물건과 가격을 말해주세요.';
   const body = cart ? row('채소·과일', ['양파 3천원, 대파 2천원, 사과 1만원', '바나나 4천원, 감자 5천원, 상추 2천원']) + hr
       + row('고기·생선', ['삼겹살 2만원, 닭고기 9천원, 고등어 5천원']) + hr
       + row('먹거리', ['라면 4천원, 우유 3천원, 계란 7천원', '두부 1천5백원, 과자 2천원, 생수 2천원']) + hr
       + row('생활용품', ['휴지 9천원, 세제 8천원, 샴푸 1만원'])
-      + '<div style="font-size:13px;color:#9AA1AE;margin:8px 0 0 70px">말할 때마다 카트에 담기고 합계가 늘어나요</div>'
     : row('음식점', ['고깃집 6만원, 중국집 4만원, 횟집 7만원', '돈까스집 1만원, 치킨집 2만원, 김밥천국 8천원']) + hr
       + row('카페', ['스타벅스 6천원, 투썸 1만원, 메가커피 2천원', '빽다방 3천원, 파리바게뜨 8천원, 설빙 1만원']) + hr
       + row('물건', ['라면 3천원, 생수 2천원, 우유 3천원', '휴지 9천원, 세제 8천원, 계란 7천원']) + hr
-      + row('쇼핑몰', ['네이버쇼핑 4만원, 쿠팡 5만원, 지마켓 3만원'])
-      + '<div style="font-size:13px;color:#9AA1AE;margin:8px 0 0 54px">쇼핑몰은 합계만 말해도 돼요</div>';
+      + row('쇼핑몰', ['네이버쇼핑 4만원, 쿠팡 5만원, 지마켓 3만원']);
+  const hint = cart ? '말할 때마다 합계가 늘어나요' : '쇼핑몰은 합계만 말해도 돼요';
   const btn = 'background:none;border:0;font-family:inherit;padding:6px 2px;font-size:14px;color:#9AA1AE';
   return `<div class="guide" style="padding:2px 2px 6px;min-width:0;width:100%;overflow:hidden;flex:none">
     <div ${fit.replace('style="', 'style="font-size:19px;font-weight:700;color:#E7EAF0;text-align:center;')}>${title}</div>
-    ${GOPEN ? `<div style="background:#232630;border-radius:14px;padding:6px 12px 6px 14px;margin-top:12px;text-align:left;min-width:0;overflow:hidden">
+    ${GOPEN ? `<div style="background:#232630;border-radius:14px;padding:6px 12px 6px 14px;margin-top:8px;text-align:left;min-width:0;overflow:hidden">
       <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center"><b style="font-size:14px;color:#9AA1AE;font-weight:600;justify-self:start">예시</b><span style="font-size:12px;color:#7A808C;white-space:nowrap">${cart ? '장보기는 지출로 저장되지 않아요' : '항목은 음성AI가 자동으로 분류해요'}</span><button class="gTog" style="${btn};justify-self:end">닫기 ▲</button></div>
       ${body}
-      <div style="display:flex;justify-content:flex-end;margin-top:4px"><button class="gHide" style="${btn};font-size:13px">다시 안 보기</button></div></div>`
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 0 ${cart ? 70 : 54}px"><span style="font-size:13px;color:#9AA1AE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${hint}</span><button class="gHide" style="${btn};font-size:13px;flex:none">다시 안 보기</button></div></div>`
     : `<div style="text-align:center;margin-top:8px"><button class="gTog" style="${btn};font-size:15px">예시 보기 ▼</button></div>`}</div>`;
 }
 function fitText(root, n){ if (!root.clientWidth || !root.clientHeight){ if ((n || 0) < 30) setTimeout(() => fitText(root, (n || 0) + 1), 60); return; }
@@ -700,7 +700,7 @@ function lPaint(){
   const tot = LR.reduce((s, r) => s + (r.amt || 0), 0);
   $('lCnt').textContent = LR.length ? LR.length + '개' : ''; $('lSum').textContent = LR.length ? won(tot) : '';
   if (lRev) el.insertAdjacentHTML('beforeend', `<div style="display:flex;gap:8px;margin-top:4px;flex:none"><button id="lAppend" style="display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 0;min-width:0;height:50px;border-radius:14px;background:transparent;font-size:15px;font-weight:700;font-family:inherit;white-space:nowrap;padding:0 8px;line-height:1;border:1.5px dashed #F2683A;color:#F2683A"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>이어서 말하기</span></button><button id="lAddRow" style="display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 0;min-width:0;height:50px;border-radius:14px;background:transparent;font-size:15px;font-weight:700;font-family:inherit;white-space:nowrap;padding:0 8px;line-height:1;border:1.5px dashed #5B6170;color:#E5E7EB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>직접 추가</span></button></div>`);
-  const g = !!el.querySelector('.guide');   // 안내는 고정 (스크롤 없이 맨 위에, 줄마다 글씨를 폭에 맞춰)
+  const g = !!el.querySelector('.guide'); $('lSheet').classList.toggle('gd', g);   // 안내가 보일 때만 글자 칸·파형을 줄여 예시 자리를 확보 (말하기 시작하면 원래 크기)   // 안내는 고정 (스크롤 없이 맨 위에, 줄마다 글씨를 폭에 맞춰)
   el.style.overflowY = g ? 'hidden' : 'auto'; el.scrollTop = g ? 0 : 1e6; if (g) fitText(el);
 }
 let APP = null, HEARD = '';   // HEARD: 이번 녹음에서 들은 글자 (구글이 앞부분을 빼먹어도 지키려고)
