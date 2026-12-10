@@ -504,33 +504,34 @@ const GSAVED = () => { try { return localStorage.getItem('ss.guide') !== 'closed
 let GOPEN = GSAVED();
 function guideHtml(){
   const fit = 'class="fit" style="white-space:nowrap;overflow:hidden"';
-  const row = (k, lines) => `<div style="display:flex;gap:8px;align-items:baseline;min-width:0"><span style="font-size:14px;color:#F2683A;font-weight:700;flex:none;width:${cart ? 62 : 46}px;white-space:nowrap">${k}</span><div style="font-size:16px;color:#E7EAF0;line-height:1.5;min-width:0;flex:1">${lines.map(l => `<div ${fit}>${l}</div>`).join('')}</div></div>`;
+  const row = (k, lines) => `<div style="display:flex;gap:8px;align-items:baseline;min-width:0"><span style="font-size:15px;color:#F2683A;font-weight:700;flex:none;width:${cart ? 68 : 52}px;white-space:nowrap">${k}</span><div style="font-size:18px;color:#E7EAF0;line-height:1.5;min-width:0;flex:1">${lines.map(l => `<div ${fit}>${l}</div>`).join('')}</div></div>`;
   const hr = '<div style="height:1px;background:#343845;margin:7px 0"></div>';
   const cart = mode === 'cart';
-  const title = cart ? '담은 물건과 가격을 말해주세요.' : '오늘 이용한 업소와 금액, 구매한 물건과 가격을 말해주세요.';
+  const title = cart ? '담은 물건과 가격을 말해주세요.' : '방문한 <b style="color:#FF8A5C;font-weight:800">장소</b>와 <b style="color:#FF8A5C;font-weight:800">가격</b>, 구매한 <b style="color:#FF8A5C;font-weight:800">제품</b>과 <b style="color:#FF8A5C;font-weight:800">가격</b>을 말해주세요.';
   const body = cart ? row('채소·과일', ['양파 3천원, 대파 2천원, 사과 1만원', '바나나 4천원, 감자 5천원, 상추 2천원']) + hr
       + row('고기·생선', ['삼겹살 2만원, 닭고기 9천원, 고등어 5천원']) + hr
       + row('먹거리', ['라면 4천원, 우유 3천원, 계란 7천원', '두부 1천5백원, 과자 2천원, 생수 2천원']) + hr
       + row('생활용품', ['휴지 9천원, 세제 8천원, 샴푸 1만원'])
-    : row('음식점', ['고깃집 6만원, 중국집 4만원, 횟집 7만원', '돈까스집 1만원, 치킨집 2만원, 김밥천국 8천원']) + hr
-      + row('카페', ['스타벅스 6천원, 투썸 1만원, 메가커피 2천원', '빽다방 3천원, 파리바게뜨 8천원, 설빙 1만원']) + hr
-      + row('물건', ['라면 3천원, 생수 2천원, 우유 3천원', '휴지 9천원, 세제 8천원, 계란 7천원']) + hr
-      + row('쇼핑몰', ['네이버쇼핑 4만원, 쿠팡 5만원, 지마켓 3만원']);
+    : row('음식점', ['고깃집 6만원, 중국집 4만원, 횟집 7만원']) + hr
+      + row('카페', ['스타벅스 6천원, 메가커피 2천원']) + hr
+      + row('물건', ['라면 3천원, 휴지 9천원']) + hr
+      + row('생활', ['편의점 1만원, 택시비 1만원, 주유 5만원']) + hr
+      + row('쇼핑몰', ['네이버쇼핑 4만원, 쿠팡 5만원']);
   const hint = cart ? '말할 때마다 합계가 늘어나요' : '쇼핑몰은 합계만 말해도 돼요';
   const btn = 'background:none;border:0;font-family:inherit;padding:6px 2px;font-size:14px;color:#9AA1AE';
   return `<div class="guide" style="padding:2px 2px 6px;min-width:0;width:100%;overflow:hidden;flex:none">
-    <div ${fit.replace('style="', 'style="font-size:19px;font-weight:700;color:#E7EAF0;text-align:center;')}>${title}</div>
-    ${GOPEN ? `<div style="background:#232630;border-radius:14px;padding:6px 12px 6px 14px;margin-top:8px;text-align:left;min-width:0;overflow:hidden">
+    <div ${fit.replace('style="', 'style="font-size:19px;font-weight:700;color:#E7EAF0;text-align:center;padding:4px 4px 2px;letter-spacing:-0.5px;')}>${title}</div>
+    ${GOPEN ? `<div style="background:#232630;border-radius:14px;padding:6px 12px 6px 14px;margin-top:20px;text-align:left;min-width:0;overflow:hidden">
       <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center"><b style="font-size:14px;color:#9AA1AE;font-weight:600;justify-self:start">예시</b><span style="font-size:12px;color:#7A808C;white-space:nowrap">${cart ? '장보기는 지출로 저장되지 않아요' : '항목은 음성AI가 자동으로 분류해요'}</span><button class="gTog" style="${btn};justify-self:end">닫기 ▲</button></div>
       ${body}
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 0 ${cart ? 70 : 54}px"><span style="font-size:13px;color:#9AA1AE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${hint}</span><button class="gHide" style="${btn};font-size:13px;flex:none">다시 안 보기</button></div></div>`
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 0 ${cart ? 76 : 60}px"><span style="font-size:13px;color:#9AA1AE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${hint}</span><button class="gHide" style="${btn};font-size:13px;flex:none">다시 안 보기</button></div></div>`
     : `<div style="text-align:center;margin-top:8px"><button class="gTog" style="${btn};font-size:15px">예시 보기 ▼</button></div>`}</div>`;
 }
 function fitText(root, n){ if (!root.clientWidth || !root.clientHeight){ if ((n || 0) < 30) setTimeout(() => fitText(root, (n || 0) + 1), 60); return; }
   const g = root.querySelector('.guide'); if (!g) return; g.style.zoom = '';
   const els = [...g.querySelectorAll('.fit')], title = els[0], ex = els.slice(1), shrink = (el, f) => { el.style.fontSize = f + 'px'; let x = f; while (el.scrollWidth > el.clientWidth + 1 && x > 10){ x -= 0.5; el.style.fontSize = x + 'px'; } return x; };
-  if (title) shrink(title, 19);
-  if (ex.length){ let f = 16; ex.forEach(el => { f = Math.min(f, shrink(el, f)); }); ex.forEach(el => el.style.fontSize = f + 'px'); }   // 예시 줄은 모두 같은 크기로
+  if (title) shrink(title, 22);
+  if (ex.length){ let f = 18; ex.forEach(el => { f = Math.min(f, shrink(el, f)); }); ex.forEach(el => el.style.fontSize = f + 'px'); }   // 예시 줄은 모두 같은 크기로
   const z = root.clientHeight / root.scrollHeight; if (z < 1) g.style.zoom = Math.max(0.55, z - 0.03); }   // 화면이 낮으면 안내 전체를 줄여서 스크롤 없이
 if (window.ResizeObserver) new ResizeObserver(() => { const el = $('lCards'); if (el.querySelector('.guide')) fitText(el); }).observe($('lCards'));
 function rowHtml(r){ return `<div class="rg" style="display:flex;flex-direction:column;gap:4px;padding-bottom:6px;border-bottom:1px solid var(--soft)"><div class="rw"><select>${catOpts(r.cat || '기타')}</select><input class="sb" value="${esc(r.sub || '')}" placeholder="스타벅스"><input class="am" inputmode="numeric" value="${r.amt ? Math.round(r.amt) : ''}" placeholder="0"><button aria-label="이 줄 빼기">✕</button></div><input class="mm" value="${esc(r.memo || '')}" placeholder="메모 (예: 친구랑 반반)" style="height:38px;border:1.5px solid var(--soft);border-radius:10px;padding:0 10px;font-size:14px;font-family:inherit;color:var(--fg)"></div>`; }
