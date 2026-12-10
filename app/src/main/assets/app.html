@@ -733,6 +733,16 @@ const SEP = /(?:\s+(?:그리고요?|하고|이랑|랑)\s+|(?<=[가-힣]{2})(?:�
 const junk = l => { let x = String(l || '').replace(/(원)(?:이었|였|이에|이었어|였어|이야|이네|입니다|이요|이에요)[가-힣]*/g, '$1').replace(/(^|\s)[0-9](?=\s+[0-9])/g, '$1').replace(/(^|\s)오(?=\s+(?:[0-9]|[일이삼사오육칠팔구십백천만]+\s*원))/g, '$1'), y; do { y = x; x = x.replace(JUNK, '$1').replace(SEP, ', ').replace(DUP, '$1').replace(PART, '$1').replace(VERBY, '$1').replace(ADV, '$1'); } while (x !== y);
   return x.split(/,\s+/).map(q => q.replace(/^\s*\d+\s+(?=[가-힣A-Za-z])/, '').replace(/\s{2,}/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '').trim()).filter(Boolean).join(', '); };
 const junkLines = l => junk(l).split(/,\s+/).filter(Boolean);   // 잇는 말로 나뉜 항목은 한 줄씩
+// 다시 말하기: 앞 줄과 이름이 거의 같으면(앞 줄이 잘못 들렸거나 금액을 고쳐 말함) 앞 줄을 버려요
+const nmOf = l => String(l || '').replace(/(?:\d[\d,\.]*\s*(?:만|천|백)?\s*)+원.*$|(?<![가-힣])[일이삼사오육칠팔구십백천만\s]+원.*$/g, '').replace(/[^가-힣A-Za-z0-9]/g, '');
+const bigr = w => { const b = []; for (let i = 0; i < w.length - 1; i++) b.push(w.slice(i, i + 2)); return b; };
+function resay(prev, cur){ const a = nmOf(prev), b = nmOf(cur); if (a.length < 2 || b.length < 2) return false;
+  const ap = amounts(prev).length > 0;
+  if (a === b) return true;                                   // 같은 이름 → 금액을 고쳐 말함
+  if (a.includes(b) || b.includes(a)) return Math.abs(a.length - b.length) <= 2;   // 삼겹 → 삼겹살
+  if (!ap && a.slice(0, 2) === b.slice(0, 2)) return true;    // 앞 줄은 금액도 못 알아들음(잘못 들린 말) + 앞 두 글자가 같음
+  const A = bigr(a), B = bigr(b); let c = 0; const Bs = B.slice(); A.forEach(x => { const i = Bs.indexOf(x); if (i >= 0){ c++; Bs.splice(i, 1); } });
+  return 2 * c / (A.length + B.length) >= 0.6 && Math.abs(a.length - b.length) <= 2; }
 function fixLines(t){ const out = []; let cut = 1e9;
   itemBrk(t).split('\n').forEach(l => { l = l.trim(); if (!l) return;
     if (DROPW.test(l)){ out.pop(); cut = Math.min(cut, out.length); l = l.replace(DROPW, '').trim(); if (!l) return; }
@@ -741,6 +751,7 @@ function fixLines(t){ const out = []; let cut = 1e9;
     junkLines(l).forEach(l => {   // 고쳐 말하기·지우기를 먼저 알아들은 뒤 잡소리를 빼요
       if (DLINES.has(nzL(l))){ cut = Math.min(cut, out.length); return; }   // 지운 카드의 문장은 빼요
       if (out.length && nzL(out[out.length - 1]) === nzL(l)) return;   // 같은 말이 두 번 들어오면 하나만
+      if (out.length && resay(out[out.length - 1], l)){ out.pop(); cut = Math.min(cut, out.length); }   // 못 알아들어서 다시 말한 것 → 앞의 것 대신 새로 말한 것
       out.push(l); }); });
   return { lines: out, cut }; }
 // 마감: 금액까지 말하고 다음 말로 넘어간 항목은 굳혀요 (뒤에서 글자가 흔들려도 안 바뀜). 틀린 건 ✕로 지우거나 "아니 …"로 고쳐 말하기
@@ -1003,7 +1014,7 @@ $('micBtn').onclick = () => { TDATE = ymd(new Date()); if (cur !== 'sCart'){ con
 let QUIET = false, quietT = null;   // 말이 1.2초 멈추면 마지막 항목도 끝난 걸로 (듣는 중 → 체크)
 let LASTP = '';
 window.onVoicePartial = t => { if (PAUSED || PAUSING) return;
-  const tt = (t || '').trim(); if (tt && tt !== LASTP){ LASTP = tt; QUIET = false; clearTimeout(quietT); quietT = setTimeout(() => { QUIET = true; if (lOn() && !lRev) lPaint(); }, 1200); }   // 새 글자가 들어올 때만 '듣는 중' (빈 신호·같은 글자가 반복돼도 1.2초 뒤엔 ✓)
+  const tt = (t || '').trim(); if (tt && tt !== LASTP){ LASTP = tt; QUIET = false; clearTimeout(quietT); quietT = setTimeout(() => { QUIET = true; if (lOn() && !lRev) lPaint(); }, 700); }   // 새 글자가 들어올 때만 '듣는 중' (빈 신호·같은 글자가 반복돼도 1.2초 뒤엔 ✓)
   if (memoIdx >= 0){ const x = $('lCards').querySelectorAll('.mmo')[memoIdx]; if (x && t) x.value = t; return; } if (amtIdx >= 0 || lRev) return; if (!(t || '').trim() && $('lText').value.trim()) return; /* 끊겨도 글자는 그대로 */ HEARD = merge(HEARD, t); t = HEARD; if (APP){ $('lText').value = APP.text + (t ? ' / ' + t : ''); LR = APP.rows.concat(lParse(t).filter(keep)); if (!LD) LD = APP.date; lPaint(); return; } $('lText').value = t || ''; LR = lParse(t).filter(keep); lPaint(); };
 window.onVoiceState = st => { if (st === 'off' && !PAUSED && !PAUSING && amtIdx < 0 && memoIdx < 0 && !lRev && !APP && !$('lText').value.trim()) $('lSheet').classList.remove('on'); };
 window.onVoiceLevel = v => { if (!READY) voiceReady(); const n = Math.max(0, Math.min(1, (v + 1) / 10)); if (n > lvl) lvl = n; };

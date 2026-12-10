@@ -267,9 +267,9 @@ public class MainActivity extends Activity {
                 ArrayList<String> bias = new ArrayList<>(java.util.Arrays.asList("원", "만원", "천원", "만 원", "천 원", "백원", "반반", "썼어", "샀어", "결제", "스타벅스", "이마트", "쿠팡", "편의점", "택시", "점심", "저녁"));
                 i.putExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, bias);
             }
-            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 4000);
-            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 4000);
-            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 6000);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 2000);
             rec.startListening(i);
         } catch (Exception e) { restartSoon(400); }
     }
@@ -327,7 +327,7 @@ public class MainActivity extends Activity {
             if (!p.trim().isEmpty()) pend = p;
             commitPend();
             js("window.onVoicePartial && window.onVoicePartial(" + q(acc.toString()) + ")");
-            restartSoon(150);   // '완료'를 누를 때까지 계속 들어요
+            restartSoon(60);   // '완료'를 누를 때까지 계속 들어요
         }
         public void onError(int err) {
             if (!active) return;
