@@ -3,7 +3,7 @@
 // 2) 영수증: 폰이 읽은 영수증 글자를 보내면 가게·날짜·합계·품목·대항목을 뽑아 줘요
 // 필요한 설정: Secret ANTHROPIC_API_KEY, APP_TOKEN · (선택) MODEL · (선택) KV 바인딩 LIMIT = 1인당 한도
 // 한도를 넘으면 알림 없이 빈 결과를 돌려주고, 앱은 조용히 규칙(사전) 방식으로 처리해요
-const CATS = ['외식','카페·간식','주류·담배','장보기','편의점','교통','자동차','쇼핑','생활용품','주거·관리비','통신·구독','의료·건강','운동','미용','교육','육아','반려동물','여가·문화','여행·숙박','경조사·선물','모임·회비','보험·세금','금융·수수료','기부','수리·AS','택배·우편','사업','기타'];
+const CATS = ['외식비','카페·간식','주류·담배','장보기','편의점','교통','자동차','쇼핑','생활용품','주거·관리비','통신·구독','의료·건강','운동','미용','교육','육아','반려동물','여가·문화','여행·숙박','경조사·선물','모임·회비','보험·세금','금융·수수료','기부','수리·AS','택배·우편','사업','기타'];
 const MAX = { voice: 600, receipt: 150 };   // 한 사람이 한 달에 쓸 수 있는 횟수
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, X-App-Token, X-User' };
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS } });

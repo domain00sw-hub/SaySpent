@@ -113,7 +113,7 @@ public class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     // 길게 듣기: 말이 끊겨도 '완료'를 누르거나 누를 때까지 계속 들어요
-    private SpeechRecognizer rec;
+    private SpeechRecognizer rec, warm;   // warm: 미리 만들어 둔 인식기 (처음 말할 때 준비 시간을 줄이려고)
     private boolean active = false;
     private final StringBuilder acc = new StringBuilder();
     private String pend = "";   // 아직 확정 안 된 마지막 중간 결과 (끊겨도 버리지 않음)
@@ -235,12 +235,26 @@ public class MainActivity extends Activity {
         startOnce();
     }
 
+    private SpeechRecognizer makeRec() {
+        ComponentName g = googleService();   // 처음 구글 음성 창과 같은 '구글' 인식기를 씀 (폰 기본 인식기는 한국어 금액을 잘 틀림)
+        return g != null ? SpeechRecognizer.createSpeechRecognizer(this, g) : SpeechRecognizer.createSpeechRecognizer(this);
+    }
+
+    // 앱이 화면에 나오면 인식기를 미리 만들어 둠 → 말하기를 눌렀을 때 바로 들음
+    private void warmUp() {
+        try {
+            if (warm != null || active) return;
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return;
+            if (!SpeechRecognizer.isRecognitionAvailable(this)) return;
+            warm = makeRec();
+        } catch (Exception ignored) { warm = null; }
+    }
+
     private void startOnce() {
         if (!active) return;
         try {
             if (rec != null) { rec.destroy(); rec = null; }
-            ComponentName g = googleService();   // 처음 구글 음성 창과 같은 '구글' 인식기를 씀 (폰 기본 인식기는 한국어 금액을 잘 틀림)
-            rec = g != null ? SpeechRecognizer.createSpeechRecognizer(this, g) : SpeechRecognizer.createSpeechRecognizer(this);
+            if (warm != null) { rec = warm; warm = null; } else rec = makeRec();
             rec.setRecognitionListener(listener);
             Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
@@ -292,10 +306,11 @@ public class MainActivity extends Activity {
         String t = acc.toString().trim();
         js("window.onVoiceState && window.onVoiceState('off')");
         if (deliver) js("window.onVoice && window.onVoice(" + q(t) + ")");
+        ui.postDelayed(this::warmUp, 600);   // 다음 말하기를 위해 다시 준비
     }
 
     private final RecognitionListener listener = new RecognitionListener() {
-        public void onReadyForSpeech(Bundle b) {}
+        public void onReadyForSpeech(Bundle b) { js("window.onVoiceReady && window.onVoiceReady()"); }
         public void onBeginningOfSpeech() {}
         public void onRmsChanged(float v) { js("window.onVoiceLevel && window.onVoiceLevel(" + v + ")"); }
         public void onBufferReceived(byte[] b) {}
@@ -383,7 +398,9 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onPause() { super.onPause(); if (active) stopListen(true); try { if (tts != null) tts.stop(); } catch (Exception ignored) {} }
+    protected void onResume() { super.onResume(); ui.postDelayed(this::warmUp, 300); }
+    @Override
+    protected void onPause() { super.onPause(); try { if (warm != null) { warm.destroy(); warm = null; } } catch (Exception ignored) {} if (active) stopListen(true); try { if (tts != null) tts.stop(); } catch (Exception ignored) {} }
 
     @Override
     public void onConfigurationChanged(android.content.res.Configuration c) { super.onConfigurationChanged(c); js("window.onSystemTheme && window.onSystemTheme()"); }
