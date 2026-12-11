@@ -345,6 +345,18 @@ public class MainActivity extends Activity {
     class Bridge {
         // 한 줄이 끝났을 때 알려주기: "vibe" 짧은 진동 · "sound" 짧은 '똑' 소리
         @JavascriptInterface
+        public String country() {   // 사는 나라 (유심 → 통신망 → 폰 지역 순서), 예: "US", "KR"
+            try {
+                android.telephony.TelephonyManager tm = (android.telephony.TelephonyManager) getSystemService(TELEPHONY_SERVICE);
+                if (tm != null) {
+                    String c = tm.getSimCountryIso(); if (c != null && c.length() == 2) return c.toUpperCase(Locale.ROOT);
+                    c = tm.getNetworkCountryIso(); if (c != null && c.length() == 2) return c.toUpperCase(Locale.ROOT);
+                }
+            } catch (Exception e) { }
+            return Locale.getDefault().getCountry();
+        }
+
+        @JavascriptInterface
         public void buzz(final String mode) {
             runOnUiThread(() -> {
                 try {
