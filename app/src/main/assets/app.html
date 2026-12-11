@@ -700,7 +700,7 @@ const FBL = { both: '🔔📳 소리+진동', vibe: '📳 진동', sound: '🔔 
 const fbPaint = () => { const b = $('fbBtn'); if (!b) return; b.textContent = FBL[FB] || FBL.both; b.classList.toggle('off', FB === 'off'); };
 const buzz = () => { if (FB === 'off') return; try { window.Android && Android.buzz && Android.buzz(FB); } catch (e) {} if ((FB === 'vibe' || FB === 'both') && !window.Android && navigator.vibrate) navigator.vibrate(45); };
 let READY = false, readyAt = 0, readyT = 0, NEXTM = '';   // NEXTM: 한 줄이 끝나면 '다음 항목을 말하세요'   // 구글 음성 인식이 준비되기 전에 말하면 앞부분이 잘려서 '준비 중' → '말씀하세요'
-function voiceReady(){ if (READY) return; READY = true; readyAt = Date.now(); clearTimeout(readyT); buzz();   // 마이크가 준비되면 소리·진동 → 이때 말하면 돼요 $('lRec').classList.remove('prep'); $('lRecT').textContent = amtIdx >= 0 ? '금액만 말하세요' : '말씀하세요 🎤'; $('lRecT').style.color = '#FF8A5B'; }
+function voiceReady(){ if (READY) return; READY = true; readyAt = Date.now(); clearTimeout(readyT); buzz(); $('lRec').classList.remove('prep'); $('lRecT').textContent = amtIdx >= 0 ? '금액만 말하세요' : '말씀하세요 🎤'; $('lRecT').style.color = '#FF8A5B'; }
 window.onVoiceReady = voiceReady;
 $('fbBtn').onclick = () => { FB = FB === 'both' ? 'vibe' : FB === 'vibe' ? 'sound' : FB === 'sound' ? 'off' : 'both'; save('ss.fb', FB); fbPaint(); buzz(); toast(FB === 'off' ? '한 줄 완료 알림을 껐어요' : '한 줄이 들어가면 ' + (FB === 'both' ? '작은 소리와 진동' : FB === 'vibe' ? '진동' : '작은 소리') + '으로 알려줘요'); };
 fbPaint();
