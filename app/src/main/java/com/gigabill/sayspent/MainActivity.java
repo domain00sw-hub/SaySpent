@@ -613,6 +613,8 @@ public class MainActivity extends Activity {
         public void receipt() { runOnUiThread(MainActivity.this::pickReceipt); }
 
         @JavascriptInterface
+        public String takePlanOps() { try { android.content.SharedPreferences sp = CalWidget.sp(MainActivity.this); String o = sp.getString("ops", "[]"); sp.edit().putString("ops", "[]").apply(); return o; } catch (Exception e) { return "[]"; } }
+        @JavascriptInterface
         public boolean takeMic() { boolean b = pendMic; pendMic = false; return b; }
         @JavascriptInterface
         public void wgData(String json) { try { CalWidget.setData(MainActivity.this, json); } catch (Exception ignored) {} }
@@ -656,7 +658,7 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onResume() { super.onResume(); ui.postDelayed(this::warmUp, 300); js("window.onCalResume && window.onCalResume()"); }
+    protected void onResume() { super.onResume(); ui.postDelayed(this::warmUp, 300); js("window.onCalResume && window.onCalResume()"); js("window.onPlanOps && window.onPlanOps()"); }
     @Override
     protected void onPause() { super.onPause(); try { if (warm != null) { warm.destroy(); warm = null; } } catch (Exception ignored) {} if (active) stopListen(true); try { if (tts != null) tts.stop(); } catch (Exception ignored) {} }
 
