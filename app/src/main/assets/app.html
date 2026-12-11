@@ -1231,7 +1231,7 @@ const XL = (() => {
       + (sh.merges && sh.merges.length ? `<mergeCells count="${sh.merges.length}">${sh.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '') + `<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`; }
   const STY = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <numFmts count="2"><numFmt numFmtId="164" formatCode="${US() ? '&quot;$&quot;#,##0.00' : '#,##0&quot;원&quot;'}"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts>
-<fonts count="7"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font><font><b/><sz val="16"/><color rgb="FF15171C"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font><font><sz val="10"/><color rgb="FF7A808C"/><name val="맑은 고딕"/></font><font><sz val="11"/><color rgb="FFF2683A"/><name val="맑은 고딕"/></font><font><b/><sz val="13"/><color rgb="FFF2683A"/><name val="맑은 고딕"/></font></fonts>
+<fonts count="7"><font><sz val="11"/><name val="${LNG === 'en' ? 'Arial' : '맑은 고딕'}"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="${LNG === 'en' ? 'Arial' : '맑은 고딕'}"/></font><font><b/><sz val="16"/><color rgb="FF15171C"/><name val="${LNG === 'en' ? 'Arial' : '맑은 고딕'}"/></font><font><b/><sz val="11"/><name val="${LNG === 'en' ? 'Arial' : '맑은 고딕'}"/></font><font><sz val="10"/><color rgb="FF7A808C"/><name val="${LNG === 'en' ? 'Arial' : '맑은 고딕'}"/></font><font><sz val="11"/><color rgb="FFF2683A"/><name val="${LNG === 'en' ? 'Arial' : '맑은 고딕'}"/></font><font><b/><sz val="13"/><color rgb="FFF2683A"/><name val="${LNG === 'en' ? 'Arial' : '맑은 고딕'}"/></font></fonts>
 <fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2683A"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF1EA"/></patternFill></fill></fills>
 <borders count="3"><border/><border><bottom style="thin"><color rgb="FFE3E5E9"/></bottom></border><border><top style="medium"><color rgb="FFF2683A"/></top></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
@@ -1260,54 +1260,55 @@ const XL = (() => {
 })();
 // 스타일 번호: 1 머리줄, 2 금액, 3 비율, 4 제목, 5 합계 금액, 6 합계 글자(가운데), 7 줄바꿈 글, 8 가운데, 9 작은 회색, 10 보통, 11 합계 글자
 function buildReport(){
-  const W = '일월화수목금토', rows = [...E].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.t || 0) - (b.t || 0));
+  const EN = LNG === 'en', T = (k, e) => EN ? e : k, CN = c => EN ? (CAT_EN[c] || c) : c, MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];   // 영어 보고서 (2026-12-11)
+  const W = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : '일월화수목금토', rows = [...E].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.t || 0) - (b.t || 0));
   const tot = rows.reduce((a, e) => a + (e.amt || 0), 0), first = rows[0].date, last = rows[rows.length - 1].date;
   const C = (v, s) => ({ v: US() && typeof v === 'number' && (s === 2 || s === 5 || s === 14) ? v / 100 : v, s }), R = (cells, h) => ({ cells, h });
-  const head = (title, n) => [R([C(title, 4)], 30), R([C('기간 ' + first + ' ~ ' + last + '   ·   만든 날 ' + ymd(new Date()) + '   ·   음성 머니북', 9)], 20), R([], 8)];
+  const head = (title, n) => [R([C(title, 4)], 30), R([C(T('기간 ', 'Period ') + first + ' ~ ' + last + T('   ·   만든 날 ', '   ·   Created ') + ymd(new Date()) + T('   ·   음성 머니북', '   ·   Voice Moneybook'), 9)], 20), R([], 8)];
   // 1) 지출 내역
-  const s1 = { name: '지출 내역', widths: [12, 6, 8, 12, 24, 14, 28], freeze: 4, merges: ['A1:G1', 'A2:G2'], rows: head('지출 내역', 7) };
-  s1.rows.push(R(['날짜', '요일', '시간', '분류', '이름', '금액', '메모'].map(t => C(t, 1)), 24));
+  const s1 = { name: T('지출 내역', 'Spending'), widths: [12, 6, 8, EN ? 20 : 12, 24, 14, 28], freeze: 4, merges: ['A1:G1', 'A2:G2'], rows: head(T('지출 내역', 'Spending'), 7) };
+  s1.rows.push(R((EN ? ['Date', 'Day', 'Time', 'Category', 'Name', 'Amount', 'Note'] : ['날짜', '요일', '시간', '분류', '이름', '금액', '메모']).map(t => C(t, 1)), 24));
   rows.forEach(e => { const d = new Date(e.date + 'T00:00:00'), t = e.t ? new Date(e.t) : null;
-    s1.rows.push(R([C(e.date, 8), C(W[d.getDay()], 8), C(t ? String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') : '', 8), C(catOf(e.cat)[0], 8), C(e.name || '', 10), C(Math.round(e.amt || 0), 2), C(e.memo || '', 7)], 20)); });
-  s1.rows.push(R([C('합계', 6), C('', 6), C('', 6), C('', 6), C(rows.length + '건', 6), C(Math.round(tot), 5), C('', 11)], 24));
+    s1.rows.push(R([C(e.date, 8), C(W[d.getDay()], 8), C(t ? String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') : '', 8), C(CN(catOf(e.cat)[0]), 8), C(e.name || '', 10), C(Math.round(e.amt || 0), 2), C(e.memo || '', 7)], 20)); });
+  s1.rows.push(R([C(T('합계', 'Total'), 6), C('', 6), C('', 6), C('', 6), C(rows.length + T('건', ' items'), 6), C(Math.round(tot), 5), C('', 11)], 24));
   // 2) 분류별
-  const by = {}; rows.forEach(e => { const c = catOf(e.cat)[0]; by[c] = by[c] || { v: 0, n: 0 }; by[c].v += e.amt || 0; by[c].n++; });
-  const s2 = { name: '분류별', widths: [16, 16, 10, 8], freeze: 4, merges: ['A1:D1', 'A2:D2'], rows: head('분류별 합계', 4) };
-  s2.rows.push(R(['분류', '금액', '비율', '건수'].map(t => C(t, 1)), 24));
+  const by = {}; rows.forEach(e => { const c = CN(catOf(e.cat)[0]); by[c] = by[c] || { v: 0, n: 0 }; by[c].v += e.amt || 0; by[c].n++; });
+  const s2 = { name: T('분류별', 'By Category'), widths: [EN ? 22 : 16, 16, 10, 8], freeze: 4, merges: ['A1:D1', 'A2:D2'], rows: head(T('분류별 합계', 'Totals by Category'), 4) };
+  s2.rows.push(R((EN ? ['Category', 'Amount', 'Share', 'Count'] : ['분류', '금액', '비율', '건수']).map(t => C(t, 1)), 24));
   Object.entries(by).sort((a, b) => b[1].v - a[1].v).forEach(([c, o]) => s2.rows.push(R([C(c, 8), C(Math.round(o.v), 2), C(tot ? o.v / tot : 0, 3), C(o.n, 8)], 20)));
-  s2.rows.push(R([C('합계', 6), C(Math.round(tot), 5), C('100%', 6), C(rows.length, 6)], 24));
+  s2.rows.push(R([C(T('합계', 'Total'), 6), C(Math.round(tot), 5), C('100%', 6), C(rows.length, 6)], 24));
   // 3) 월별
   const mon = {}; rows.forEach(e => { const m = e.date.slice(0, 7); mon[m] = mon[m] || { v: 0, n: 0 }; mon[m].v += e.amt || 0; mon[m].n++; });
-  const s3 = { name: '월별', widths: [12, 16, 8, 16], freeze: 4, merges: ['A1:D1', 'A2:D2'], rows: head('월별 합계', 4) };
-  s3.rows.push(R(['월', '금액', '건수', '하루 평균'].map(t => C(t, 1)), 24));
+  const s3 = { name: T('월별', 'By Month'), widths: [12, 16, 8, 16], freeze: 4, merges: ['A1:D1', 'A2:D2'], rows: head(T('월별 합계', 'Totals by Month'), 4) };
+  s3.rows.push(R((EN ? ['Month', 'Amount', 'Count', 'Daily avg'] : ['월', '금액', '건수', '하루 평균']).map(t => C(t, 1)), 24));
   Object.keys(mon).sort().forEach(m => { const [y, mm] = m.split('-').map(Number), days = new Date(y, mm, 0).getDate();
-    s3.rows.push(R([C(y + '년 ' + mm + '월', 8), C(Math.round(mon[m].v), 2), C(mon[m].n, 8), C(Math.round(mon[m].v / days), 2)], 20)); });
-  s3.rows.push(R([C('합계', 6), C(Math.round(tot), 5), C(rows.length, 6), C('', 6)], 24));
+    s3.rows.push(R([C(EN ? MN[mm - 1] + ' ' + y : y + '년 ' + mm + '월', 8), C(Math.round(mon[m].v), 2), C(mon[m].n, 8), C(Math.round(mon[m].v / days), 2)], 20)); });
+  s3.rows.push(R([C(T('합계', 'Total'), 6), C(Math.round(tot), 5), C(rows.length, 6), C('', 6)], 24));
   // 0) 분석 — 앱의 히스토리 화면처럼: 기간별 합계·지난 기간 비교·어디에 많이 썼을까(막대)
   const now = new Date(), today = ymd(now), st0 = new Date(now); st0.setHours(0, 0, 0, 0);
   const PER = ['d', 'w', 'm', 'y'].map(k => { let from, to = today, title, pf, pt;
-    if (k === 'd'){ from = today; title = '오늘'; const y = new Date(st0); y.setDate(y.getDate() - 1); pf = pt = ymd(y); }
-    if (k === 'w'){ const a = new Date(st0); a.setDate(a.getDate() - a.getDay()); from = ymd(a); title = '이번 주 (' + (a.getMonth() + 1) + '/' + a.getDate() + '~)'; const b = new Date(a); b.setDate(b.getDate() - 7); const c = new Date(a); c.setDate(c.getDate() - 1); pf = ymd(b); pt = ymd(c); }
-    if (k === 'm'){ from = today.slice(0, 8) + '01'; title = (now.getMonth() + 1) + '월'; pf = ymd(new Date(now.getFullYear(), now.getMonth() - 1, 1)); pt = ymd(new Date(now.getFullYear(), now.getMonth(), 0)); }
-    if (k === 'y'){ from = now.getFullYear() + '-01-01'; title = now.getFullYear() + '년'; pf = (now.getFullYear() - 1) + '-01-01'; pt = (now.getFullYear() - 1) + '-12-31'; }
+    if (k === 'd'){ from = today; title = T('오늘', 'Today'); const y = new Date(st0); y.setDate(y.getDate() - 1); pf = pt = ymd(y); }
+    if (k === 'w'){ const a = new Date(st0); a.setDate(a.getDate() - a.getDay()); from = ymd(a); title = T('이번 주 (', 'This week (') + (a.getMonth() + 1) + '/' + a.getDate() + '~)'; const b = new Date(a); b.setDate(b.getDate() - 7); const c = new Date(a); c.setDate(c.getDate() - 1); pf = ymd(b); pt = ymd(c); }
+    if (k === 'm'){ from = today.slice(0, 8) + '01'; title = EN ? MN[now.getMonth()] : (now.getMonth() + 1) + '월'; pf = ymd(new Date(now.getFullYear(), now.getMonth() - 1, 1)); pt = ymd(new Date(now.getFullYear(), now.getMonth(), 0)); }
+    if (k === 'y'){ from = now.getFullYear() + '-01-01'; title = now.getFullYear() + T('년', ''); pf = (now.getFullYear() - 1) + '-01-01'; pt = (now.getFullYear() - 1) + '-12-31'; }
     const Rr = E.filter(e => e.date >= from && e.date <= to), Pp = E.filter(e => e.date >= pf && e.date <= pt), t1 = Rr.reduce((a, e) => a + e.amt, 0), t0 = Pp.reduce((a, e) => a + e.amt, 0);
-    return { k, title, Rr, t1, t0, cmp: t0 ? ('지난 ' + { d: '날', w: '주', m: '달', y: '해' }[k] + ' ' + won(t0) + ' · ' + (t1 >= t0 ? won(t1 - t0) + ' 더 썼어요' : won(t0 - t1) + ' 덜 썼어요')) : '비교할 지난 기록이 아직 없어요' }; });
-  const s0 = { name: '분석', widths: [14, 16, 34, 9], merges: ['A1:D1', 'A2:D2'], rows: [R([C('지출 분석', 4)], 30), R([C('만든 날 ' + ymd(new Date()) + '   ·   음성 머니북 히스토리', 9)], 20)] };
+    return { k, title, Rr, t1, t0, cmp: t0 ? (EN ? { d: 'Yesterday', w: 'Last week', m: 'Last month', y: 'Last year' }[k] + ' ' + won(t0) + ' · ' + (t1 >= t0 ? won(t1 - t0) + ' more' : won(t0 - t1) + ' less') : ('지난 ' + { d: '날', w: '주', m: '달', y: '해' }[k] + ' ' + won(t0) + ' · ' + (t1 >= t0 ? won(t1 - t0) + ' 더 썼어요' : won(t0 - t1) + ' 덜 썼어요'))) : T('비교할 지난 기록이 아직 없어요', 'No earlier records to compare yet') }; });
+  const s0 = { name: T('분석', 'Analysis'), widths: [EN ? 20 : 14, 16, 34, 9], merges: ['A1:D1', 'A2:D2'], rows: [R([C(T('지출 분석', 'Spending Analysis'), 4)], 30), R([C(T('만든 날 ', 'Created ') + ymd(new Date()) + T('   ·   음성 머니북 히스토리', '   ·   Voice Moneybook History'), 9)], 20)] };
   PER.forEach(o => { s0.rows.push(R([], 12), R([C(o.title, 13), C('', 13), C('', 13), C('', 13)], 26), R([C(Math.round(o.t1), 14), null, C(o.cmp, 15)], 30));
-    const by2 = {}; o.Rr.forEach(e => { const c = catOf(e.cat)[0]; by2[c] = (by2[c] || 0) + e.amt; }); const arr = Object.entries(by2).sort((a, b) => b[1] - a[1]), mx = arr.length ? arr[0][1] : 1;
-    if (!arr.length){ s0.rows.push(R([C('아직 기록이 없어요', 9)], 20)); return; }
-    s0.rows.push(R([C('어디에 많이 썼을까', 11), C('', 11), C('', 11), C('', 11)], 22));
+    const by2 = {}; o.Rr.forEach(e => { const c = CN(catOf(e.cat)[0]); by2[c] = (by2[c] || 0) + e.amt; }); const arr = Object.entries(by2).sort((a, b) => b[1] - a[1]), mx = arr.length ? arr[0][1] : 1;
+    if (!arr.length){ s0.rows.push(R([C(T('아직 기록이 없어요', 'No records yet'), 9)], 20)); return; }
+    s0.rows.push(R([C(T('어디에 많이 썼을까', 'Where did the money go?'), 11), C('', 11), C('', 11), C('', 11)], 22));
     arr.forEach(([c, v]) => s0.rows.push(R([C(c, 10), C(Math.round(v), 2), C('█'.repeat(Math.max(1, Math.round(v / mx * 24))), 12), C(o.t1 ? v / o.t1 : 0, 3)], 20))); });
   const sheets = [s0, s1, s2, s3];
   // 4) 오늘의 한 줄
-  const dk = Object.keys(DIARY).sort(); if (dk.length){ const s4 = { name: '오늘의 한 줄', widths: [12, 6, 60], freeze: 4, merges: ['A1:C1', 'A2:C2'], rows: head('오늘의 한 줄', 3) };
-    s4.rows.push(R(['날짜', '요일', '내용'].map(t => C(t, 1)), 24));
+  const dk = Object.keys(DIARY).sort(); if (dk.length){ const s4 = { name: T('오늘의 한 줄', 'Daily Notes'), widths: [12, 6, 60], freeze: 4, merges: ['A1:C1', 'A2:C2'], rows: head(T('오늘의 한 줄', 'Daily Notes'), 3) };
+    s4.rows.push(R((EN ? ['Date', 'Day', 'Note'] : ['날짜', '요일', '내용']).map(t => C(t, 1)), 24));
     dk.forEach(k => { const d = new Date(k + 'T00:00:00'), lines = (DIARY[k].match(/\n/g) || []).length + 1; s4.rows.push(R([C(k, 8), C(W[d.getDay()], 8), C(DIARY[k], 7)], Math.max(20, lines * 16 + 6))); });
     sheets.push(s4); }
   return XL.book(sheets);
 }
 $('xlsBtn').onclick = () => { if (!E.length){ toast('저장할 지출 기록이 없어요'); return; }
-  const bytes = buildReport(), name = '음성머니북_지출보고서_' + ymd(new Date()).replace(/-/g, '') + '.xlsx', MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const bytes = buildReport(), name = (LNG === 'en' ? 'VoiceMoneybook_Report_' : '음성머니북_지출보고서_') + ymd(new Date()).replace(/-/g, '') + '.xlsx', MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   if (window.Android && Android.saveFileB64){ let b = ''; for (let i = 0; i < bytes.length; i += 0x8000) b += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); Android.saveFileB64(name, MIME, btoa(b)); }
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: MIME })); a.download = name; a.click(); } };
 window.onFileSaved = ok => { if (ok === true) toast('엑셀 보고서를 저장했어요'); else if (ok === false) toast('저장하지 못했어요. 다른 곳을 골라 주세요'); };
