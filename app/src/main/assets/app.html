@@ -219,7 +219,9 @@ button{font-family:inherit;cursor:pointer}
 .newTag{position:absolute;left:12px;top:7px;font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:#DC2626;padding:2px 9px;border-radius:9px;line-height:16px;letter-spacing:-.2px;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .okNow{flex:none;height:30px;padding:0 12px;border:1.5px solid #22C55E;border-radius:15px;background:transparent;color:#22C55E;font-size:14px;font-weight:700;font-family:inherit}
 .ll{display:flex;align-items:flex-start;gap:8px;padding:4px 0;border-bottom:1px solid #2E323B}.ll:last-child{border-bottom:0}.ll span{flex:1;font-size:19px;line-height:1.45;font-weight:500;color:#fff;word-break:keep-all}.ll button{flex:none;width:28px;height:28px;margin-top:1px;border:0;border-radius:14px;background:#3A3F4A;color:#C9CDD5;font-size:13px}#lSheet.gd #lWave{height:30px !important}
-#fbBtn{position:absolute;right:0;top:2px;height:30px;border:1px solid #3A3F4A;border-radius:15px;background:#23262D;color:#C9CDD5;font-size:12.5px;font-weight:700;font-family:inherit;padding:0 10px;display:flex;align-items:center;gap:4px}
+small.vl{display:flex;align-items:center;justify-content:center;gap:3px}em.vc{white-space:nowrap;font-style:normal;font-size:11.5px;color:#FF8A5B;font-weight:600;letter-spacing:-.2px}
+.rc em.vc{display:block;text-align:center;margin-top:1px}
+#fbBtn{position:absolute;right:-4px;top:4px;height:30px;min-width:30px;justify-content:center;border:1px solid #3A3F4A;border-radius:15px;background:#23262D;color:#C9CDD5;font-size:12.5px;font-weight:700;font-family:inherit;padding:0 10px;display:flex;align-items:center;gap:4px}
 #fbBtn.off{color:#6B7280}
 #lSheet.many #lClock{font-size:26px !important}#lSheet.many #lWave{height:36px !important}#lSheet.many #lText{height:120px !important}
 .fabs{position:fixed;left:14px;right:14px;bottom:76px;display:flex;gap:10px;z-index:10}
@@ -339,11 +341,11 @@ button{font-family:inherit;cursor:pointer}
   <div id="lCards" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div>
   <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px"><span style="color:#9AA0AB;font-size:14px" id="lCnt"></span><b style="font-size:22px" id="lSum"></b></div>
   <div id="lBtnsA" style="display:flex;align-items:flex-start;justify-content:space-between;padding:4px 22px 0">
-    <div class="rc"><button id="lCancel" aria-label="취소"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><small>취소</small></div>
-    <div class="rc"><button id="lPause" class="big" aria-label="일시 중지"><span id="lPauseIc"></span></button><small id="lPauseLb">일시 중지</small></div>
-    <div class="rc"><button id="lDone" aria-label="다 말했어요"><span style="width:15px;height:15px;border-radius:3px;background:#fff"></span></button><small>다 말했어요</small></div>
+    <div class="rc"><button id="lCancel" aria-label="취소 (말로: 취소)" style="background:#4A2328;box-shadow:inset 0 0 0 1.5px #D9534F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><small class="vl" style="color:#FF8080"><svg class="vmic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>취소</small></div>
+    <div class="rc"><button id="lPause" class="big" aria-label="일시 중지"><span id="lPauseIc"></span></button><small id="lPauseLb" class="vl"><svg class="vmic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>일시 중지</small></div>
+    <div class="rc"><button id="lDone" aria-label="저장"><span style="width:15px;height:15px;border-radius:3px;background:#fff"></span></button><small class="vl" style="color:#FF8080;font-weight:700"><svg class="vmic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>저장</small></div>
   </div>
-  <div id="lRestartW" style="display:none;justify-content:space-between;margin-top:-4px;padding:0 8px"><button id="lRestart" style="background:none;border:0;font-family:inherit;color:#9AA1AE;font-size:14px;padding:6px 10px;display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>처음부터 다시 말하기</button><button id="lTmpRec" style="background:none;border:0;font-family:inherit;color:#9AA1AE;font-size:14px;padding:6px 10px;display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h4l2 3h4l2-3h4"/><path d="M5 5h14l1 8v6H4v-6z"/></svg>임시저장</button></div>
+  <div id="lRestartW" style="display:none;justify-content:space-between;margin-top:-4px;padding:0 8px"><button id="lRestart" style="background:none;border:0;font-family:inherit;color:#9AA1AE;font-size:13.5px;padding:6px 4px;white-space:nowrap;display:flex;align-items:center;gap:6px"><svg class="vmic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>처음부터</button><button id="lTmpRec" style="background:none;border:0;font-family:inherit;color:#9AA1AE;font-size:13.5px;padding:6px 4px;white-space:nowrap;display:flex;align-items:center;gap:6px"><svg class="vmic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>임시저장</button></div>
   <div class="btns" id="lBtnsB" style="display:none"><button class="btn" id="lRetry" style="background:transparent;color:#fff;border-color:#3A3F4A;white-space:nowrap">처음부터</button><button class="btn" id="lMore" style="background:transparent;color:#fff;border-color:#3A3F4A;white-space:nowrap">임시저장</button><button class="btn pri" id="lOk">저장</button></div>
 </div></div>
 
@@ -692,11 +694,12 @@ const lOn = () => $('lSheet').classList.contains('on');
 let recT = null, recS = 0, recAcc = 0, lvl = 0, WV = [], PAUSED = false, PAUSING = false, DELS = new Set(), REN = {}, EDITING = false, DLINES = new Set();
 const nzL = x => (x || '').replace(/\s+/g, ' ').replace(/,/g, '').trim();
 const PAUSE_IC = '<svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>', REC_IC = '<span style="width:30px;height:30px;border-radius:15px;background:#E53935;display:block"></span>';
-function pauseUi(){ $('lPause').classList.toggle('paused', PAUSED || PAUSING); $('lPauseIc').innerHTML = PAUSED || PAUSING ? REC_IC : PAUSE_IC; $('lPauseLb').textContent = PAUSED || PAUSING ? '계속' : '일시 중지'; }
+const VMIC = '<svg class="vmic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+function pauseUi(){ $('lPause').classList.toggle('paused', PAUSED || PAUSING); $('lPauseIc').innerHTML = PAUSED || PAUSING ? REC_IC : PAUSE_IC; $('lPauseLb').innerHTML = PAUSED || PAUSING ? '계속' : VMIC + '일시 중지'; }
 function recOn(on, keep){ clearInterval(recT); $('lRec').style.display = on ? 'flex' : 'none'; if (!on) return; recS = Date.now(); if (!keep){ recAcc = 0; WV = []; } READY = false; readyAt = 0; NEXTM = ''; if (!keep) LASTN = 0; $('lRecT').style.color = ''; clearTimeout(readyT); readyT = setTimeout(voiceReady, 1500); $('lRecT').textContent = '준비 중… 잠깐만 기다려 주세요'; $('lRec').classList.add('prep');
   recT = setInterval(recTick, 60); }
 let FB = load('ss.fb', 'both'), LASTN = 0;   // 한 줄 완료 알림: 진동(vibe) · 소리(sound) · 끄기(off)
-const FBL = { both: '🔔📳 소리+진동', vibe: '📳 진동', sound: '🔔 소리', off: '🔕 알림 끔' };
+const FBL = { both: '🔔📳', vibe: '📳', sound: '🔔', off: '🔕' };
 const fbPaint = () => { const b = $('fbBtn'); if (!b) return; b.textContent = FBL[FB] || FBL.both; b.classList.toggle('off', FB === 'off'); };
 const buzz = () => { if (FB === 'off') return; try { window.Android && Android.buzz && Android.buzz(FB); } catch (e) {} if ((FB === 'vibe' || FB === 'both') && !window.Android && navigator.vibrate) navigator.vibrate(45); };
 let READY = false, readyAt = 0, readyT = 0, NEXTM = '';   // NEXTM: 한 줄이 끝나면 '다음 항목을 말하세요'   // 구글 음성 인식이 준비되기 전에 말하면 앞부분이 잘려서 '준비 중' → '말씀하세요'
@@ -1029,8 +1032,16 @@ $('micBtn').onclick = () => { TDATE = ymd(new Date()); if (cur !== 'sCart'){ con
   try { localStorage.removeItem('ss.draft2'); } catch (e) {} listen(cur === 'sCart' ? 'cart' : 'spend'); };
 let QUIET = false, quietT = null;   // 말이 1.2초 멈추면 마지막 항목도 끝난 걸로 (듣는 중 → 체크)
 let LASTP = '';
-window.onVoicePartial = t => { if (PAUSED || PAUSING) return;
-  const tt = (t || '').trim(); if (tt && tt !== LASTP){ LASTP = tt; QUIET = false; NEXTM = ''; clearTimeout(quietT); quietT = setTimeout(() => { QUIET = true; if (lOn() && !lRev){ lPaint(); const n = LR.filter(r => r.amt).length, last = LR[LR.length - 1]; if (n && last && last.amt){ if (n > LASTN) buzz(); LASTN = n; NEXTM = '✓ ' + n + '개 완료 · 다음 항목을 말하세요'; } } }, 700); }   // 새 글자가 들어올 때만 '듣는 중' (빈 신호·같은 글자가 반복돼도 1.2초 뒤엔 ✓)
+// 말로 버튼 누르기: 마지막에 따로 한마디 — 저장(완료) · 처음부터 · 보관(임시저장) · 그만
+const VCMD = [[/^(?:저장|완료|저장해|완료해|저장해\s*줘)$/, 'save', '저장할게요'], [/^(?:처음부터|처음부터\s*다시)$/, 'restart', '처음부터 다시 말해요'], [/^(?:잠깐|잠깐만|일시\s*중지|멈춰)$/, 'pause', '잠깐 멈췄어요 · 계속을 누르면 이어서 들어요'], [/^(?:보관|보관해|임시\s*저장|임시\s*저장해)$/, 'tmp', '임시보관함에 넣어요'], [/^(?:취소|취소해|취소할래|녹음\s*취소|그만|그만해|그만할래)$/, 'cancel', '녹음을 취소했어요']];
+function cmdOf(t){ const w = String(t || '').trim().split(/\s+/); for (let k = Math.min(3, w.length); k >= 1; k--){ const tail = w.slice(-k).join(' '), head = w.slice(0, -k).join(' ').trim();
+    for (const [re, c, msg] of VCMD) if (re.test(tail) && (!head || /(원|\d)$/.test(head) || /(?:^|\s)(?:저장|완료|그만|보관|처음부터)$/.test(head))) return { c, msg, rest: head }; } return null; }
+let CMDT = 0;
+function runCmd(x){ if (!x || !lOn() || lRev) return false; CMDT = Date.now(); HEARD = x.rest; LASTP = x.rest; $('lText').value = x.rest; LR = x.rest ? lParse(x.rest).filter(keep) : []; lPaint(); buzz(); toast('🎤 ' + x.msg);
+  const ok = window.confirm; window.confirm = () => true;
+  try { if (x.c === 'save') $('lDone').onclick ? $('lDone').onclick() : $('lDone').click(); else if (x.c === 'restart') $('lRestart').onclick(); else if (x.c === 'tmp') $('lTmpRec').onclick(); else if (x.c === 'cancel') $('lCancel').onclick(); else if (x.c === 'pause') $('lPause').onclick(); } finally { window.confirm = ok; } return true; }
+window.onVoicePartial = t => { if (PAUSED || PAUSING) return; if (Date.now() - CMDT < 1500) return;
+  const tt = (t || '').trim(); if (tt && tt !== LASTP){ LASTP = tt; QUIET = false; NEXTM = ''; clearTimeout(quietT); quietT = setTimeout(() => { QUIET = true; if (lOn() && !lRev && amtIdx < 0 && memoIdx < 0 && runCmd(cmdOf(LASTP))) return; if (lOn() && !lRev){ lPaint(); const n = LR.filter(r => r.amt).length, last = LR[LR.length - 1]; if (n && last && last.amt){ if (n > LASTN) buzz(); LASTN = n; NEXTM = '✓ ' + n + '개 완료 · 다음 항목을 말하세요'; } } }, 700); }   // 새 글자가 들어올 때만 '듣는 중' (빈 신호·같은 글자가 반복돼도 1.2초 뒤엔 ✓)
   if (memoIdx >= 0){ const x = $('lCards').querySelectorAll('.mmo')[memoIdx]; if (x && t) x.value = t; return; } if (amtIdx >= 0 || lRev) return; if (!(t || '').trim() && $('lText').value.trim()) return; /* 끊겨도 글자는 그대로 */ HEARD = merge(HEARD, t); t = HEARD; if (APP){ $('lText').value = APP.text + (t ? ' / ' + t : ''); LR = APP.rows.concat(lParse(t).filter(keep)); if (!LD) LD = APP.date; lPaint(); return; } $('lText').value = t || ''; LR = lParse(t).filter(keep); lPaint(); };
 window.onVoiceState = st => { if (st === 'off' && !PAUSED && !PAUSING && amtIdx < 0 && memoIdx < 0 && !lRev && !APP && !$('lText').value.trim()) $('lSheet').classList.remove('on'); };
 window.onVoiceLevel = v => { if (!READY) voiceReady(); const n = Math.max(0, Math.min(1, (v + 1) / 10)); if (n > lvl) lvl = n; };
@@ -1038,7 +1049,7 @@ $('typeBtn').onclick = () => { mode = cur === 'sCart' ? 'cart' : 'spend'; $('tIn
 $('tCancel').onclick = () => $('tSheet').classList.remove('on');
 $('tOk').onclick = () => { const v = $('tIn').value.trim(); $('tSheet').classList.remove('on'); if (v) handle(v); };
 function handle(t){ review(t); }
-window.onVoice = t => {
+window.onVoice = t => { if (Date.now() - CMDT < 1500 && !PAUSING) { const x = cmdOf(t); if (x) t = x.rest; } else { const x = cmdOf(t); if (x && lOn() && !lRev && amtIdx < 0 && memoIdx < 0 && !PAUSING){ runCmd(x); return; } }
   if (PAUSING){ PAUSING = false; PAUSED = true; const a = APP; APP = null; HEARD = merge(HEARD, t); const nt = HEARD;
     if (a){ $('lText').value = a.text + (nt ? ' / ' + nt : ''); LR = a.rows.concat(nt ? lParse(nt).filter(keep) : []); LD = LD || a.date; } else if (nt){ $('lText').value = nt; LR = lParse(nt).filter(keep); }
     pauseUi(); $('lRecT').textContent = '일시 중지됨 · 계속을 누르면 이어서 녹음해요'; lPaint(); return; }
