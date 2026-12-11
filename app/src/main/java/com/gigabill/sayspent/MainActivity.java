@@ -353,7 +353,7 @@ public class MainActivity extends Activity {
                         if (v != null && v.hasVibrator()) v.vibrate(android.os.VibrationEffect.createOneShot(45, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
                     }
                     if ("sound".equals(mode) || "both".equals(mode)) {
-                        final android.media.ToneGenerator tg = new android.media.ToneGenerator(AudioManager.STREAM_NOTIFICATION, 30);   // 작게, 알아챌 정도만
+                        final android.media.ToneGenerator tg = new android.media.ToneGenerator(AudioManager.STREAM_ALARM, 35);   // 녹음 중엔 미디어·시스템 소리를 꺼 두므로 알람 소리 통로로, 작게
                         tg.startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 70);
                         ui.postDelayed(() -> { try { tg.release(); } catch (Exception ignored) {} }, 400);
                     }
