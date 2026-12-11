@@ -267,9 +267,9 @@ public class MainActivity extends Activity {
                 ArrayList<String> bias = new ArrayList<>(java.util.Arrays.asList("원", "만원", "천원", "만 원", "천 원", "백원", "반반", "썼어", "샀어", "결제", "스타벅스", "이마트", "쿠팡", "편의점", "택시", "점심", "저녁"));
                 i.putExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, bias);
             }
-            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000);
-            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500);
-            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 2000);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 6000);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 5000);
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 10000);
             rec.startListening(i);
         } catch (Exception e) { restartSoon(400); }
     }
@@ -343,6 +343,24 @@ public class MainActivity extends Activity {
     };
 
     class Bridge {
+        // 한 줄이 끝났을 때 알려주기: "vibe" 짧은 진동 · "sound" 짧은 '똑' 소리
+        @JavascriptInterface
+        public void buzz(final String mode) {
+            runOnUiThread(() -> {
+                try {
+                    if ("vibe".equals(mode) || "both".equals(mode)) {
+                        android.os.Vibrator v = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+                        if (v != null && v.hasVibrator()) v.vibrate(android.os.VibrationEffect.createOneShot(45, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
+                    }
+                    if ("sound".equals(mode) || "both".equals(mode)) {
+                        final android.media.ToneGenerator tg = new android.media.ToneGenerator(AudioManager.STREAM_NOTIFICATION, 30);   // 작게, 알아챌 정도만
+                        tg.startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 70);
+                        ui.postDelayed(() -> { try { tg.release(); } catch (Exception ignored) {} }, 400);
+                    }
+                } catch (Exception ignored) {}
+            });
+        }
+
         @JavascriptInterface
         public void setBar(final String hex, final boolean light) { runOnUiThread(() -> MainActivity.this.setBar(hex, light)); }
 
