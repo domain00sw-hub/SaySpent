@@ -254,6 +254,18 @@ small.vl{display:flex;align-items:center;justify-content:center;gap:3px}em.vc{wh
 .tc .tf button.pri{background:#F2683A;border-color:#F2683A;color:#fff}
 .sn{font-size:12.5px;color:var(--mut2);line-height:1.55}.sn b{color:var(--fg)}
 #setSheet .card{gap:14px}
+.csw{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid var(--line2);border-radius:12px;padding:11px 12px 11px 14px;background:var(--card);color:var(--fg);font-family:inherit;text-align:left}
+.csw .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.csw .t b{font-size:14.5px}.csw .t small{font-size:12px;color:var(--mut2);line-height:1.45}
+.tg{width:46px;height:28px;border-radius:14px;background:var(--line2);position:relative;flex:none;transition:background .15s}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:11px;background:#fff;box-shadow:0 1px 2px #0003;transition:left .15s}
+.tg.on{background:#F2683A}.tg.on::after{left:21px}
+.csub{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px;font-size:12.5px;color:var(--mut)}
+.csub select{flex:1;min-width:0;max-width:70%;height:36px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font-family:inherit;font-size:13.5px;font-weight:700;padding:0 8px}
+.day b.ev{position:absolute;top:4px;left:6px;width:5px;height:5px;border-radius:3px;background:#2F6BFF}
+.evs{display:flex;flex-direction:column;gap:6px}
+.evc{display:flex;align-items:center;gap:8px;background:#EAF0FF;border-radius:12px;padding:8px 12px;font-size:13.5px;color:#1F3B8A}
+.evc b{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.evc span{color:#4B63A8;font-size:12.5px;flex:none}
+html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark] .evc span{color:#9FB3EE}
 .aiRow{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border:1.5px solid var(--line2);border-radius:12px;font-size:14.5px}.aiRow b{font-size:13px;color:var(--mut)}.aiRow b.on{color:#16A34A}
 </style>
 </head>
@@ -359,6 +371,12 @@ small.vl{display:flex;align-items:center;justify-content:center;gap:3px}em.vc{wh
     <div class="aiRow"><span>AI 음성 항목 분류</span><b class="aiSt"></b></div>
     <div class="aiRow"><span>AI 영수증 항목 분류</span><b class="aiSt"></b></div>
   </div>
+  <div class="f"><label>캘린더 연동</label>
+    <button class="csw" id="cOut"><span class="t"><b>지출을 캘린더에 표시</b><small>그날 쓴 돈 합계를 캘린더에 올려요. 구글 캘린더에서도 보여요.</small></span><i class="tg"></i></button>
+    <div class="csub" id="cOutSub" style="display:none"><span>올릴 캘린더</span><select id="cOutCal"></select></div>
+    <div class="sn" id="cOutNote" style="display:none"></div>
+    <button class="csw" id="cIn"><span class="t"><b>내 일정을 지출 옆에 보기</b><small>그날 약속을 지출 목록 위에 보여 줘요. 일정은 폰 안에서만 보고 밖으로 보내지 않아요.</small></span><i class="tg"></i></button>
+  </div>
   <div class="f"><label>백업</label>
     <div class="sn">폰 설정 → 구글 → 백업이 켜져 있으면, 기록이 내 구글 계정에 <b>자동으로 백업</b>돼요 (하루에 한 번쯤, 충전 중·와이파이일 때). 새 폰에서 같은 구글 계정으로 시작하면 기록이 돌아와요. 로그인은 필요 없어요.</div>
     <div class="sn">직접 백업하려면 <b>백업 복사</b>를 눌러 메모장 등에 붙여 두세요. 나중에 그 글을 복사한 뒤 <b>백업 복원</b>을 누르면 그대로 돌아와요.</div>
@@ -429,7 +447,7 @@ const amtIn = n => n ? (US() ? ((Math.round(n) || 0) / 100).toFixed(2) : Math.ro
 const amtOf = v => US() ? Math.round((parseFloat(String(v || '').replace(/[^\d.]/g, '')) || 0) * 100) : (parseInt(String(v || '').replace(/\D/g, '')) || 0);
 const AMTMODE = () => US() ? 'decimal' : 'numeric';
 if (US()){ const h = document.getElementById('amtHd'); if (h) h.textContent = '금액 ($)'; }
-const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (k === 'ss.items' && window.calKick) window.calKick(); };
 let UCATS = load('ss.ucats', []);   // 내가 만든 대항목 (자주 쓰는 항목 화면에서)
 const addUcat = n => { if (!CATS.some(c => c[0] === n)) CATS.splice(CATS.length - 1, 0, [n, '#F1F5F9', '#475569', null]); };
 UCATS.forEach(addUcat);
@@ -601,16 +619,18 @@ function paintCal(){
   $('mBar').innerHTML = arr.map(([n, v]) => `<i style="width:${v / tot * 100}%;background:${barCol(catOf(n))}"></i>`).join('');
   $('mBar').style.display = $('mLeg').style.display = arr.length ? '' : 'none';
   $('mLeg').innerHTML = arr.slice(0, 3).map(([n, v]) => `<span><i style="background:${barCol(catOf(n))}"></i>${esc(n)} ${short(v)}</span>`).join('') + (arr.length > 3 ? `<span>외 ${arr.length - 3}개</span>` : '');
+  const EVD = calMonth(y, m);
   const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), today = ymd(new Date());
   let h = '';
   for (let i = 0; i < first; i++) h += '<span></span>';
   for (let d = 1; d <= days; d++){
     const ds = key + '-' + String(d).padStart(2, '0'), sum = mon.filter(e => e.date === ds).reduce((s, e) => s + e.amt, 0), w = (first + d - 1) % 7;
-    h += `<button class="day${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${ds === today ? ' today' : ''}${ds === sel ? ' sel' : ''}" data-d="${ds}"><i>${d}</i><small>${sum ? short(sum) : ''}</small>${DIARY[ds] ? '<b class="dm"></b>' : ''}</button>`;
+    h += `<button class="day${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${ds === today ? ' today' : ''}${ds === sel ? ' sel' : ''}" data-d="${ds}"><i>${d}</i><small>${sum ? short(sum) : ''}</small>${DIARY[ds] ? '<b class="dm"></b>' : ''}${EVD[ds] ? '<b class="ev"></b>' : ''}</button>`;
   }
   $('grid').innerHTML = h;
   const it = E.filter(e => e.date === sel).sort((a, b) => b.t - a.t), dd = new Date(sel + 'T00:00:00');
   let L = `<div class="lh"><span>${dd.getMonth() + 1}월 ${dd.getDate()}일 ${'일월화수목금토'[dd.getDay()]}요일${it.length ? ' · ' + won(it.reduce((s, e) => s + e.amt, 0)) : ''}</span><span class="cnt">${it.length ? it.length + '건' : ''}</span></div>`;
+  const EV = EVD[sel] || []; if (EV.length) L += '<div class="evs">' + EV.map(v => `<div class="evc">📅 <b>${esc(v.t)}</b><span>${v.a ? (LNG === 'en' ? 'All day' : '하루 종일') : hm(v.s)}</span></div>`).join('') + '</div>';
   L += it.length ? it.map(e => { const c = catOf(e.cat); return `<button class="it" data-id="${e.id}"><span class="del" role="button" aria-label="삭제">✕</span><span class="ic" style="${chipCss(c)}">${SHORT[c[0]] || c[0]}</span><span class="nm"><b>${esc(e.name)}</b><small>${esc(c[0])} · ${hm(e.t)}${e.memo ? ' · ' + esc(e.memo) : ''}</small></span><span class="won">${won(e.amt)}</span></button>`; }).join('')
     : '<div class="empty">이날은 기록이 없어요.<br>위 <b style="color:#F2683A">말하기</b>로 ' + (US() ? '"코스트코 120불"' : '"스타벅스 오천원"') + '처럼 말하거나<br><b style="color:#F2683A">영수증</b>을 찍어 보세요.</div>';
   L += `<div class="addW"><button class="addRow" id="moreRow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>이어서 말하기</button><button class="addRow" id="addRow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>키보드로 추가</button></div>`;   // 고른 날짜에 말로 더 넣거나, 키보드로 한 건씩
@@ -1184,12 +1204,48 @@ function applyTheme(){ const dark = theme === 'dark' || (theme === 'system' && s
 function aiState(){ const on = !!AI_URL && navigator.onLine !== false; document.querySelectorAll('.aiSt').forEach(b => { b.textContent = !AI_URL ? '준비 중' : on ? '사용 중' : '인터넷 연결 안 됨'; b.classList.toggle('on', on); }); }
 document.addEventListener('click', e => { if (e.target.closest('.gear')){ aiState(); $('setSheet').classList.add('on'); } });
 $('setClose').onclick = () => $('setSheet').classList.remove('on');
+// ── 캘린더 연동 (2026-12-11): 둘 다 기본 꺼짐 · 설정에서 각각 켜고 끔
+let CAL = load('ss.cal', { out: false, cal: 'local', inn: false });
+const calCan = () => !!(window.Android && Android.calSync);
+let calT = null, calCache = {};
+function calWant(){ const by = {}; E.forEach(e => { if (!e.date) return; (by[e.date] = by[e.date] || []).push(e); });
+  const W = {}; for (const d in by){ const it = by[d].sort((a, b) => a.t - b.t), tot = it.reduce((s, e) => s + e.amt, 0); if (!tot && !it.length) continue;
+    const nm = c => LNG === 'en' && typeof CAT_EN !== 'undefined' && CAT_EN[c] ? CAT_EN[c] : c;
+    W[d] = { t: (LNG === 'en' ? '💰 Spent ' : '💰 지출 ') + won(tot), d: it.map(e => nm(catOf(e.cat)[0]) + ' ' + (e.name || '') + ' ' + won(e.amt)).join('\n') + '\n\n' + (LNG === 'en' ? 'Voice Moneybook' : '음성 머니북') }; }
+  return W; }
+window.calKick = () => { if (!CAL.out || !calCan()) return; clearTimeout(calT); calT = setTimeout(() => { try { Android.calSync(CAL.cal, JSON.stringify(calWant())); } catch (e) {} }, 700); };
+function calMonth(y, m){ const key = y + '-' + m; if (!CAL.inn || !calCan()) return {};
+  if (calCache[key]) return calCache[key];
+  const R = {}; try { const p = n => String(n).padStart(2, '0'), last = new Date(y, m + 1, 0).getDate();
+    JSON.parse(Android.calEvents(y + '-' + p(m + 1) + '-01', y + '-' + p(m + 1) + '-' + p(last)) || '[]').forEach(v => { const d = ymd(new Date(v.s)); (R[d] = R[d] || []).push(v); }); } catch (e) {}
+  for (const d in R) R[d].sort((a, b) => (b.a - a.a) || (a.s - b.s));
+  return calCache[key] = R; }
+window.onCalResume = () => { calCache = {}; if (CAL.inn) try { paintCal(); } catch (e) {} };
+function calPaint(){ $('cOut').querySelector('.tg').classList.toggle('on', CAL.out); $('cIn').querySelector('.tg').classList.toggle('on', CAL.inn);
+  $('cOutSub').style.display = $('cOutNote').style.display = CAL.out ? '' : 'none';
+  if (!CAL.out) return;
+  let L = []; try { L = JSON.parse(Android.calList() || '[]').filter(c => c.w && /google/i.test(c.type)); } catch (e) {}
+  $('cOutCal').innerHTML = `<option value="local">음성 머니북 (이 폰에만)</option>` + L.map(c => `<option value="${c.id}">${esc(c.name === c.acc ? c.acc : c.name + ' · ' + c.acc)}</option>`).join('');
+  if (CAL.cal !== 'local' && !L.some(c => c.id === CAL.cal)) CAL.cal = 'local';
+  $('cOutCal').value = CAL.cal;
+  $('cOutNote').innerHTML = CAL.cal === 'local' ? '이 폰의 구글 캘린더 앱·삼성 캘린더에 <b>음성 머니북</b> 캘린더로 보여요. 컴퓨터에서도 보려면 위에서 <b>구글 계정 캘린더</b>를 고르세요.' : '구글 계정에 올라가서 <b>컴퓨터·다른 폰</b>의 구글 캘린더에서도 보여요. 끄면 머니북이 올린 지출만 지워져요.'; }
+let calNext = null;
+window.onCalPerm = ok => { const f = calNext; calNext = null; if (!ok){ toast('캘린더를 허용해야 쓸 수 있어요'); return; } if (f) f(); };
+const calNeed = f => { if (!calCan()){ toast('이 버전에서는 쓸 수 없어요'); return; } if (Android.calHas()) f(); else { calNext = f; Android.calPerm(); } };
+$('cOut').onclick = () => { if (CAL.out){ CAL.out = false; save('ss.cal', CAL); try { Android.calSync(CAL.cal, '{}'); } catch (e) {} calPaint(); toast('캘린더에서 지출을 지웠어요'); return; }
+  calNeed(() => { CAL.out = true; save('ss.cal', CAL); calPaint(); window.calKick(); toast('지출을 캘린더에 올렸어요'); }); };
+$('cIn').onclick = () => { if (CAL.inn){ CAL.inn = false; save('ss.cal', CAL); calPaint(); paintCal(); return; }
+  calNeed(() => { CAL.inn = true; calCache = {}; save('ss.cal', CAL); calPaint(); paintCal(); }); };
+$('cOutCal').onchange = () => { const old = CAL.cal; try { Android.calSync(old, '{}'); } catch (e) {} CAL.cal = $('cOutCal').value; save('ss.cal', CAL); calPaint(); window.calKick(); toast('이 캘린더로 옮겼어요'); };
+document.addEventListener('click', e => { if (e.target.closest('.gear')) calPaint(); });
+if (CAL.out && calCan() && !Android.calHas()){ CAL.out = false; save('ss.cal', CAL); }
+if (CAL.inn && calCan() && !Android.calHas()){ CAL.inn = false; save('ss.cal', CAL); }
 // ── 백업·복원·되돌리기·엑셀 보고서
 const BKEYS = ['ss.items', 'ss.cart', 'ss.learn', 'ss.diary', 'ss.tmp', 'ss.ucats'];
 const snap = () => { const d = {}; BKEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v != null) d[k] = v; } catch (e) {} }); return d; };
 function applyData(d){ BKEYS.forEach(k => { try { if (d[k] != null) localStorage.setItem(k, d[k]); else localStorage.removeItem(k); } catch (e) {} });
   E = load('ss.items', []); CART = load('ss.cart', []); LEARN = load('ss.learn', {}); DIARY = load('ss.diary', {}); TMP = load('ss.tmp', []); UCATS = load('ss.ucats', []); UCATS.forEach(addUcat);
-  paintCal(); paintHis(); paintCart(); paintTmp(); }
+  paintCal(); paintHis(); paintCart(); paintTmp(); if (window.calKick) window.calKick(); }
 const autoBak = () => save('ss.bak', { at: Date.now(), data: snap() });
 const fmtAt = t => { const d = new Date(t); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const cntOf = d => { let n = 0, m = 0; try { n = JSON.parse(d['ss.items'] || '[]').length; m = Object.keys(JSON.parse(d['ss.diary'] || '{}')).length; } catch (e) {} return '지출 ' + n + '건 · 오늘의 한 줄 ' + m + '개'; };
@@ -1324,6 +1380,7 @@ paintCal(); paintCart(); paintHis(); paintTmp();
 const CAT_EN = { '외식비': 'Dining Out', '카페·간식': 'Cafe & Snacks', '주류·담배': 'Alcohol & Tobacco', '장보기': 'Groceries', '편의점': 'Convenience Store', '교통': 'Transportation', '자동차': 'Car', '쇼핑': 'Shopping', '생활용품': 'Household', '주거·관리비': 'Housing & Utilities', '통신·구독': 'Phone & Subscriptions', '의료·건강': 'Health & Medical', '운동': 'Fitness & Sports', '미용': 'Beauty', '교육': 'Education', '육아': 'Kids & Baby', '반려동물': 'Pets', '여가·문화': 'Entertainment', '여행·숙박': 'Travel & Lodging', '경조사·선물': 'Gifts & Occasions', '모임·회비': 'Clubs & Dues', '보험·세금': 'Insurance & Taxes', '금융·수수료': 'Banking & Fees', '기부': 'Donations', '수리·AS': 'Repairs & Service', '택배·우편': 'Shipping & Mail', '사업': 'Business', '기타': 'Other' };
 const SHORT_EN = { '외식': 'Food', '카페': 'Cafe', '술담배': 'Drinks', '편의점': 'Store', '교통': 'Ride', '자동차': 'Car', '쇼핑': 'Shop', '생활': 'Home', '주거': 'House', '통신': 'Phone', '의료': 'Health', '운동': 'Fit', '미용': 'Beauty', '교육': 'Edu', '육아': 'Kids', '반려': 'Pets', '여가': 'Fun', '여행': 'Travel', '선물': 'Gifts', '모임': 'Clubs', '세금': 'Tax', '금융': 'Bank', '기부': 'Give', '수리': 'Repair', '택배': 'Ship', '사업': 'Biz', '기타': 'Other' };
 const EN_EX = Object.assign({}, SHORT_EN, CAT_EN, {
+  '캘린더 연동': 'Calendar', '지출을 캘린더에 표시': 'Show spending on calendar', '그날 쓴 돈 합계를 캘린더에 올려요. 구글 캘린더에서도 보여요.': 'Adds each day\'s total to your calendar. Shows in Google Calendar too.', '내 일정을 지출 옆에 보기': 'Show my events with spending', '그날 약속을 지출 목록 위에 보여 줘요. 일정은 폰 안에서만 보고 밖으로 보내지 않아요.': 'Shows that day\'s events above your spending. Events stay on your phone.', '올릴 캘린더': 'Calendar', '음성 머니북 (이 폰에만)': 'Voice Moneybook (this phone only)', '하루 종일': 'All day', '캘린더를 허용해야 쓸 수 있어요': 'Allow calendar access to use this', '캘린더에서 지출을 지웠어요': 'Removed spending from calendar', '지출을 캘린더에 올렸어요': 'Spending added to calendar', '이 캘린더로 옮겼어요': 'Moved to this calendar', '이 폰의 구글 캘린더 앱·삼성 캘린더에': 'Shows on this phone\'s Google/Samsung Calendar as', '캘린더로 보여요. 컴퓨터에서도 보려면 위에서': '. To see it on a computer, pick a', '구글 계정 캘린더': 'Google account calendar', '를 고르세요.': 'above.', '구글 계정에 올라가서': 'Saved to your Google account, so it shows on', '컴퓨터·다른 폰': 'computers and other phones', '의 구글 캘린더에서도 보여요. 끄면 머니북이 올린 지출만 지워져요.': 'too. Turning off removes only what Moneybook added.',
   '말하기': 'Speak', '영수증': 'Receipt', '이어서 말하기': 'Keep talking', '키보드로 추가': 'Add by keyboard', '오늘의 한 줄': 'Today\'s note', '달력': 'Calendar', '장보기 계산': 'Shopping list', '히스토리': 'History', '임시보관함': 'Drafts', '자주 쓰는': 'Favorites', '자주 쓰는 항목': 'Favorites',
   '이번 달 쓴 돈': 'Spent this month', '아직 기록이 없어요': 'No records yet', '설정': 'Settings', '닫기': 'Close', '이전 달': 'Previous month', '다음 달': 'Next month',
   '화면': 'Theme', '밝게': 'Light', '어둡게': 'Dark', '시스템': 'System', '언어 (말하기·화면)': 'Language (voice & screen)', '나라 (돈 단위·매장 사전)': 'Country (currency & store names)', '한국어': '한국어', '🇰🇷 한국 (원)': '🇰🇷 Korea (₩)', '🇺🇸 미국 ($)': '🇺🇸 USA ($)',

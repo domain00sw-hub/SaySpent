@@ -32,6 +32,7 @@ public class MainActivity extends Activity {
     private boolean ko() { String l = appLang != null ? appLang : Locale.getDefault().getLanguage(); return "ko".equals(l); }
 
     private static final int REQ_MIC = 8;
+    private static final int REQ_CAL = 9;
     private static final int REQ_SHOT = 21;
     private static final int REQ_SAVE = 22;
     private static final int REQ_OPEN = 23;
@@ -213,6 +214,135 @@ public class MainActivity extends Activity {
             w.setNavigationBarColor(Color.parseColor(hex));
             w.getDecorView().setSystemUiVisibility(light ? (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) : 0);
         } catch (Exception ignored) {}
+    }
+
+
+    // ── 캘린더 연동 (2026-12-11): 폰 캘린더를 거쳐 구글 캘린더와 맞춰져요 (구글 로그인 없음)
+    //   내보내기: 날짜마다 '💰 지출 합계' 하루 종일 일정 1개 (UID_2445 = vmb-날짜 로 우리 것만 구별)
+    //   가져오기: 그날 일정을 읽어서 보여 주기만 (밖으로 보내지 않음)
+    private static final String VMB_ACC = "음성 머니북";
+    private boolean calOk() { return checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED && checkSelfPermission(Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED; }
+    private static String jq(String s) { if (s == null) return "\"\""; StringBuilder b = new StringBuilder("\""); for (char c : s.toCharArray()) { if (c == '"' || c == '\\') b.append('\\').append(c); else if (c == '\n') b.append("\\n"); else if (c < 32) b.append(' '); else b.append(c); } return b.append('"').toString(); }
+    private long localCalId(boolean make) {
+        android.content.ContentResolver cr = getContentResolver();
+        try (android.database.Cursor c = cr.query(android.provider.CalendarContract.Calendars.CONTENT_URI, new String[]{android.provider.CalendarContract.Calendars._ID},
+                android.provider.CalendarContract.Calendars.ACCOUNT_NAME + "=? AND " + android.provider.CalendarContract.Calendars.ACCOUNT_TYPE + "=?",
+                new String[]{VMB_ACC, android.provider.CalendarContract.ACCOUNT_TYPE_LOCAL}, null)) {
+            if (c != null && c.moveToFirst()) return c.getLong(0);
+        } catch (Exception e) { return -1; }
+        if (!make) return -1;
+        try {
+            android.net.Uri u = android.provider.CalendarContract.Calendars.CONTENT_URI.buildUpon()
+                .appendQueryParameter(android.provider.CalendarContract.CALLER_IS_SYNCADAPTER, "true")
+                .appendQueryParameter(android.provider.CalendarContract.Calendars.ACCOUNT_NAME, VMB_ACC)
+                .appendQueryParameter(android.provider.CalendarContract.Calendars.ACCOUNT_TYPE, android.provider.CalendarContract.ACCOUNT_TYPE_LOCAL).build();
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put(android.provider.CalendarContract.Calendars.ACCOUNT_NAME, VMB_ACC);
+            v.put(android.provider.CalendarContract.Calendars.ACCOUNT_TYPE, android.provider.CalendarContract.ACCOUNT_TYPE_LOCAL);
+            v.put(android.provider.CalendarContract.Calendars.NAME, VMB_ACC);
+            v.put(android.provider.CalendarContract.Calendars.CALENDAR_DISPLAY_NAME, ko() ? "음성 머니북" : "Voice Moneybook");
+            v.put(android.provider.CalendarContract.Calendars.CALENDAR_COLOR, 0xFFF2683A);
+            v.put(android.provider.CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL, android.provider.CalendarContract.Calendars.CAL_ACCESS_OWNER);
+            v.put(android.provider.CalendarContract.Calendars.OWNER_ACCOUNT, VMB_ACC);
+            v.put(android.provider.CalendarContract.Calendars.VISIBLE, 1);
+            v.put(android.provider.CalendarContract.Calendars.SYNC_EVENTS, 1);
+            v.put(android.provider.CalendarContract.Calendars.CALENDAR_TIME_ZONE, java.util.TimeZone.getDefault().getID());
+            android.net.Uri r = getContentResolver().insert(u, v);
+            return r == null ? -1 : Long.parseLong(r.getLastPathSegment());
+        } catch (Exception e) { return -1; }
+    }
+    private long calIdOf(String id, boolean make) { if (id == null || id.isEmpty() || "local".equals(id)) return localCalId(make); try { return Long.parseLong(id); } catch (Exception e) { return -1; } }
+    // 쓸 수 있는 캘린더 목록 (구글 계정 캘린더들). 우리 로컬 캘린더는 빼고
+    private String calListJson() {
+        if (!calOk()) return "[]";
+        StringBuilder b = new StringBuilder("[");
+        try (android.database.Cursor c = getContentResolver().query(android.provider.CalendarContract.Calendars.CONTENT_URI,
+                new String[]{android.provider.CalendarContract.Calendars._ID, android.provider.CalendarContract.Calendars.CALENDAR_DISPLAY_NAME, android.provider.CalendarContract.Calendars.ACCOUNT_NAME, android.provider.CalendarContract.Calendars.ACCOUNT_TYPE, android.provider.CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL},
+                null, null, null)) {
+            while (c != null && c.moveToNext()) {
+                if (VMB_ACC.equals(c.getString(2)) && android.provider.CalendarContract.ACCOUNT_TYPE_LOCAL.equals(c.getString(3))) continue;
+                boolean w = c.getInt(4) >= android.provider.CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR;
+                if (b.length() > 1) b.append(',');
+                b.append("{\"id\":\"").append(c.getLong(0)).append("\",\"name\":").append(jq(c.getString(1))).append(",\"acc\":").append(jq(c.getString(2))).append(",\"type\":").append(jq(c.getString(3))).append(",\"w\":").append(w).append('}');
+            }
+        } catch (Exception ignored) {}
+        return b.append(']').toString();
+    }
+    private static long utcDay(String ymd) { java.util.Calendar k = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")); k.clear(); k.set(Integer.parseInt(ymd.substring(0, 4)), Integer.parseInt(ymd.substring(5, 7)) - 1, Integer.parseInt(ymd.substring(8, 10))); return k.getTimeInMillis(); }
+    // want: {"2026-12-11":{"t":"제목","d":"내용"}, ...} → 이 캘린더의 우리 일정을 그대로 맞춤 (없는 날은 지움)
+    private void calSyncNow(String calId, String want) {
+        if (!calOk()) return;
+        long cid = calIdOf(calId, true); if (cid < 0) return;
+        android.content.ContentResolver cr = getContentResolver();
+        org.json.JSONObject W; try { W = new org.json.JSONObject(want == null || want.isEmpty() ? "{}" : want); } catch (Exception e) { return; }
+        java.util.HashSet<String> seen = new java.util.HashSet<>();
+        try (android.database.Cursor c = cr.query(android.provider.CalendarContract.Events.CONTENT_URI,
+                new String[]{android.provider.CalendarContract.Events._ID, android.provider.CalendarContract.Events.UID_2445, android.provider.CalendarContract.Events.TITLE, android.provider.CalendarContract.Events.DESCRIPTION},
+                android.provider.CalendarContract.Events.CALENDAR_ID + "=? AND " + android.provider.CalendarContract.Events.UID_2445 + " LIKE 'vmb-%' AND " + android.provider.CalendarContract.Events.DELETED + "=0",
+                new String[]{String.valueOf(cid)}, null)) {
+            while (c != null && c.moveToNext()) {
+                long id = c.getLong(0); String day = c.getString(1).substring(4);
+                android.net.Uri eu = android.content.ContentUris.withAppendedId(android.provider.CalendarContract.Events.CONTENT_URI, id);
+                org.json.JSONObject o = W.optJSONObject(day);
+                if (o == null || seen.contains(day)) { cr.delete(eu, null, null); continue; }
+                seen.add(day);
+                String t = o.optString("t"), d = o.optString("d");
+                if (!t.equals(c.getString(2)) || !d.equals(c.getString(3) == null ? "" : c.getString(3))) {
+                    android.content.ContentValues v = new android.content.ContentValues();
+                    v.put(android.provider.CalendarContract.Events.TITLE, t); v.put(android.provider.CalendarContract.Events.DESCRIPTION, d);
+                    cr.update(eu, v, null, null);
+                }
+            }
+        } catch (Exception ignored) {}
+        java.util.Iterator<String> it = W.keys();
+        while (it.hasNext()) {
+            String day = it.next(); if (seen.contains(day) || day.length() != 10) continue;
+            org.json.JSONObject o = W.optJSONObject(day); if (o == null) continue;
+            try {
+                long st = utcDay(day);
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.CalendarContract.Events.CALENDAR_ID, cid);
+                v.put(android.provider.CalendarContract.Events.TITLE, o.optString("t"));
+                v.put(android.provider.CalendarContract.Events.DESCRIPTION, o.optString("d"));
+                v.put(android.provider.CalendarContract.Events.DTSTART, st);
+                v.put(android.provider.CalendarContract.Events.DTEND, st + 86400000L);
+                v.put(android.provider.CalendarContract.Events.ALL_DAY, 1);
+                v.put(android.provider.CalendarContract.Events.EVENT_TIMEZONE, "UTC");
+                v.put(android.provider.CalendarContract.Events.UID_2445, "vmb-" + day);
+                v.put(android.provider.CalendarContract.Events.AVAILABILITY, android.provider.CalendarContract.Events.AVAILABILITY_FREE);
+                v.put(android.provider.CalendarContract.Events.HAS_ALARM, 0);
+                cr.insert(android.provider.CalendarContract.Events.CONTENT_URI, v);
+            } catch (Exception ignored) {}
+        }
+    }
+    // from~to (YYYY-MM-DD, to 포함) 사이 내 일정 — 우리 지출 일정은 빼고
+    private String calEventsJson(String from, String to) {
+        if (!calOk()) return "[]";
+        StringBuilder b = new StringBuilder("[");
+        try {
+            java.util.Calendar a = java.util.Calendar.getInstance(); a.clear(); a.set(Integer.parseInt(from.substring(0, 4)), Integer.parseInt(from.substring(5, 7)) - 1, Integer.parseInt(from.substring(8, 10)));
+            java.util.Calendar z = java.util.Calendar.getInstance(); z.clear(); z.set(Integer.parseInt(to.substring(0, 4)), Integer.parseInt(to.substring(5, 7)) - 1, Integer.parseInt(to.substring(8, 10))); z.add(java.util.Calendar.DATE, 1);
+            long mine = localCalId(false);
+            android.net.Uri.Builder ub = android.provider.CalendarContract.Instances.CONTENT_URI.buildUpon();
+            android.content.ContentUris.appendId(ub, a.getTimeInMillis() - 86400000L); android.content.ContentUris.appendId(ub, z.getTimeInMillis() + 86400000L);
+            try (android.database.Cursor c = getContentResolver().query(ub.build(),
+                    new String[]{android.provider.CalendarContract.Instances.TITLE, android.provider.CalendarContract.Instances.BEGIN, android.provider.CalendarContract.Instances.END, android.provider.CalendarContract.Instances.ALL_DAY, android.provider.CalendarContract.Instances.CALENDAR_ID, android.provider.CalendarContract.Instances.UID_2445, android.provider.CalendarContract.Instances.VISIBLE},
+                    null, null, android.provider.CalendarContract.Instances.BEGIN + " ASC")) {
+                while (c != null && c.moveToNext()) {
+                    if (c.getLong(4) == mine) continue;
+                    String uid = c.getString(5); if (uid != null && uid.startsWith("vmb-")) continue;
+                    if (c.getInt(6) == 0) continue;
+                    boolean all = c.getInt(3) == 1; long bg = c.getLong(1), en = c.getLong(2);
+                    if (all) { // 하루 종일 일정은 UTC 날짜 → 그날로
+                        java.util.Calendar u = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")); u.setTimeInMillis(bg);
+                        java.util.Calendar l = java.util.Calendar.getInstance(); l.clear(); l.set(u.get(java.util.Calendar.YEAR), u.get(java.util.Calendar.MONTH), u.get(java.util.Calendar.DATE));
+                        long days = Math.max(1, (en - bg + 3600000L) / 86400000L);
+                        for (int i = 0; i < days && i < 62; i++) { if (b.length() > 1) b.append(','); b.append("{\"t\":").append(jq(c.getString(0))).append(",\"s\":").append(l.getTimeInMillis()).append(",\"a\":true}"); l.add(java.util.Calendar.DATE, 1); }
+                    } else { if (b.length() > 1) b.append(','); b.append("{\"t\":").append(jq(c.getString(0))).append(",\"s\":").append(bg).append(",\"a\":false}"); }
+                }
+            }
+        } catch (Exception ignored) {}
+        return b.append(']').toString();
     }
 
     private void js(String code) { ui.post(() -> web.evaluateJavascript(code, null)); }
@@ -434,19 +564,31 @@ public class MainActivity extends Activity {
         public void receipt() { runOnUiThread(MainActivity.this::pickReceipt); }
 
         @JavascriptInterface
+        public boolean calHas() { return calOk(); }
+        @JavascriptInterface
+        public void calPerm() { runOnUiThread(() -> { if (calOk()) js("window.onCalPerm && window.onCalPerm(true)"); else requestPermissions(new String[]{Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR}, REQ_CAL); }); }
+        @JavascriptInterface
+        public String calList() { return calListJson(); }
+        @JavascriptInterface
+        public void calSync(final String calId, final String want) { new Thread(() -> { synchronized (MainActivity.this) { calSyncNow(calId, want); } }).start(); }
+        @JavascriptInterface
+        public String calEvents(String from, String to) { return calEventsJson(from, to); }
+
+        @JavascriptInterface
         public void toast(final String msg) { runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show()); }
     }
 
     @Override
     public void onRequestPermissionsResult(int req, String[] p, int[] g) {
         super.onRequestPermissionsResult(req, p, g);
+        if (req == REQ_CAL) { js("window.onCalPerm && window.onCalPerm(" + calOk() + ")"); return; }
         if (req != REQ_MIC) return;
         if (g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED) beginListen();
         else { Toast.makeText(this, "마이크를 허용해야 말로 기록할 수 있어요", Toast.LENGTH_LONG).show(); js("window.onVoiceState && window.onVoiceState('off')"); }
     }
 
     @Override
-    protected void onResume() { super.onResume(); ui.postDelayed(this::warmUp, 300); }
+    protected void onResume() { super.onResume(); ui.postDelayed(this::warmUp, 300); js("window.onCalResume && window.onCalResume()"); }
     @Override
     protected void onPause() { super.onPause(); try { if (warm != null) { warm.destroy(); warm = null; } } catch (Exception ignored) {} if (active) stopListen(true); try { if (tts != null) tts.stop(); } catch (Exception ignored) {} }
 
