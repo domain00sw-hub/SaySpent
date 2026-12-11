@@ -1290,16 +1290,25 @@ window.onOpenDay = () => { let d = ''; try { d = (window.Android && Android.take
   for (const id of ['setSheet', 'tSheet', 'sheet']) try { $(id).classList.remove('on'); } catch (e) {}
   sel = d; view = new Date(d + 'T00:00:00'); view.setDate(1); go('sCal'); paintCal();
   let mic = false; try { mic = !!(Android.takeMic && Android.takeMic()); } catch (e) {}
-  if (mic){ TDATE = d; setTimeout(() => { try { $('micBtn').click(); } catch (e) {} }, 250); return; }
+  if (mic){ setTimeout(() => { TDATE = d; try { localStorage.removeItem('ss.draft2'); } catch (e) {} listen('spend'); }, 250); return; }
   setTimeout(() => { try { $('dayList').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 150); };
 // ── 홈 화면 달력 위젯: 날짜별 합계(짧게)·월 합계·일정 날짜·공휴일만 넘김 (데이터 많아도 가볍게, 저장 후 1초 모아서 한 번)
 let wgT = null;
 window.wgKick = () => { if (!(window.Android && Android.wgData)) return; clearTimeout(wgT); wgT = setTimeout(() => { try {
   const dd = {}, mm = {}; E.forEach(e => { if (!e.date) return; dd[e.date] = (dd[e.date] || 0) + e.amt; const k = e.date.slice(0, 7); mm[k] = (mm[k] || 0) + e.amt; });
   const D = {}, M = {}, P = {}, H = {}; for (const k in dd) if (dd[k]) D[k] = short(dd[k]); for (const k in mm) if (mm[k]) M[k] = short(mm[k]);
+  // 위젯 세부사항 창용: 최근 400일 항목·월별 분류 합계 (오래된 건 합계만)
+  const nm = c => LNG === 'en' && typeof CAT_EN !== 'undefined' && CAT_EN[c] ? CAT_EN[c] : c;
+  const lim = ymd(new Date(Date.now() - 400 * 864e5)), mlim = lim.slice(0, 7), DL = {}, DT = {}, ML = {}, MT = {}, PL = {}, mc = {};
+  E.forEach(e => { if (!e.date) return; const c = nm(catOf(e.cat)[0]);
+    if (e.date >= lim) (DL[e.date] = DL[e.date] || []).push([c, e.name || '', won(e.amt), e.t || 0]);
+    const k = e.date.slice(0, 7); if (k >= mlim){ mc[k] = mc[k] || {}; mc[k][c] = (mc[k][c] || 0) + e.amt; } });
+  for (const k in DL){ DL[k] = DL[k].sort((a, b) => a[3] - b[3]).map(x => x.slice(0, 3)); DT[k] = won(dd[k] || 0); }
+  for (const k in mc){ ML[k] = Object.entries(mc[k]).sort((a, b) => b[1] - a[1]).map(([c, v]) => [c, won(v)]); MT[k] = won(mm[k] || 0); }
+  for (const k in PLANS) if (k >= lim && (PLANS[k] || []).length) PL[k] = PLANS[k].slice().sort((a, b) => (a.tm || '') < (b.tm || '') ? -1 : 1).map(x => [x.tm || '', x.t]);
   for (const k in PLANS) if ((PLANS[k] || []).some(x => !x.done)) P[k] = 1;
   const y0 = new Date().getFullYear(); for (let y = y0 - 2; y <= Math.min(2050, y0 + 3); y++) Object.assign(H, holidays(y));
-  Android.wgData(JSON.stringify({ c: CTRY, en: LNG === 'en', d: D, m: M, p: P, h: H })); } catch (e) {} }, 1000); };
+  Android.wgData(JSON.stringify({ c: CTRY, en: LNG === 'en', d: D, m: M, p: P, h: H, dl: DL, dt: DT, ml: ML, mt: MT, pl: PL })); } catch (e) {} }, 1000); };
 window.calKick = () => { if (!CAL.out || !calCan()) return; clearTimeout(calT); calT = setTimeout(() => { try { Android.calSync(CAL.cal, JSON.stringify(calWant())); } catch (e) {} }, 700); };
 function calMonth(y, m){ const key = y + '-' + m; if (!CAL.inn || !calCan()) return {};
   if (calCache[key]) return calCache[key];

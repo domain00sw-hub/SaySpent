@@ -48,6 +48,8 @@
                 <data android:scheme="moneybook" android:host="open" />
             </intent-filter>
         </activity>
+        <activity android:name=".WgDetail" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" android:launchMode="singleInstance" android:screenOrientation="portrait" />
         <receiver android:name=".CalWidget" android:exported="false" android:label="@string/wg_label">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

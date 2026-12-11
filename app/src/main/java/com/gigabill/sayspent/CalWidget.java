@@ -50,6 +50,12 @@ public class CalWidget extends AppWidgetProvider {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return PendingIntent.getActivity(c, rq, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
+    private static PendingIntent detail(Context c, String key, String val, int rq) {
+        Intent i = new Intent(c, WgDetail.class).putExtra(key, val);
+        i.setData(Uri.parse("moneybook://detail/" + key + "/" + val));   // 날짜마다 다른 창이 되게
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        return PendingIntent.getActivity(c, rq, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
     private static String ymd(Calendar k) { return String.format(java.util.Locale.US, "%04d-%02d-%02d", k.get(Calendar.YEAR), k.get(Calendar.MONTH) + 1, k.get(Calendar.DAY_OF_MONTH)); }
 
     static void draw(Context c, AppWidgetManager m, int wid) {
@@ -80,6 +86,7 @@ public class CalWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.wNext, bc(c, A_NEXT, 2));
         v.setOnClickPendingIntent(R.id.wHome, bc(c, A_HOME, 3));
         v.setOnClickPendingIntent(R.id.wMic, open(c, today, true, 4));
+        v.setOnClickPendingIntent(R.id.wTotBox, detail(c, "month", mkey, 5));
 
         v.removeAllViews(R.id.wRows);
         Calendar g = (Calendar) k.clone(); g.add(Calendar.DAY_OF_MONTH, -(g.get(Calendar.DAY_OF_WEEK) - 1));
@@ -97,7 +104,7 @@ public class CalWidget extends AppWidgetProvider {
                 if (inM && !hol.isEmpty()) { cell.setTextViewText(R.id.cH, hol); cell.setViewVisibility(R.id.cH, View.VISIBLE); }
                 cell.setTextViewText(R.id.cA, inM ? D.optString(ds, "") : "");
                 if (inM && P.has(ds)) cell.setViewVisibility(R.id.cP, View.VISIBLE);
-                cell.setOnClickPendingIntent(R.id.wCell, open(c, ds, false, 100 + Integer.parseInt(ds.replace("-", "").substring(2))));
+                cell.setOnClickPendingIntent(R.id.wCell, detail(c, "day", ds, 100 + Integer.parseInt(ds.replace("-", "").substring(2))));
                 row.addView(R.id.wRow, cell);
                 g.add(Calendar.DAY_OF_MONTH, 1);
             }
