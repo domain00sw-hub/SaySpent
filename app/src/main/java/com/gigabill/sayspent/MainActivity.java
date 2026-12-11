@@ -28,6 +28,9 @@ import android.widget.Toast;
 import java.util.ArrayList;
 
 public class MainActivity extends Activity {
+    private String appLang = null;   // 앱 언어 (JS에서 알려줌), 없으면 폰 언어
+    private boolean ko() { String l = appLang != null ? appLang : Locale.getDefault().getLanguage(); return "ko".equals(l); }
+
     private static final int REQ_MIC = 8;
     private static final int REQ_SHOT = 21;
     private static final int REQ_SAVE = 22;
@@ -145,13 +148,13 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new android.webkit.WebChromeClient() {   // 확인 창: 위에 "file://…" 주소 없이 내용만
             @Override public boolean onJsConfirm(WebView v, String url, String msg, final android.webkit.JsResult r) {
                 new android.app.AlertDialog.Builder(MainActivity.this).setMessage(msg)
-                    .setPositiveButton("확인", (d, w) -> r.confirm()).setNegativeButton("취소", (d, w) -> r.cancel())
+                    .setPositiveButton(ko() ? "확인" : "OK", (d, w) -> r.confirm()).setNegativeButton(ko() ? "취소" : "Cancel", (d, w) -> r.cancel())
                     .setOnCancelListener(d -> r.cancel()).show();
                 return true;
             }
             @Override public boolean onJsAlert(WebView v, String url, String msg, final android.webkit.JsResult r) {
                 new android.app.AlertDialog.Builder(MainActivity.this).setMessage(msg)
-                    .setPositiveButton("확인", (d, w) -> r.confirm()).setOnCancelListener(d -> r.confirm()).show();
+                    .setPositiveButton(ko() ? "확인" : "OK", (d, w) -> r.confirm()).setOnCancelListener(d -> r.confirm()).show();
                 return true;
             }
         });
@@ -356,6 +359,9 @@ public class MainActivity extends Activity {
 
     class Bridge {
         // 한 줄이 끝났을 때 알려주기: "vibe" 짧은 진동 · "sound" 짧은 '똑' 소리
+        @JavascriptInterface
+        public void setLang(String l) { appLang = l; }
+
         @JavascriptInterface
         public String country() {   // 사는 나라 (유심 → 통신망 → 폰 지역 순서), 예: "US", "KR"
             try {
