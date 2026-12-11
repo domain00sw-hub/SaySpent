@@ -32,6 +32,22 @@ const pick = (s, a, b) => { try { return JSON.parse(s.slice(s.indexOf(a), s.last
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    if (req.method === 'GET'){
+      const path = new URL(req.url).pathname;
+      // 앱 링크 확인 파일: 이 주소의 링크는 음성 머니북 앱이 연다는 증명 (FP2 = 구글 플레이 앱 서명 키, 출시 때 넣기)
+      if (path === '/.well-known/assetlinks.json'){
+        const fps = ['59:F7:29:15:8F:B4:5D:18:2B:7A:66:D2:8B:AA:63:4A:F2:C4:63:91:CF:BA:44:38:E1:28:B0:45:57:B5:B8:F0'].concat(env.FP2 ? [env.FP2] : []);
+        return new Response(JSON.stringify([{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: 'com.gigabill.sayspent', sha256_cert_fingerprints: fps } }]), { headers: { 'Content-Type': 'application/json' } });
+      }
+      // 캘린더 링크: 앱이 있으면 앱이 바로 열리고, 브라우저로 열리면 '앱에서 열기' 버튼
+      const m = path.match(/^\/m\/(20\d{2}-\d{2}-\d{2})$/);
+      if (m){
+        const d = m[1], intent = `intent://open/${d}#Intent;scheme=moneybook;package=com.gigabill.sayspent;end`;
+        return new Response(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>음성 머니북</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#F5F6F8;display:flex;align-items:center;justify-content:center;min-height:100vh}div{text-align:center;padding:24px}b{font-size:20px}p{color:#5B6170}a{display:inline-block;margin-top:14px;background:#F2683A;color:#fff;text-decoration:none;font-weight:700;padding:14px 28px;border-radius:28px}</style></head>
+<body><div><b>음성 머니북</b><p>${d.slice(5,7) * 1}월 ${d.slice(8) * 1}일 지출 보기</p><a href="${intent}">앱에서 열기</a></div><script>location.href=${JSON.stringify(intent)};</script></body></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      }
+    }
     if (req.method !== 'POST') return json({ ok: true, name: 'Voice Moneybook AI' });
     if (env.APP_TOKEN && req.headers.get('X-App-Token') !== env.APP_TOKEN) return json({ error: 'forbidden' }, 403);
     let body; try { body = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400); }

@@ -1211,8 +1211,12 @@ let calT = null, calCache = {};
 function calWant(){ const by = {}; E.forEach(e => { if (!e.date) return; (by[e.date] = by[e.date] || []).push(e); });
   const W = {}; for (const d in by){ const it = by[d].sort((a, b) => a.t - b.t), tot = it.reduce((s, e) => s + e.amt, 0); if (!tot && !it.length) continue;
     const nm = c => LNG === 'en' && typeof CAT_EN !== 'undefined' && CAT_EN[c] ? CAT_EN[c] : c;
-    W[d] = { t: (LNG === 'en' ? '💰 Spent ' : '💰 지출 ') + won(tot), d: it.map(e => nm(catOf(e.cat)[0]) + ' ' + (e.name || '') + ' ' + won(e.amt)).join('\n') + '\n\n' + (LNG === 'en' ? 'Voice Moneybook' : '음성 머니북') }; }
+    W[d] = { t: (LNG === 'en' ? '💰 Spent ' : '💰 지출 ') + won(tot), d: it.map(e => nm(catOf(e.cat)[0]) + ' ' + (e.name || '') + ' ' + won(e.amt)).join('\n') + '\n\n' + (LNG === 'en' ? 'Open in Voice Moneybook' : '음성 머니북에서 열기') + '\n' + CAL_LINK + d }; }
   return W; }
+const CAL_LINK = 'https://moneybook-ai.domain00sw.workers.dev/m/';
+window.onOpenDay = () => { let d = ''; try { d = (window.Android && Android.takeDay && Android.takeDay()) || ''; } catch (e) {} if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+  for (const id of ['setSheet', 'tSheet', 'sheet']) try { $(id).classList.remove('on'); } catch (e) {}
+  sel = d; view = new Date(d + 'T00:00:00'); view.setDate(1); go('sCal'); paintCal(); setTimeout(() => { try { $('dayList').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 150); };
 window.calKick = () => { if (!CAL.out || !calCan()) return; clearTimeout(calT); calT = setTimeout(() => { try { Android.calSync(CAL.cal, JSON.stringify(calWant())); } catch (e) {} }, 700); };
 function calMonth(y, m){ const key = y + '-' + m; if (!CAL.inn || !calCan()) return {};
   if (calCache[key]) return calCache[key];
@@ -1376,6 +1380,8 @@ $('thSeg').addEventListener('click', e => { const b = e.target.closest('button')
 window.onSystemTheme = () => { if (theme === 'system') applyTheme(); };
 applyTheme();
 paintCal(); paintCart(); paintHis(); paintTmp();
+try { window.onOpenDay(); } catch (e) {}
+if (CAL.out) window.calKick();   // 링크 넣은 새 형식으로 한 번 맞춤
 // ── 영어 화면 (2026-12-11): 언어 = English 일 때 화면 글자를 영어로 바꿔요 (새로 그려지는 글자도 자동으로)
 const CAT_EN = { '외식비': 'Dining Out', '카페·간식': 'Cafe & Snacks', '주류·담배': 'Alcohol & Tobacco', '장보기': 'Groceries', '편의점': 'Convenience Store', '교통': 'Transportation', '자동차': 'Car', '쇼핑': 'Shopping', '생활용품': 'Household', '주거·관리비': 'Housing & Utilities', '통신·구독': 'Phone & Subscriptions', '의료·건강': 'Health & Medical', '운동': 'Fitness & Sports', '미용': 'Beauty', '교육': 'Education', '육아': 'Kids & Baby', '반려동물': 'Pets', '여가·문화': 'Entertainment', '여행·숙박': 'Travel & Lodging', '경조사·선물': 'Gifts & Occasions', '모임·회비': 'Clubs & Dues', '보험·세금': 'Insurance & Taxes', '금융·수수료': 'Banking & Fees', '기부': 'Donations', '수리·AS': 'Repairs & Service', '택배·우편': 'Shipping & Mail', '사업': 'Business', '기타': 'Other' };
 const SHORT_EN = { '외식': 'Food', '카페': 'Cafe', '술담배': 'Drinks', '편의점': 'Store', '교통': 'Ride', '자동차': 'Car', '쇼핑': 'Shop', '생활': 'Home', '주거': 'House', '통신': 'Phone', '의료': 'Health', '운동': 'Fit', '미용': 'Beauty', '교육': 'Edu', '육아': 'Kids', '반려': 'Pets', '여가': 'Fun', '여행': 'Travel', '선물': 'Gifts', '모임': 'Clubs', '세금': 'Tax', '금융': 'Bank', '기부': 'Give', '수리': 'Repair', '택배': 'Ship', '사업': 'Biz', '기타': 'Other' };
