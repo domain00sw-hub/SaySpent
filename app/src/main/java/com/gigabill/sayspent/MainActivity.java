@@ -142,7 +142,19 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         s.setTextZoom(100);
         web.setWebViewClient(new WebViewClient());
-        web.setWebChromeClient(new android.webkit.WebChromeClient());   // 확인 창(confirm)이 뜨게
+        web.setWebChromeClient(new android.webkit.WebChromeClient() {   // 확인 창: 위에 "file://…" 주소 없이 내용만
+            @Override public boolean onJsConfirm(WebView v, String url, String msg, final android.webkit.JsResult r) {
+                new android.app.AlertDialog.Builder(MainActivity.this).setMessage(msg)
+                    .setPositiveButton("확인", (d, w) -> r.confirm()).setNegativeButton("취소", (d, w) -> r.cancel())
+                    .setOnCancelListener(d -> r.cancel()).show();
+                return true;
+            }
+            @Override public boolean onJsAlert(WebView v, String url, String msg, final android.webkit.JsResult r) {
+                new android.app.AlertDialog.Builder(MainActivity.this).setMessage(msg)
+                    .setPositiveButton("확인", (d, w) -> r.confirm()).setOnCancelListener(d -> r.confirm()).show();
+                return true;
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "Android");
         setContentView(web);
         web.loadUrl("file:///android_asset/app.html");
