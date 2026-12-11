@@ -235,6 +235,12 @@ small.vl{display:flex;align-items:center;justify-content:center;gap:3px}em.vc{wh
 .diary .dh{display:flex;justify-content:space-between;align-items:center}
 .diary .dt{display:flex;align-items:center;gap:6px;color:#F2683A}.diary .dt b{font-size:15px;color:var(--fg)}
 .diary small{font-size:12px;color:var(--mut2)}
+.pl{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.pl i{flex:none;width:4px;height:28px;border-radius:2px;background:#4285F4}.pl b{flex:none;font-size:13px;color:var(--mut2);width:42px}.pl span{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl span small{font-size:12px}
+.pl.done i{background:var(--mut2)}.pl.done span{color:var(--mut2);text-decoration:line-through}.pl .ok{flex:none;font-size:12.5px;font-weight:700;color:#1F9D55}
+.pl .rec{flex:none;display:flex;align-items:center;gap:4px;border:1px solid #F2683A;color:#F2683A;background:none;border-radius:16px;padding:6px 11px;font:inherit;font-size:13px;font-weight:700}
+.pl .px{flex:none;border:0;background:none;color:var(--mut2);font-size:15px;padding:4px 2px}
+.padd{display:flex;gap:8px;margin-top:10px}.padd input{min-width:0;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:14px}.padd #pTm{width:92px;flex:none}.padd #pTx{flex:1}.padd button{flex:none;border:0;border-radius:12px;background:#F2683A;color:#fff;font:inherit;font-weight:700;padding:0 14px}
+.pnote{font-size:12px;color:var(--mut2);line-height:1.5}.pnote b{color:#F2683A}
 .diary textarea{border:0;outline:none;resize:none;background:transparent;color:var(--fg);font-family:inherit;font-size:15.5px;line-height:30px;min-height:120px;padding:0 2px;
   background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,var(--line) 29px,var(--line) 30px);background-attachment:local}
 .diary textarea::placeholder{color:var(--mut2);opacity:.45;font-style:italic}
@@ -282,7 +288,9 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
     <div class="fabs acts"><button class="fab" id="micBtn" aria-label="말로 기록하기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><b id="micLb">말하기</b></button><button class="fab rc2" id="rcBtn" aria-label="영수증 찍어서 기록"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><b>영수증</b></button></div>
     <div class="list" id="dayList"></div>
     <div class="diary" id="diary">
-      <div class="dh"><span class="dt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><b id="dTitle">오늘의 한 줄</b></span><small id="dSaved"></small></div>
+      <div class="dh"><span class="dt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><b id="dTitle">오늘 일정</b></span><small id="dSaved"></small></div>
+      <div id="plans"></div>
+      <div class="dh" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)"><span class="dt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><b>오늘의 한 줄</b></span><small id="dSaved2"></small></div>
       <textarea id="dText" rows="4" maxlength="500" placeholder="오늘 하루는 어땠나요?&#10;쓴 돈 이야기, 기분, 있었던 일… 짧게 남겨 보세요"></textarea>
     </div>
   </section>
@@ -603,10 +611,34 @@ function chipCss(c){ if (c[0] === '기타') return 'background:var(--soft);color
 const barCol = c => c[0] === '기타' ? '#9AA0AB' : c[2];
 const short = n => US() ? (n >= 100000 ? '$' + (Math.round(n / 10000) / 10).toString().replace(/\.0$/, '') + 'k' : '$' + Math.round(n / 100)) : n >= 10000 ? (Math.round(n / 1000) / 10).toString().replace(/\.0$/, '') + '만' : n >= 1000 ? Math.round(n / 100) / 10 + '천' : n + '원';
 let DIARY = load('ss.diary', {}), dT = null;
+const calHas = () => { try { return !!(window.Android && Android.calHas && Android.calHas()); } catch (e) { return false; } };
+// ── 오늘 일정 (2026-12-12): 약속을 잡아 두고(구글 캘린더에도 표시) · 나중에 [기록]으로 쓴 돈을 말해요 · "오늘의 한 줄" 자리
+let PLANS = load('ss.plans', {}), PDONE = load('ss.pdone', {}), PPLAN = null;
+const MIC14 = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+function planRows(d){ const mine = (PLANS[d] || []).map(p => ({ k: 'p:' + p.id, tm: p.tm || '', t: p.t, loc: '', done: !!p.done, own: true, ev: p.ev }));
+  const dd = new Date(d + 'T00:00:00'), cal = (calMonth(dd.getFullYear(), dd.getMonth())[d] || []);
+  cal.forEach(v => { const tm = v.a ? '' : hm(v.s), key = d + ':' + v.t + ':' + tm; mine.push({ k: 'c:' + key, tm, t: v.t, loc: '', done: !!PDONE[key], own: false }); });
+  return mine.sort((a, b) => (a.tm || '') < (b.tm || '') ? -1 : (a.tm || '') > (b.tm || '') ? 1 : 0); }
+function paintPlans(){ const R = planRows(sel);
+  $('dSaved').textContent = calHas() ? '구글 캘린더 연결됨' : '';
+  $('plans').innerHTML = R.map(p => `<div class="pl${p.done ? ' done' : ''}" data-k="${esc(p.k)}"><i${p.color && !p.done ? ` style="background:${esc(p.color)}"` : ''}></i><b>${p.tm ? esc(p.tm) : '종일'}</b><span>${esc(p.t)}${p.loc ? ' <small>· ' + esc(p.loc) + '</small>' : ''}</span>${p.done ? '<small class="ok">✓ 기록함</small>' : `<button class="rec">${MIC14}기록</button>`}${p.own ? '<button class="px" aria-label="일정 지우기">✕</button>' : ''}</div>`).join('')
+    + `<div class="padd"><input id="pTm" type="time" aria-label="시간"><input id="pTx" maxlength="60" placeholder="약속·일정 (예: 회사 회식)" enterkeyhint="done"><button id="pAdd">추가</button></div>`
+    + `<div class="pnote">${calHas() ? '추가한 일정은 구글 캘린더에도 들어가요 · ' : ''}끝나고 <b>기록</b>을 누르면 그날로 바로 말하기가 열려요</div>`; }
+function planAdd(){ const t = ($('pTx').value || '').trim(), tm = $('pTm').value || ''; if (!t){ $('pTx').focus(); return; }
+  const p = { id: Date.now().toString(36), tm, t, done: false };
+  if (calHas()) try { const id = +Android.calAdd(String(CAL.cal || 'local'), p.id, sel, tm, t); if (id > 0) p.ev = id; } catch (e) {}
+  (PLANS[sel] = PLANS[sel] || []).push(p); save('ss.plans', PLANS); paintPlans(); paintCal(); toast(p.ev ? '일정을 넣었어요 · 구글 캘린더에도 보여요' : '일정을 넣었어요'); }
+function planDone(k){ if (!k) return; if (k.startsWith('p:')){ for (const d in PLANS){ const p = (PLANS[d] || []).find(x => 'p:' + x.id === k); if (p){ p.done = true; save('ss.plans', PLANS); } } } else { PDONE[k.slice(2)] = true; save('ss.pdone', PDONE); } }
+$('plans').addEventListener('click', e => { if (e.target.closest('#pAdd')){ planAdd(); return; }
+  const row = e.target.closest('.pl'); if (!row) return; const k = row.dataset.k;
+  if (e.target.closest('.px')){ const id = k.slice(2), arr = PLANS[sel] || [], p = arr.find(x => x.id === id); if (!p || !confirm('"' + p.t + '" 일정을 지울까요?')) return;
+    if (p.ev && calHas()) try { Android.calDel(String(p.ev)); } catch (x) {} PLANS[sel] = arr.filter(x => x.id !== id); if (!PLANS[sel].length) delete PLANS[sel]; save('ss.plans', PLANS); paintPlans(); paintCal(); return; }
+  if (e.target.closest('.rec')){ const t = row.querySelector('span').firstChild.textContent; PPLAN = k; TDATE = sel; try { localStorage.removeItem('ss.draft2'); } catch (x) {} listen('spend'); toast('"' + t + '" — 쓴 돈을 말해 주세요'); } });
+$('plans').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'pTx'){ e.preventDefault(); planAdd(); } });
 function paintDiary(){ const dd = new Date(sel + 'T00:00:00'), today = ymd(new Date());
-  $('dTitle').textContent = sel === today ? '오늘의 한 줄' : (dd.getMonth() + 1) + '월 ' + dd.getDate() + '일의 한 줄';
+  $('dTitle').textContent = sel === today ? '오늘 일정' : (dd.getMonth() + 1) + '월 ' + dd.getDate() + '일 일정'; paintPlans();
   if (document.activeElement !== $('dText')) $('dText').value = DIARY[sel] || '';
-  $('dSaved').textContent = DIARY[sel] ? '저장됨' : ''; }
+  $('dSaved2').textContent = DIARY[sel] ? '저장됨' : ''; }
 function paintCal(){
   const y = view.getFullYear(), m = view.getMonth(), key = y + '-' + String(m + 1).padStart(2, '0');
   $('mTitle').textContent = y + '년 ' + (m + 1) + '월';
@@ -625,12 +657,11 @@ function paintCal(){
   for (let i = 0; i < first; i++) h += '<span></span>';
   for (let d = 1; d <= days; d++){
     const ds = key + '-' + String(d).padStart(2, '0'), sum = mon.filter(e => e.date === ds).reduce((s, e) => s + e.amt, 0), w = (first + d - 1) % 7;
-    h += `<button class="day${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${ds === today ? ' today' : ''}${ds === sel ? ' sel' : ''}" data-d="${ds}"><i>${d}</i><small>${sum ? short(sum) : ''}</small>${DIARY[ds] ? '<b class="dm"></b>' : ''}${EVD[ds] ? '<b class="ev"></b>' : ''}</button>`;
+    h += `<button class="day${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${ds === today ? ' today' : ''}${ds === sel ? ' sel' : ''}" data-d="${ds}"><i>${d}</i><small>${sum ? short(sum) : ''}</small>${DIARY[ds] || (PLANS[ds] && PLANS[ds].length) ? '<b class="dm"></b>' : ''}${EVD[ds] ? '<b class="ev"></b>' : ''}</button>`;
   }
   $('grid').innerHTML = h;
   const it = E.filter(e => e.date === sel).sort((a, b) => b.t - a.t), dd = new Date(sel + 'T00:00:00');
   let L = `<div class="lh"><span>${dd.getMonth() + 1}월 ${dd.getDate()}일 ${'일월화수목금토'[dd.getDay()]}요일${it.length ? ' · ' + won(it.reduce((s, e) => s + e.amt, 0)) : ''}</span><span class="cnt">${it.length ? it.length + '건' : ''}</span></div>`;
-  const EV = EVD[sel] || []; if (EV.length) L += '<div class="evs">' + EV.map(v => `<div class="evc">📅 <b>${esc(v.t)}</b><span>${v.a ? (LNG === 'en' ? 'All day' : '하루 종일') : hm(v.s)}</span></div>`).join('') + '</div>';
   L += it.length ? it.map(e => { const c = catOf(e.cat); return `<button class="it" data-id="${e.id}"><span class="del" role="button" aria-label="삭제">✕</span><span class="ic" style="${chipCss(c)}">${SHORT[c[0]] || c[0]}</span><span class="nm"><b>${esc(e.name)}</b><small>${esc(c[0])} · ${hm(e.t)}${e.memo ? ' · ' + esc(e.memo) : ''}</small></span><span class="won">${won(e.amt)}</span></button>`; }).join('')
     : '<div class="empty">이날은 기록이 없어요.<br>위 <b style="color:#F2683A">말하기</b>로 ' + (US() ? '"코스트코 120불"' : '"스타벅스 오천원"') + '처럼 말하거나<br><b style="color:#F2683A">영수증</b>을 찍어 보세요.</div>';
   L += `<div class="addW"><button class="addRow" id="moreRow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>이어서 말하기</button><button class="addRow" id="addRow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>키보드로 추가</button></div>`;   // 고른 날짜에 말로 더 넣거나, 키보드로 한 건씩
@@ -640,8 +671,8 @@ function paintCal(){
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 $('grid').addEventListener('click', e => { const b = e.target.closest('.day'); if (b){ sel = b.dataset.d; const sc = $('sCal'), y0 = sc.scrollTop; paintCal(); sc.scrollTop = y0; const lh = $('dayList'); if (lh.getBoundingClientRect().top > window.innerHeight * 0.62) lh.scrollIntoView({ block: 'start', behavior: 'smooth' }); } });
-$('dText').addEventListener('input', () => { const k = sel, v = $('dText').value; $('dSaved').textContent = '쓰는 중…'; clearTimeout(dT);
-  dT = setTimeout(() => { if (v.trim()) DIARY[k] = v; else delete DIARY[k]; save('ss.diary', DIARY); $('dSaved').textContent = v.trim() ? '저장됨' : ''; const b = document.querySelector('.day[data-d="' + k + '"]'); if (b) paintCal(); }, 600); });
+$('dText').addEventListener('input', () => { const k = sel, v = $('dText').value; $('dSaved2').textContent = '쓰는 중…'; clearTimeout(dT);
+  dT = setTimeout(() => { if (v.trim()) DIARY[k] = v; else delete DIARY[k]; save('ss.diary', DIARY); $('dSaved2').textContent = v.trim() ? '저장됨' : ''; const b = document.querySelector('.day[data-d="' + k + '"]'); if (b) paintCal(); }, 600); });
 $('dText').addEventListener('focus', () => setTimeout(() => $('dText').scrollIntoView({ block: 'center', behavior: 'smooth' }), 300));
 $('cMic').onclick = () => $('micBtn').onclick();
 $('mPrev').onclick = () => { view.setMonth(view.getMonth() - 1); paintCal(); };
@@ -727,7 +758,7 @@ function saveRows(R, date, text, eid){
   R.forEach((x, k) => { const id = k === 0 && eid ? eid : 'e' + now + '_' + k;
     const t0 = k === 0 && eid ? ((E.find(y => y.id === eid) || {}).t || now) : now + k;
     E = E.filter(y => y.id !== id); E.push({ id, cat: x.cat, name: (x.sub || x.cat) + (x.item && x.item.trim() ? ' · ' + x.item.trim() : ''), amt: x.amt, date, memo: x.memo || '', text: text || '', t: t0 }); });
-  save('ss.items', E);
+  save('ss.items', E); if (PPLAN){ planDone(PPLAN); PPLAN = null; }
   sel = date; const d = new Date(sel + 'T00:00:00'); view = new Date(d.getFullYear(), d.getMonth(), 1);
   paintCal(); paintHis(); toast(R.length > 1 ? R.length + '개 · 합계 ' + won(R.reduce((a, x) => a + x.amt, 0)) + ' 저장했어요' : '저장했어요'); say('저장했어요.');
 }
@@ -1386,6 +1417,7 @@ if (CAL.out) window.calKick();   // 링크 넣은 새 형식으로 한 번 맞�
 const CAT_EN = { '외식비': 'Dining Out', '카페·간식': 'Cafe & Snacks', '주류·담배': 'Alcohol & Tobacco', '장보기': 'Groceries', '편의점': 'Convenience Store', '교통': 'Transportation', '자동차': 'Car', '쇼핑': 'Shopping', '생활용품': 'Household', '주거·관리비': 'Housing & Utilities', '통신·구독': 'Phone & Subscriptions', '의료·건강': 'Health & Medical', '운동': 'Fitness & Sports', '미용': 'Beauty', '교육': 'Education', '육아': 'Kids & Baby', '반려동물': 'Pets', '여가·문화': 'Entertainment', '여행·숙박': 'Travel & Lodging', '경조사·선물': 'Gifts & Occasions', '모임·회비': 'Clubs & Dues', '보험·세금': 'Insurance & Taxes', '금융·수수료': 'Banking & Fees', '기부': 'Donations', '수리·AS': 'Repairs & Service', '택배·우편': 'Shipping & Mail', '사업': 'Business', '기타': 'Other' };
 const SHORT_EN = { '외식': 'Food', '카페': 'Cafe', '술담배': 'Drinks', '편의점': 'Store', '교통': 'Ride', '자동차': 'Car', '쇼핑': 'Shop', '생활': 'Home', '주거': 'House', '통신': 'Phone', '의료': 'Health', '운동': 'Fit', '미용': 'Beauty', '교육': 'Edu', '육아': 'Kids', '반려': 'Pets', '여가': 'Fun', '여행': 'Travel', '선물': 'Gifts', '모임': 'Clubs', '세금': 'Tax', '금융': 'Bank', '기부': 'Give', '수리': 'Repair', '택배': 'Ship', '사업': 'Biz', '기타': 'Other' };
 const EN_EX = Object.assign({}, SHORT_EN, CAT_EN, {
+  '오늘 일정': 'Today\'s plans', '구글 캘린더 연결됨': 'Calendar on', '기록': 'Log', '✓ 기록함': '✓ Logged', '약속·일정 (예: 회사 회식)': 'Plan (e.g. team dinner)', '추가한 일정은 구글 캘린더에도 들어가요 · 끝나고': 'Plans also go to your calendar · afterwards tap', '끝나고': 'Afterwards tap', '을 누르면 그날로 바로 말하기가 열려요': 'to say what you spent that day', '일정을 넣었어요 · 구글 캘린더에도 보여요': 'Plan added · also on your calendar', '일정을 넣었어요': 'Plan added', '일정 지우기': 'Delete plan', '종일': 'All day',
   '캘린더 연동': 'Calendar', '지출을 캘린더에 표시': 'Show spending on calendar', '그날 쓴 돈 합계를 캘린더에 올려요. 구글 캘린더에서도 보여요.': 'Adds each day\'s total to your calendar. Shows in Google Calendar too.', '내 일정을 지출 옆에 보기': 'Show my events with spending', '그날 약속을 지출 목록 위에 보여 줘요. 일정은 폰 안에서만 보고 밖으로 보내지 않아요.': 'Shows that day\'s events above your spending. Events stay on your phone.', '올릴 캘린더': 'Calendar', '음성 머니북 (이 폰에만)': 'Voice Moneybook (this phone only)', '하루 종일': 'All day', '캘린더를 허용해야 쓸 수 있어요': 'Allow calendar access to use this', '캘린더에서 지출을 지웠어요': 'Removed spending from calendar', '지출을 캘린더에 올렸어요': 'Spending added to calendar', '이 캘린더로 옮겼어요': 'Moved to this calendar', '이 폰의 구글 캘린더 앱·삼성 캘린더에': 'Shows on this phone\'s Google/Samsung Calendar as', '캘린더로 보여요. 컴퓨터에서도 보려면 위에서': '. To see it on a computer, pick a', '구글 계정 캘린더': 'Google account calendar', '를 고르세요.': 'above.', '구글 계정에 올라가서': 'Saved to your Google account, so it shows on', '컴퓨터·다른 폰': 'computers and other phones', '의 구글 캘린더에서도 보여요. 끄면 머니북이 올린 지출만 지워져요.': 'too. Turning off removes only what Moneybook added.',
   '말하기': 'Speak', '영수증': 'Receipt', '이어서 말하기': 'Keep talking', '키보드로 추가': 'Add by keyboard', '오늘의 한 줄': 'Today\'s note', '달력': 'Calendar', '장보기 계산': 'Shopping list', '히스토리': 'History', '임시보관함': 'Drafts', '자주 쓰는': 'Favorites', '자주 쓰는 항목': 'Favorites',
   '이번 달 쓴 돈': 'Spent this month', '아직 기록이 없어요': 'No records yet', '설정': 'Settings', '닫기': 'Close', '이전 달': 'Previous month', '다음 달': 'Next month',
@@ -1412,6 +1444,7 @@ const EN_EX = Object.assign({}, SHORT_EN, CAT_EN, {
   '나 단골 가게 이름처럼 잘 안 쓰는 단어를 넣어 두세요. 말할 때 AI를 기다리지 않고': 'Add words you use at work or your regular shops. When you speak, they\'re', '돼요.': 'without waiting for AI.', '아직 넣은 단어가 없어요.': 'No words yet.', '위 칸에 단어를 적으면 대항목을 알아서 골라 줘요.': 'Type a word above and the category is picked for you.', '예) 단골횟집': 'e.g. my usual taco place', '새 대항목 이름 (예: 낚시, 정수기 일)': 'New category (e.g. fishing)', '이 기록을 지울까요?': 'Delete this record?', '이 임시 기록을 지울까요?': 'Delete this draft?', '지금까지 말한 걸 지울까요?': 'Clear what you\'ve said so far?', '지금까지 말한 걸 지우고 처음부터 다시 말할까요?': 'Clear everything and start over?', '정리한 카드를 지우고 처음부터 다시 말할까요?': 'Clear these cards and start over?', '장보기 계산을 비울까요?': 'Clear the shopping list?', '기록을 지울까요?': 'Delete this record?'
 });
 const EN_RX = [
+  [/^(\d{1,2})월 (\d{1,2})일 일정$/, (m, mo, d) => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+mo - 1] + ' ' + d + ' plans'], [/^"(.+)" — 쓴 돈을 말해 주세요$/, '"$1" — say what you spent'], [/^"(.+)" 일정을 지울까요\?$/, 'Delete "$1"?'],
   [/^지난\s?달 (.+) · (.+) 더( 썼어요)?$/, 'Last month $1 · $2 more'], [/^지난\s?달 (.+) · (.+) 덜( 썼어요)?$/, 'Last month $1 · $2 less'], [/^([\d,]+)개\+$/, '$1+'],
   [/^(\d{4})년 (\d{1,2})월$/, (m, y, mo) => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+mo - 1] + ' ' + y],
   [/(\d{1,2})월 (\d{1,2})일 (.)요일/, (m, mo, d, w) => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']['일월화수목금토'.indexOf(w)] + ', ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+mo - 1] + ' ' + d],

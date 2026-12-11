@@ -331,7 +331,7 @@ public class MainActivity extends Activity {
                     null, null, android.provider.CalendarContract.Instances.BEGIN + " ASC")) {
                 while (c != null && c.moveToNext()) {
                     if (c.getLong(4) == mine) continue;
-                    String uid = c.getString(5); if (uid != null && uid.startsWith("vmb-")) continue;
+                    String uid = c.getString(5); if (uid != null && (uid.startsWith("vmb-") || uid.startsWith("vmbp-"))) continue;   // 우리 지출·약속 일정은 빼요 (약속은 앱이 따로 보여줘요)
                     if (c.getInt(6) == 0) continue;
                     boolean all = c.getInt(3) == 1; long bg = c.getLong(1), en = c.getLong(2);
                     if (all) { // 하루 종일 일정은 UTC 날짜 → 그날로
@@ -344,6 +344,34 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) {}
         return b.append(']').toString();
+    }
+
+    // ── 오늘 일정 (2026-12-12): 앱에서 잡은 약속을 캘린더에 넣고 지우기 (UID_2445 = vmbp-번호)
+    private long calAddNow(String calId, String pid, String day, String tm, String title) {
+        if (!calOk()) return -1;
+        long cid = calIdOf(calId, true); if (cid < 0) return -1;
+        try {
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put(android.provider.CalendarContract.Events.CALENDAR_ID, cid);
+            v.put(android.provider.CalendarContract.Events.TITLE, title);
+            if (tm != null && tm.matches("\\d{1,2}:\\d{2}")) {
+                java.util.Calendar k = java.util.Calendar.getInstance(); k.clear();
+                k.set(Integer.parseInt(day.substring(0, 4)), Integer.parseInt(day.substring(5, 7)) - 1, Integer.parseInt(day.substring(8, 10)), Integer.parseInt(tm.split(":")[0]), Integer.parseInt(tm.split(":")[1]));
+                v.put(android.provider.CalendarContract.Events.DTSTART, k.getTimeInMillis()); v.put(android.provider.CalendarContract.Events.DTEND, k.getTimeInMillis() + 3600000L);
+                v.put(android.provider.CalendarContract.Events.EVENT_TIMEZONE, java.util.TimeZone.getDefault().getID());
+            } else {
+                long st = utcDay(day);
+                v.put(android.provider.CalendarContract.Events.DTSTART, st); v.put(android.provider.CalendarContract.Events.DTEND, st + 86400000L);
+                v.put(android.provider.CalendarContract.Events.ALL_DAY, 1); v.put(android.provider.CalendarContract.Events.EVENT_TIMEZONE, "UTC");
+            }
+            v.put(android.provider.CalendarContract.Events.UID_2445, "vmbp-" + pid);
+            v.put(android.provider.CalendarContract.Events.HAS_ALARM, 0);
+            android.net.Uri r = getContentResolver().insert(android.provider.CalendarContract.Events.CONTENT_URI, v);
+            return r == null ? -1 : Long.parseLong(r.getLastPathSegment());
+        } catch (Exception e) { return -1; }
+    }
+    private boolean calDelNow(long id) {
+        try { return calOk() && getContentResolver().delete(android.content.ContentUris.withAppendedId(android.provider.CalendarContract.Events.CONTENT_URI, id), null, null) > 0; } catch (Exception e) { return false; }
     }
 
     // ── 캘린더 링크로 열기: https://moneybook-ai.domain00sw.workers.dev/m/2026-12-11 · moneybook://open/2026-12-11
@@ -584,6 +612,10 @@ public class MainActivity extends Activity {
         public void calSync(final String calId, final String want) { new Thread(() -> { synchronized (MainActivity.this) { calSyncNow(calId, want); } }).start(); }
         @JavascriptInterface
         public String calEvents(String from, String to) { return calEventsJson(from, to); }
+        @JavascriptInterface
+        public String calAdd(String calId, String pid, String day, String tm, String title) { return String.valueOf(calAddNow(calId, pid, day, tm, title)); }
+        @JavascriptInterface
+        public boolean calDel(String id) { try { return calDelNow(Long.parseLong(id)); } catch (Exception e) { return false; } }
 
         @JavascriptInterface
         public void toast(final String msg) { runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show()); }
