@@ -347,7 +347,8 @@ public class MainActivity extends Activity {
     }
 
     // ── 오늘 일정 (2026-12-12): 앱에서 잡은 약속을 캘린더에 넣고 지우기 (UID_2445 = vmbp-번호)
-    private long calAddNow(String calId, String pid, String day, String tm, String title) {
+    private long calAddNow(String calId, String pid, String day, String tm, String title) { return calAddNow(calId, pid, day, tm, title, -1); }
+    private long calAddNow(String calId, String pid, String day, String tm, String title, int alarmMin) {
         if (!calOk()) return -1;
         long cid = calIdOf(calId, true); if (cid < 0) return -1;
         try {
@@ -365,9 +366,18 @@ public class MainActivity extends Activity {
                 v.put(android.provider.CalendarContract.Events.ALL_DAY, 1); v.put(android.provider.CalendarContract.Events.EVENT_TIMEZONE, "UTC");
             }
             v.put(android.provider.CalendarContract.Events.UID_2445, "vmbp-" + pid);
-            v.put(android.provider.CalendarContract.Events.HAS_ALARM, 0);
+            v.put(android.provider.CalendarContract.Events.HAS_ALARM, alarmMin > 0 ? 1 : 0);
             android.net.Uri r = getContentResolver().insert(android.provider.CalendarContract.Events.CONTENT_URI, v);
-            return r == null ? -1 : Long.parseLong(r.getLastPathSegment());
+            if (r == null) return -1;
+            long eid = Long.parseLong(r.getLastPathSegment());
+            if (alarmMin > 0) try { // 사용자가 고른 약속만 알림 (캘린더 앱이 울림)
+                android.content.ContentValues m = new android.content.ContentValues();
+                m.put(android.provider.CalendarContract.Reminders.EVENT_ID, eid);
+                m.put(android.provider.CalendarContract.Reminders.MINUTES, alarmMin);
+                m.put(android.provider.CalendarContract.Reminders.METHOD, android.provider.CalendarContract.Reminders.METHOD_ALERT);
+                getContentResolver().insert(android.provider.CalendarContract.Reminders.CONTENT_URI, m);
+            } catch (Exception ignored) {}
+            return eid;
         } catch (Exception e) { return -1; }
     }
     private boolean calDelNow(long id) {
@@ -614,6 +624,8 @@ public class MainActivity extends Activity {
         public String calEvents(String from, String to) { return calEventsJson(from, to); }
         @JavascriptInterface
         public String calAdd(String calId, String pid, String day, String tm, String title) { return String.valueOf(calAddNow(calId, pid, day, tm, title)); }
+        @JavascriptInterface
+        public String calAdd2(String calId, String pid, String day, String tm, String title, String alarmMin) { int a = -1; try { a = Integer.parseInt(alarmMin); } catch (Exception ignored) {} return String.valueOf(calAddNow(calId, pid, day, tm, title, a)); }
         @JavascriptInterface
         public boolean calDel(String id) { try { return calDelNow(Long.parseLong(id)); } catch (Exception e) { return false; } }
 
