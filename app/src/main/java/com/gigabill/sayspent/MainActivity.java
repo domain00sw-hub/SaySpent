@@ -161,7 +161,7 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(), "Android");
         setContentView(web);
-        pendDay = dayOf(getIntent());
+        pendDay = dayOf(getIntent()); pendMic = micOf(getIntent());
         web.loadUrl("file:///android_asset/app.html");
         // 상냥한 여자 목소리: 구글 음성 엔진의 한국어 여성 음성(ism·kob)을 골라 씀
         String eng = null;
@@ -386,11 +386,13 @@ public class MainActivity extends Activity {
 
     // ── 캘린더 링크로 열기: https://moneybook-ai.domain00sw.workers.dev/m/2026-12-11 · moneybook://open/2026-12-11
     private volatile String pendDay = null;
+    private volatile boolean pendMic = false;
+    private static boolean micOf(Intent i) { try { return i != null && i.getData() != null && "1".equals(i.getData().getQueryParameter("mic")); } catch (Exception e) { return false; } }
     private static String dayOf(Intent i) {
         try { if (i == null || i.getData() == null) return null; String t = i.getData().toString(); java.util.regex.Matcher m = java.util.regex.Pattern.compile("(20\\d{2}-\\d{2}-\\d{2})").matcher(t); return m.find() ? m.group(1) : null; } catch (Exception e) { return null; }
     }
     @Override
-    protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); String d = dayOf(i); if (d != null) { pendDay = d; js("window.onOpenDay && window.onOpenDay()"); } }
+    protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); String d = dayOf(i); if (d != null) { pendDay = d; pendMic = micOf(i); js("window.onOpenDay && window.onOpenDay()"); } }
 
     private void js(String code) { ui.post(() -> web.evaluateJavascript(code, null)); }
     private static String q(String t) { return t == null ? "null" : "\"" + t.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ") + "\""; }
@@ -610,6 +612,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void receipt() { runOnUiThread(MainActivity.this::pickReceipt); }
 
+        @JavascriptInterface
+        public boolean takeMic() { boolean b = pendMic; pendMic = false; return b; }
+        @JavascriptInterface
+        public void wgData(String json) { try { CalWidget.setData(MainActivity.this, json); } catch (Exception ignored) {} }
+        @JavascriptInterface
+        public boolean pinWidget() {
+            try { android.appwidget.AppWidgetManager m = getSystemService(android.appwidget.AppWidgetManager.class);
+                if (m == null || !m.isRequestPinAppWidgetSupported()) return false;
+                return m.requestPinAppWidget(new android.content.ComponentName(MainActivity.this, CalWidget.class), null, null);
+            } catch (Exception e) { return false; }
+        }
         @JavascriptInterface
         public String takeDay() { String d = pendDay; pendDay = null; return d == null ? "" : d; }
         @JavascriptInterface

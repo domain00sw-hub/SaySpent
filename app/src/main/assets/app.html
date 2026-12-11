@@ -245,6 +245,7 @@ small.vl{display:flex;align-items:center;justify-content:center;gap:3px}em.vc{wh
 .diary textarea{border:0;outline:none;resize:none;background:transparent;color:var(--fg);font-family:inherit;font-size:15.5px;line-height:30px;min-height:120px;padding:0 2px;
   background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,var(--line) 29px,var(--line) 30px);background-attachment:local}
 .diary textarea::placeholder{color:var(--mut2);opacity:.45;font-style:italic}
+.day.hol i{color:#E5484D}.day em.hn{font-style:normal;font-size:8.5px;line-height:10px;height:10px;color:#E5484D;white-space:nowrap;max-width:100%;overflow:hidden;letter-spacing:-.3px}.day.hol small{margin-top:-1px}
 .day b.dm{position:absolute;top:4px;right:6px;width:5px;height:5px;border-radius:3px;background:#7C8BF5}
 .day{position:relative}
 .tabs .bdg{font-style:normal;display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:#F2683A;color:#fff;font-size:10px;font-weight:800;margin-left:3px;padding:0 4px;vertical-align:1px}
@@ -386,6 +387,9 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
     <div class="sn" id="cOutNote" style="display:none"></div>
     <button class="csw" id="cIn"><span class="t"><b>내 일정을 지출 옆에 보기</b><small>그날 약속을 지출 목록 위에 보여 줘요. 일정은 폰 안에서만 보고 밖으로 보내지 않아요.</small></span><i class="tg"></i></button>
   </div>
+  <div class="f"><label>홈 화면 위젯</label>
+    <button id="wgAdd" class="csw" style="border-color:#F2683A"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2683A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg><span class="t"><b style="color:#F2683A">홈 화면에 달력 위젯 추가</b><small>이번 달 달력과 날짜별 쓴 돈을 홈 화면에서 바로 봐요. 날짜를 누르면 그날로 열리고, 🎙를 누르면 바로 말하기.</small></span></button>
+  </div>
   <div class="f"><label>백업</label>
     <div class="sn">폰 설정 → 구글 → 백업이 켜져 있으면, 기록이 내 구글 계정에 <b>자동으로 백업</b>돼요 (하루에 한 번쯤, 충전 중·와이파이일 때). 새 폰에서 같은 구글 계정으로 시작하면 기록이 돌아와요. 로그인은 필요 없어요.</div>
     <div class="sn">직접 백업하려면 <b>백업 복사</b>를 눌러 메모장 등에 붙여 두세요. 나중에 그 글을 복사한 뒤 <b>백업 복원</b>을 누르면 그대로 돌아와요.</div>
@@ -456,7 +460,7 @@ const amtIn = n => n ? (US() ? ((Math.round(n) || 0) / 100).toFixed(2) : Math.ro
 const amtOf = v => US() ? Math.round((parseFloat(String(v || '').replace(/[^\d.]/g, '')) || 0) * 100) : (parseInt(String(v || '').replace(/\D/g, '')) || 0);
 const AMTMODE = () => US() ? 'decimal' : 'numeric';
 if (US()){ const h = document.getElementById('amtHd'); if (h) h.textContent = '금액 ($)'; }
-const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (k === 'ss.items' && window.calKick) window.calKick(); };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (k === 'ss.items' && window.calKick) window.calKick(); if ((k === 'ss.items' || k === 'ss.plans') && window.wgKick) window.wgKick(); };
 let UCATS = load('ss.ucats', []);   // 내가 만든 대항목 (자주 쓰는 항목 화면에서)
 const addUcat = n => { if (!CATS.some(c => c[0] === n)) CATS.splice(CATS.length - 1, 0, [n, '#F1F5F9', '#475569', null]); };
 UCATS.forEach(addUcat);
@@ -646,6 +650,35 @@ function paintDiary(){ const dd = new Date(sel + 'T00:00:00'), today = ymd(new D
   $('dTitle').textContent = sel === today ? '오늘 일정' : (dd.getMonth() + 1) + '월 ' + dd.getDate() + '일 일정'; paintPlans();
   if (document.activeElement !== $('dText')) $('dText').value = DIARY[sel] || '';
   $('dSaved2').textContent = DIARY[sel] ? '저장됨' : ''; }
+const LUN={2024:"021005150917",2025:"012905051006",2026:"021705240925",2027:"020705130915",2028:"012705021003",2029:"021305200922",2030:"020305090912",2031:"012305281001",2032:"021105160919",2033:"013105060908",2034:"021905250927",2035:"020805150916",2036:"012805031004",2037:"021505220924",2038:"020405110913",2039:"012404301002",2040:"021205180921",2041:"020105070910",2042:"012205260928",2043:"021005160917",2044:"013005051005",2045:"021705240925",2046:"020605130915",2047:"012605021004",2048:"021405200922",2049:"020205090911",2050:"012305280930"};
+// 공휴일 (한국: 천문연구원 음력 2024~2050 + 대체공휴일 규칙 · 미국: 연방 공휴일)
+const HOLC = {};
+function holidays(y){ const ck = CTRY + LNG + y; if (HOLC[ck]) return HOLC[ck];
+  const H = {}, p = n => String(n).padStart(2, '0'), ds = dt => dt.getFullYear() + '-' + p(dt.getMonth() + 1) + '-' + p(dt.getDate()), D = (m, d) => new Date(y, m - 1, d), add = (dt, n) => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
+  const put = (dt, n) => { const k = ds(dt); H[k] = H[k] ? H[k] : n; };
+  if (CTRY === 'US'){ const en = LNG === 'en', nth = (m, wd, n) => { const f = D(m, 1), o = (wd - f.getDay() + 7) % 7; return D(m, 1 + o + (n - 1) * 7); }, last = (m, wd) => { const l = D(m + 1, 0); return add(l, -((l.getDay() - wd + 7) % 7)); };
+    const fx = (dt, e, k) => { put(dt, en ? e : k); const w = dt.getDay(); if (w === 6) put(add(dt, -1), en ? e + ' (obs.)' : k + ' 대체'); if (w === 0) put(add(dt, 1), en ? e + ' (obs.)' : k + ' 대체'); };
+    fx(D(1, 1), "New Year's Day", '새해'); put(nth(1, 1, 3), en ? 'MLK Day' : '마틴 루터 킹 데이'); put(nth(2, 1, 3), en ? "Presidents' Day" : '대통령의 날'); put(last(5, 1), en ? 'Memorial Day' : '메모리얼 데이');
+    fx(D(6, 19), 'Juneteenth', '준틴스'); fx(D(7, 4), 'Independence Day', '독립기념일'); put(nth(9, 1, 1), en ? 'Labor Day' : '노동절'); put(nth(10, 1, 2), en ? 'Columbus Day' : '콜럼버스 데이');
+    fx(D(11, 11), 'Veterans Day', '재향군인의 날'); put(nth(11, 4, 4), en ? 'Thanksgiving' : '추수감사절'); fx(D(12, 25), 'Christmas', '크리스마스');
+    return HOLC[ck] = H; }
+  const L = LUN[y], base = {}, sub = [];
+  const fix = [[1, 1, '신정'], [3, 1, '삼일절', 1], [5, 5, '어린이날', 2], [6, 6, '현충일'], [8, 15, '광복절', 1], [10, 3, '개천절', 1], [10, 9, '한글날', 1], [12, 25, '성탄절', 1]];
+  fix.forEach(([m, d, n, s]) => { base[ds(D(m, d))] = n; if (s) sub.push([[D(m, d)], s]); });
+  if (L){ const g = i => D(+L.slice(i, i + 2), +L.slice(i + 2, i + 4)), sl = g(0), bu = g(4), ch = g(8);
+    [[add(sl, -1), '설날 연휴'], [sl, '설날'], [add(sl, 1), '설날 연휴'], [add(ch, -1), '추석 연휴'], [ch, '추석'], [add(ch, 1), '추석 연휴']].forEach(([dt, n]) => { if (!base[ds(dt)]) base[ds(dt)] = n; });
+    if (!base[ds(bu)]) base[ds(bu)] = '부처님오신날';
+    sub.push([[bu], 2]); sub.push([[add(sl, -1), sl, add(sl, 1)], 3]); sub.push([[add(ch, -1), ch, add(ch, 1)], 3]); }
+  const isH = dt => !!(base[ds(dt)] || H[ds(dt)]);
+  Object.assign(H, base);
+  // 1: 토·일이면 / 2: 토·일·다른 공휴일과 겹치면 / 3: 일요일이거나 다른 공휴일과 겹치면(설·추석)
+  const used = {};
+  const overl = dt => { const k = ds(dt); let c = 0; fix.forEach(([m, d]) => { if (ds(D(m, d)) === k) c++; }); if (L){ const g = i => D(+L.slice(i, i + 2), +L.slice(i + 2, i + 4)); [add(g(0), -1), g(0), add(g(0), 1), add(g(8), -1), g(8), add(g(8), 1), g(4)].forEach(x => { if (ds(x) === k) c++; }); } return c > 1; };
+  sub.forEach(([days, r]) => { const trg = days.filter(dt => { const w = dt.getDay(); return !used[ds(dt)] && (r === 1 ? (w === 0 || w === 6) : r === 2 ? (w === 0 || w === 6 || overl(dt)) : (w === 0 || overl(dt))); });
+    if (!trg.length) return; trg.forEach(dt => used[ds(dt)] = 1); let t = add(days[days.length - 1], 1); while (t.getDay() === 0 || t.getDay() === 6 || isH(t)) t = add(t, 1); H[ds(t)] = '대체공휴일'; });
+  return HOLC[ck] = H; }
+window.__hol = holidays;
+const holOf = d => holidays(+d.slice(0, 4))[d] || '';
 function paintCal(){
   const y = view.getFullYear(), m = view.getMonth(), key = y + '-' + String(m + 1).padStart(2, '0');
   $('mTitle').textContent = y + '년 ' + (m + 1) + '월';
@@ -664,7 +697,8 @@ function paintCal(){
   for (let i = 0; i < first; i++) h += '<span></span>';
   for (let d = 1; d <= days; d++){
     const ds = key + '-' + String(d).padStart(2, '0'), sum = mon.filter(e => e.date === ds).reduce((s, e) => s + e.amt, 0), w = (first + d - 1) % 7;
-    h += `<button class="day${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${ds === today ? ' today' : ''}${ds === sel ? ' sel' : ''}" data-d="${ds}"><i>${d}</i><small>${sum ? short(sum) : ''}</small>${DIARY[ds] || (PLANS[ds] && PLANS[ds].length) ? '<b class="dm"></b>' : ''}${EVD[ds] ? '<b class="ev"></b>' : ''}</button>`;
+    const hn = holOf(ds);
+    h += `<button class="day${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${hn ? ' hol' : ''}${ds === today ? ' today' : ''}${ds === sel ? ' sel' : ''}" data-d="${ds}"><i>${d}</i>${hn ? `<em class="hn">${esc(hn)}</em>` : ''}<small>${sum ? short(sum) : ''}</small>${DIARY[ds] || (PLANS[ds] && PLANS[ds].length) ? '<b class="dm"></b>' : ''}${EVD[ds] ? '<b class="ev"></b>' : ''}</button>`;
   }
   $('grid').innerHTML = h;
   const it = E.filter(e => e.date === sel).sort((a, b) => b.t - a.t), dd = new Date(sel + 'T00:00:00');
@@ -1254,7 +1288,18 @@ function calWant(){ const by = {}; E.forEach(e => { if (!e.date) return; (by[e.d
 const CAL_LINK = 'https://moneybook-ai.domain00sw.workers.dev/m/';
 window.onOpenDay = () => { let d = ''; try { d = (window.Android && Android.takeDay && Android.takeDay()) || ''; } catch (e) {} if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
   for (const id of ['setSheet', 'tSheet', 'sheet']) try { $(id).classList.remove('on'); } catch (e) {}
-  sel = d; view = new Date(d + 'T00:00:00'); view.setDate(1); go('sCal'); paintCal(); setTimeout(() => { try { $('dayList').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 150); };
+  sel = d; view = new Date(d + 'T00:00:00'); view.setDate(1); go('sCal'); paintCal();
+  let mic = false; try { mic = !!(Android.takeMic && Android.takeMic()); } catch (e) {}
+  if (mic){ TDATE = d; setTimeout(() => { try { $('micBtn').click(); } catch (e) {} }, 250); return; }
+  setTimeout(() => { try { $('dayList').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 150); };
+// ── 홈 화면 달력 위젯: 날짜별 합계(짧게)·월 합계·일정 날짜·공휴일만 넘김 (데이터 많아도 가볍게, 저장 후 1초 모아서 한 번)
+let wgT = null;
+window.wgKick = () => { if (!(window.Android && Android.wgData)) return; clearTimeout(wgT); wgT = setTimeout(() => { try {
+  const dd = {}, mm = {}; E.forEach(e => { if (!e.date) return; dd[e.date] = (dd[e.date] || 0) + e.amt; const k = e.date.slice(0, 7); mm[k] = (mm[k] || 0) + e.amt; });
+  const D = {}, M = {}, P = {}, H = {}; for (const k in dd) if (dd[k]) D[k] = short(dd[k]); for (const k in mm) if (mm[k]) M[k] = short(mm[k]);
+  for (const k in PLANS) if ((PLANS[k] || []).some(x => !x.done)) P[k] = 1;
+  const y0 = new Date().getFullYear(); for (let y = y0 - 2; y <= Math.min(2050, y0 + 3); y++) Object.assign(H, holidays(y));
+  Android.wgData(JSON.stringify({ c: CTRY, en: LNG === 'en', d: D, m: M, p: P, h: H })); } catch (e) {} }, 1000); };
 window.calKick = () => { if (!CAL.out || !calCan()) return; clearTimeout(calT); calT = setTimeout(() => { try { Android.calSync(CAL.cal, JSON.stringify(calWant())); } catch (e) {} }, 700); };
 function calMonth(y, m){ const key = y + '-' + m; if (!CAL.inn || !calCan()) return {};
   if (calCache[key]) return calCache[key];
@@ -1278,6 +1323,9 @@ $('cOut').onclick = () => { if (CAL.out){ CAL.out = false; save('ss.cal', CAL); 
   calNeed(() => { CAL.out = true; save('ss.cal', CAL); calPaint(); window.calKick(); toast('지출을 캘린더에 올렸어요'); }); };
 $('cIn').onclick = () => { if (CAL.inn){ CAL.inn = false; save('ss.cal', CAL); calPaint(); paintCal(); return; }
   calNeed(() => { CAL.inn = true; calCache = {}; save('ss.cal', CAL); calPaint(); paintCal(); }); };
+$('wgAdd').onclick = () => { let ok = false; try { ok = !!(Android.pinWidget && Android.pinWidget()); } catch (e) {}
+  if (ok){ window.wgKick(); toast(LNG === 'en' ? 'Tap "Add" to put it on your home screen' : '"추가"를 누르면 홈 화면에 올라가요'); }
+  else alert(LNG === 'en' ? 'Long-press an empty spot on your home screen → Widgets → Voice Moneybook, then drag the calendar onto the screen.' : '홈 화면 빈 곳을 길게 누르고 → 위젯 → 음성 머니북을 찾아서 달력을 끌어다 놓아 주세요.'); };
 $('cOutCal').onchange = () => { const old = CAL.cal; try { Android.calSync(old, '{}'); } catch (e) {} CAL.cal = $('cOutCal').value; save('ss.cal', CAL); calPaint(); window.calKick(); toast('이 캘린더로 옮겼어요'); };
 document.addEventListener('click', e => { if (e.target.closest('.gear')) calPaint(); });
 if (CAL.out && calCan() && !Android.calHas()){ CAL.out = false; save('ss.cal', CAL); }
@@ -1420,11 +1468,12 @@ applyTheme();
 paintCal(); paintCart(); paintHis(); paintTmp();
 try { window.onOpenDay(); } catch (e) {}
 if (CAL.out) window.calKick();   // 링크 넣은 새 형식으로 한 번 맞춤
+window.wgKick();
 // ── 영어 화면 (2026-12-11): 언어 = English 일 때 화면 글자를 영어로 바꿔요 (새로 그려지는 글자도 자동으로)
 const CAT_EN = { '외식비': 'Dining Out', '카페·간식': 'Cafe & Snacks', '주류·담배': 'Alcohol & Tobacco', '장보기': 'Groceries', '편의점': 'Convenience Store', '교통': 'Transportation', '자동차': 'Car', '쇼핑': 'Shopping', '생활용품': 'Household', '주거·관리비': 'Housing & Utilities', '통신·구독': 'Phone & Subscriptions', '의료·건강': 'Health & Medical', '운동': 'Fitness & Sports', '미용': 'Beauty', '교육': 'Education', '육아': 'Kids & Baby', '반려동물': 'Pets', '여가·문화': 'Entertainment', '여행·숙박': 'Travel & Lodging', '경조사·선물': 'Gifts & Occasions', '모임·회비': 'Clubs & Dues', '보험·세금': 'Insurance & Taxes', '금융·수수료': 'Banking & Fees', '기부': 'Donations', '수리·AS': 'Repairs & Service', '택배·우편': 'Shipping & Mail', '사업': 'Business', '기타': 'Other' };
 const SHORT_EN = { '외식': 'Food', '카페': 'Cafe', '술담배': 'Drinks', '편의점': 'Store', '교통': 'Ride', '자동차': 'Car', '쇼핑': 'Shop', '생활': 'Home', '주거': 'House', '통신': 'Phone', '의료': 'Health', '운동': 'Fit', '미용': 'Beauty', '교육': 'Edu', '육아': 'Kids', '반려': 'Pets', '여가': 'Fun', '여행': 'Travel', '선물': 'Gifts', '모임': 'Clubs', '세금': 'Tax', '금융': 'Bank', '기부': 'Give', '수리': 'Repair', '택배': 'Ship', '사업': 'Biz', '기타': 'Other' };
 const EN_EX = Object.assign({}, SHORT_EN, CAT_EN, {
-  '오늘 일정': 'Today\'s plans', '구글 캘린더 연결됨': 'Calendar on', '기록': 'Log', '✓ 기록함': '✓ Logged', '약속·일정 (예: 회사 회식)': 'Plan (e.g. team dinner)', '추가한 일정은 구글 캘린더에도 들어가요 · 끝나고': 'Plans also go to your calendar · afterwards tap', '끝나고': 'Afterwards tap', '을 누르면 그날로 바로 말하기가 열려요': 'to say what you spent that day', '일정을 넣었어요 · 구글 캘린더에도 보여요': 'Plan added · also on your calendar', '일정을 넣었어요': 'Plan added', '일정 지우기': 'Delete plan', '종일': 'All day', '알림': 'Alert', '없음': 'None', '10분 전': '10 min before', '30분 전': '30 min before', '1시간 전': '1 hr before', '10분': '10 min', '30분': '30 min', '1시간': '1 hr', '3시간': '3 hr', '3시간 전': '3 hr before', '하루 전': '1 day', '전날 밤 9시': '9 PM day before', '추가한 일정은 구글 캘린더에도 들어가요 · 알림은 캘린더가 울려줘요 · 끝나고': 'Plans also go to your calendar, which sends the alerts · afterwards tap', '캘린더를 연결하면 약속 알림도 받을 수 있어요 · 끝나고': 'Connect a calendar to get plan alerts · afterwards tap',
+  '오늘 일정': 'Today\'s plans', '구글 캘린더 연결됨': 'Calendar on', '기록': 'Log', '✓ 기록함': '✓ Logged', '약속·일정 (예: 회사 회식)': 'Plan (e.g. team dinner)', '추가한 일정은 구글 캘린더에도 들어가요 · 끝나고': 'Plans also go to your calendar · afterwards tap', '끝나고': 'Afterwards tap', '을 누르면 그날로 바로 말하기가 열려요': 'to say what you spent that day', '일정을 넣었어요 · 구글 캘린더에도 보여요': 'Plan added · also on your calendar', '일정을 넣었어요': 'Plan added', '일정 지우기': 'Delete plan', '종일': 'All day', '홈 화면 위젯': 'Home screen widget', '홈 화면에 달력 위젯 추가': 'Add calendar widget to home screen', '이번 달 달력과 날짜별 쓴 돈을 홈 화면에서 바로 봐요. 날짜를 누르면 그날로 열리고, 🎙를 누르면 바로 말하기.': 'See this month and what you spent each day right on your home screen. Tap a date to open it, tap 🎙 to start talking.', '알림': 'Alert', '없음': 'None', '10분 전': '10 min before', '30분 전': '30 min before', '1시간 전': '1 hr before', '10분': '10 min', '30분': '30 min', '1시간': '1 hr', '3시간': '3 hr', '3시간 전': '3 hr before', '하루 전': '1 day', '전날 밤 9시': '9 PM day before', '추가한 일정은 구글 캘린더에도 들어가요 · 알림은 캘린더가 울려줘요 · 끝나고': 'Plans also go to your calendar, which sends the alerts · afterwards tap', '캘린더를 연결하면 약속 알림도 받을 수 있어요 · 끝나고': 'Connect a calendar to get plan alerts · afterwards tap',
   '캘린더 연동': 'Calendar', '지출을 캘린더에 표시': 'Show spending on calendar', '그날 쓴 돈 합계를 캘린더에 올려요. 구글 캘린더에서도 보여요.': 'Adds each day\'s total to your calendar. Shows in Google Calendar too.', '내 일정을 지출 옆에 보기': 'Show my events with spending', '그날 약속을 지출 목록 위에 보여 줘요. 일정은 폰 안에서만 보고 밖으로 보내지 않아요.': 'Shows that day\'s events above your spending. Events stay on your phone.', '올릴 캘린더': 'Calendar', '음성 머니북 (이 폰에만)': 'Voice Moneybook (this phone only)', '하루 종일': 'All day', '캘린더를 허용해야 쓸 수 있어요': 'Allow calendar access to use this', '캘린더에서 지출을 지웠어요': 'Removed spending from calendar', '지출을 캘린더에 올렸어요': 'Spending added to calendar', '이 캘린더로 옮겼어요': 'Moved to this calendar', '이 폰의 구글 캘린더 앱·삼성 캘린더에': 'Shows on this phone\'s Google/Samsung Calendar as', '캘린더로 보여요. 컴퓨터에서도 보려면 위에서': '. To see it on a computer, pick a', '구글 계정 캘린더': 'Google account calendar', '를 고르세요.': 'above.', '구글 계정에 올라가서': 'Saved to your Google account, so it shows on', '컴퓨터·다른 폰': 'computers and other phones', '의 구글 캘린더에서도 보여요. 끄면 머니북이 올린 지출만 지워져요.': 'too. Turning off removes only what Moneybook added.',
   '말하기': 'Speak', '영수증': 'Receipt', '이어서 말하기': 'Keep talking', '키보드로 추가': 'Add by keyboard', '오늘의 한 줄': 'Today\'s note', '달력': 'Calendar', '장보기 계산': 'Shopping list', '히스토리': 'History', '임시보관함': 'Drafts', '자주 쓰는': 'Favorites', '자주 쓰는 항목': 'Favorites',
   '이번 달 쓴 돈': 'Spent this month', '아직 기록이 없어요': 'No records yet', '설정': 'Settings', '닫기': 'Close', '이전 달': 'Previous month', '다음 달': 'Next month',

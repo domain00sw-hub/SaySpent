@@ -48,6 +48,12 @@
                 <data android:scheme="moneybook" android:host="open" />
             </intent-filter>
         </activity>
+        <receiver android:name=".CalWidget" android:exported="false" android:label="@string/wg_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_info" />
+        </receiver>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="com.gigabill.sayspent.files"
