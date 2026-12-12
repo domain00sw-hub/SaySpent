@@ -59,12 +59,13 @@ public class CalWidget extends AppWidgetProvider {
     private static String ymd(Calendar k) { return String.format(java.util.Locale.US, "%04d-%02d-%02d", k.get(Calendar.YEAR), k.get(Calendar.MONTH) + 1, k.get(Calendar.DAY_OF_MONTH)); }
 
     static void draw(Context c, AppWidgetManager m, int wid) {
-        JSONObject D = new JSONObject(), M = new JSONObject(), P = new JSONObject(), H = new JSONObject();
+        JSONObject D = new JSONObject(), M = new JSONObject(), P = new JSONObject(), H = new JSONObject(), CH = new JSONObject(), LU = new JSONObject();
         boolean en = !java.util.Locale.getDefault().getLanguage().equals("ko"), us = false;
         try {
             JSONObject o = new JSONObject(sp(c).getString("data", "{}"));
             D = o.optJSONObject("d") != null ? o.optJSONObject("d") : D; M = o.optJSONObject("m") != null ? o.optJSONObject("m") : M;
             P = o.optJSONObject("p") != null ? o.optJSONObject("p") : P; H = o.optJSONObject("h") != null ? o.optJSONObject("h") : H;
+            if (o.optJSONObject("ch") != null) CH = o.optJSONObject("ch"); if (o.optJSONObject("lu") != null) LU = o.optJSONObject("lu");
             if (o.has("en")) en = o.optBoolean("en"); us = "US".equals(o.optString("c"));
         } catch (Exception ignored) {}
         int off = sp(c).getInt("off", 0);
@@ -75,7 +76,7 @@ public class CalWidget extends AppWidgetProvider {
         String[] EN_M = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.wg_cal);
-        v.setTextViewText(R.id.wTitle, en ? EN_M[mo] : (mo + 1) + "월");
+        v.setTextViewText(R.id.wTitle, en ? EN_M[mo] : (mo + 1) + "월");   // 위에 작게 연도, 아래 크게 월
         v.setTextViewText(R.id.wYear, String.valueOf(y));
         v.setTextViewText(R.id.wTotL, off == 0 ? (en ? "This month" : "이번 달") : (en ? EN_M[mo] + " total" : (mo + 1) + "월 합계"));
         String tot = M.optString(mkey, ""); v.setTextViewText(R.id.wTot, tot.isEmpty() ? (us ? "$0" : "0원") : tot);
@@ -98,12 +99,25 @@ public class CalWidget extends AppWidgetProvider {
                 String ds = ymd(g); boolean inM = g.get(Calendar.MONTH) == mo;
                 String hol = H.optString(ds, "");
                 cell.setTextViewText(R.id.cD, String.valueOf(g.get(Calendar.DAY_OF_MONTH)));
-                int col = !inM ? Color.parseColor("#CCCCCC") : (!hol.isEmpty() || d == 0) ? Color.parseColor("#E5484D") : d == 6 ? Color.parseColor("#2F6BFF") : Color.parseColor("#222222");
-                if (ds.equals(today)) { cell.setInt(R.id.wCell, "setBackgroundResource", R.drawable.wg_today); }
+                boolean isToday = ds.equals(today);
+                int col = !inM ? Color.parseColor("#D0D3D8") : isToday ? Color.WHITE : (!hol.isEmpty() || d == 0) ? Color.parseColor("#E5484D") : d == 6 ? Color.parseColor("#3B7BFF") : Color.parseColor("#2A2D33");
+                if (isToday) cell.setInt(R.id.cD, "setBackgroundResource", R.drawable.wg_today_c);
                 cell.setTextColor(R.id.cD, col);
-                if (inM && !hol.isEmpty()) { cell.setTextViewText(R.id.cH, hol); cell.setViewVisibility(R.id.cH, View.VISIBLE); }
-                cell.setTextViewText(R.id.cA, inM ? D.optString(ds, "") : "");
-                if (inM && P.has(ds)) cell.setViewVisibility(R.id.cP, View.VISIBLE);
+                String lu = LU.optString(ds, "");
+                if (!hol.isEmpty() && inM) { cell.setTextViewText(R.id.cH, hol); cell.setViewVisibility(R.id.cH, View.VISIBLE); }
+                else if (!lu.isEmpty()) { cell.setTextViewText(R.id.cL, lu); cell.setViewVisibility(R.id.cL, View.VISIBLE); if (!inM) cell.setTextColor(R.id.cL, Color.parseColor("#D6D9DD")); }
+                String amt = inM ? D.optString(ds, "") : "";
+                if (!amt.isEmpty()) { cell.setTextViewText(R.id.cA, amt); cell.setViewVisibility(R.id.cA, View.VISIBLE); }
+                org.json.JSONArray chips = inM ? CH.optJSONArray(ds) : null;
+                int[] cid = {R.id.c1, R.id.c2}; int nChip = chips == null ? 0 : chips.length(), room = amt.isEmpty() ? 2 : 1;
+                for (int ci = 0; ci < Math.min(room, nChip); ci++) {
+                    org.json.JSONArray c2 = chips.optJSONArray(ci); if (c2 == null) continue;
+                    String ty = c2.optString(0), tx = c2.optString(1);
+                    if (ci == room - 1 && nChip > room) tx = "+" + (nChip - ci) + " " + tx;
+                    int bg = "a".equals(ty) ? R.drawable.wg_chip_n : "g".equals(ty) ? R.drawable.wg_chip_g : R.drawable.wg_chip_p;
+                    int fg = "a".equals(ty) ? Color.parseColor("#C2287A") : "g".equals(ty) ? Color.parseColor("#7A4CC2") : Color.parseColor("#2457C5");
+                    cell.setTextViewText(cid[ci], tx); cell.setInt(cid[ci], "setBackgroundResource", bg); cell.setTextColor(cid[ci], fg); cell.setViewVisibility(cid[ci], View.VISIBLE);
+                }
                 cell.setOnClickPendingIntent(R.id.wCell, detail(c, "day", ds, 100 + Integer.parseInt(ds.replace("-", "").substring(2))));
                 row.addView(R.id.wRow, cell);
                 g.add(Calendar.DAY_OF_MONTH, 1);

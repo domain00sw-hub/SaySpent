@@ -114,6 +114,12 @@ public class WgDetail extends Activity {
         if (day != null) {
             final JSONArray P = plans == null ? new JSONArray() : plans;
             TextView ph = tv(en ? "Plans" : "일정", 12, Color.parseColor("#999999"), false); ph.setPadding(0, px(12), 0, px(4)); list.addView(ph);
+            JSONObject CHo = o.optJSONObject("ch"); JSONArray chs = CHo != null ? CHo.optJSONArray(day) : null;
+            if (chs != null) for (int i = 0; i < chs.length(); i++) { JSONArray c = chs.optJSONArray(i); if (c == null || !"a".equals(c.optString(0))) continue;
+                LinearLayout ar = new LinearLayout(this); ar.setGravity(Gravity.CENTER_VERTICAL); ar.setPadding(0, px(4), 0, px(4));
+                ar.addView(tv(en ? "Every yr" : "매년", 13, Color.parseColor("#C2287A"), true), new LinearLayout.LayoutParams(px(58), ViewGroup.LayoutParams.WRAP_CONTENT));
+                TextView at = tv(c.optString(1), 14, Color.parseColor("#C2287A"), true); at.setBackground(round(Color.parseColor("#FFE6F2"), 8, 0)); at.setPadding(px(8), px(3), px(8), px(3)); ar.addView(at);
+                list.addView(ar); }
             for (int i = 0; i < P.length(); i++) {
                 final JSONArray p = P.optJSONArray(i); if (p == null) continue;
                 final String pid = p.optString(2, "");

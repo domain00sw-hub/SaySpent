@@ -331,7 +331,7 @@ public class MainActivity extends Activity {
                     null, null, android.provider.CalendarContract.Instances.BEGIN + " ASC")) {
                 while (c != null && c.moveToNext()) {
                     if (c.getLong(4) == mine) continue;
-                    String uid = c.getString(5); if (uid != null && (uid.startsWith("vmb-") || uid.startsWith("vmbp-"))) continue;   // 우리 지출·약속 일정은 빼요 (약속은 앱이 따로 보여줘요)
+                    String uid = c.getString(5); if (uid != null && (uid.startsWith("vmb-") || uid.startsWith("vmbp-") || uid.startsWith("vmba-"))) continue;   // 우리 지출·약속 일정은 빼요 (약속은 앱이 따로 보여줘요)
                     if (c.getInt(6) == 0) continue;
                     boolean all = c.getInt(3) == 1; long bg = c.getLong(1), en = c.getLong(2);
                     if (all) { // 하루 종일 일정은 UTC 날짜 → 그날로
@@ -379,6 +379,46 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
             return eid;
         } catch (Exception e) { return -1; }
+    }
+    // ── 기념일: 해마다의 날짜를 하루 종일 일정으로 (UID vmba-번호-연도). 알림 1=당일 9시(9시 일정), 2=하루 전 9시, 3=3일 전 9시, 4=일주일 전 9시
+    private void annDelNow(String aid) {
+        if (!calOk()) return;
+        try { getContentResolver().delete(android.provider.CalendarContract.Events.CONTENT_URI, android.provider.CalendarContract.Events.UID_2445 + " LIKE ?", new String[]{"vmba-" + aid + "-%"}); } catch (Exception ignored) {}
+    }
+    private void annSyncNow(String calId, String aid, String json, String title, int al) {
+        if (!calOk()) return;
+        annDelNow(aid);
+        long cid = calIdOf(calId, true); if (cid < 0) return;
+        try {
+            org.json.JSONArray a = new org.json.JSONArray(json);
+            for (int i = 0; i < a.length(); i++) {
+                String day = a.getString(i);
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.CalendarContract.Events.CALENDAR_ID, cid);
+                v.put(android.provider.CalendarContract.Events.TITLE, title);
+                if (al == 1) {
+                    java.util.Calendar k = java.util.Calendar.getInstance(); k.clear();
+                    k.set(Integer.parseInt(day.substring(0, 4)), Integer.parseInt(day.substring(5, 7)) - 1, Integer.parseInt(day.substring(8, 10)), 9, 0);
+                    v.put(android.provider.CalendarContract.Events.DTSTART, k.getTimeInMillis()); v.put(android.provider.CalendarContract.Events.DTEND, k.getTimeInMillis() + 1800000L);
+                    v.put(android.provider.CalendarContract.Events.EVENT_TIMEZONE, java.util.TimeZone.getDefault().getID());
+                } else {
+                    long st = utcDay(day);
+                    v.put(android.provider.CalendarContract.Events.DTSTART, st); v.put(android.provider.CalendarContract.Events.DTEND, st + 86400000L);
+                    v.put(android.provider.CalendarContract.Events.ALL_DAY, 1); v.put(android.provider.CalendarContract.Events.EVENT_TIMEZONE, "UTC");
+                }
+                v.put(android.provider.CalendarContract.Events.UID_2445, "vmba-" + aid + "-" + day.substring(0, 4));
+                int min = al == 1 ? 0 : al == 2 ? 900 : al == 3 ? 3780 : al == 4 ? 9540 : -1;
+                v.put(android.provider.CalendarContract.Events.HAS_ALARM, min >= 0 ? 1 : 0);
+                android.net.Uri r = getContentResolver().insert(android.provider.CalendarContract.Events.CONTENT_URI, v);
+                if (r != null && min >= 0) try {
+                    android.content.ContentValues m = new android.content.ContentValues();
+                    m.put(android.provider.CalendarContract.Reminders.EVENT_ID, Long.parseLong(r.getLastPathSegment()));
+                    m.put(android.provider.CalendarContract.Reminders.MINUTES, min);
+                    m.put(android.provider.CalendarContract.Reminders.METHOD, android.provider.CalendarContract.Reminders.METHOD_ALERT);
+                    getContentResolver().insert(android.provider.CalendarContract.Reminders.CONTENT_URI, m);
+                } catch (Exception ignored) {}
+            }
+        } catch (Exception ignored) {}
     }
     private boolean calDelNow(long id) {
         try { return calOk() && getContentResolver().delete(android.content.ContentUris.withAppendedId(android.provider.CalendarContract.Events.CONTENT_URI, id), null, null) > 0; } catch (Exception e) { return false; }
@@ -612,6 +652,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void receipt() { runOnUiThread(MainActivity.this::pickReceipt); }
 
+        @JavascriptInterface
+        public void annSync(String calId, String aid, String json, String title, int al) { new Thread(() -> annSyncNow(calId, aid, json, title, al)).start(); }
+        @JavascriptInterface
+        public void annDel(String aid) { new Thread(() -> annDelNow(aid)).start(); }
         @JavascriptInterface
         public String takePlanOps() { try { android.content.SharedPreferences sp = CalWidget.sp(MainActivity.this); String o = sp.getString("ops", "[]"); sp.edit().putString("ops", "[]").apply(); return o; } catch (Exception e) { return "[]"; } }
         @JavascriptInterface
