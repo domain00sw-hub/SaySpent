@@ -60,13 +60,13 @@ public class CalWidget extends AppWidgetProvider {
 
     static void draw(Context c, AppWidgetManager m, int wid) {
         JSONObject D = new JSONObject(), M = new JSONObject(), P = new JSONObject(), H = new JSONObject(), CH = new JSONObject(), LU = new JSONObject();
-        boolean en = !java.util.Locale.getDefault().getLanguage().equals("ko"), us = false;
+        boolean en = !java.util.Locale.getDefault().getLanguage().equals("ko"), us = false, jp = false, ja = java.util.Locale.getDefault().getLanguage().equals("ja");
         try {
             JSONObject o = new JSONObject(sp(c).getString("data", "{}"));
             D = o.optJSONObject("d") != null ? o.optJSONObject("d") : D; M = o.optJSONObject("m") != null ? o.optJSONObject("m") : M;
             P = o.optJSONObject("p") != null ? o.optJSONObject("p") : P; H = o.optJSONObject("h") != null ? o.optJSONObject("h") : H;
             if (o.optJSONObject("ch") != null) CH = o.optJSONObject("ch"); if (o.optJSONObject("lu") != null) LU = o.optJSONObject("lu");
-            if (o.has("en")) en = o.optBoolean("en"); us = "US".equals(o.optString("c"));
+            if (o.has("en")) en = o.optBoolean("en"); us = "US".equals(o.optString("c")); jp = "JP".equals(o.optString("c")); if (o.has("l")) ja = "ja".equals(o.optString("l")); if (ja) en = false;
         } catch (Exception ignored) {}
         int off = sp(c).getInt("off", 0);
         Calendar now = Calendar.getInstance(), k = Calendar.getInstance();
@@ -76,11 +76,11 @@ public class CalWidget extends AppWidgetProvider {
         String[] EN_M = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.wg_cal);
-        v.setTextViewText(R.id.wTitle, en ? EN_M[mo] : (mo + 1) + "월");   // 위에 작게 연도, 아래 크게 월
+        v.setTextViewText(R.id.wTitle, en ? EN_M[mo] : ja ? (mo + 1) + "月" : (mo + 1) + "월");   // 위에 작게 연도, 아래 크게 월
         v.setTextViewText(R.id.wYear, String.valueOf(y));
-        v.setTextViewText(R.id.wTotL, off == 0 ? (en ? "This month" : "이번 달") : (en ? EN_M[mo] + " total" : (mo + 1) + "월 합계"));
-        String tot = M.optString(mkey, ""); v.setTextViewText(R.id.wTot, tot.isEmpty() ? (us ? "$0" : "0원") : tot);
-        String[] wk = en ? new String[]{"S", "M", "T", "W", "T", "F", "S"} : new String[]{"일", "월", "화", "수", "목", "금", "토"};
+        v.setTextViewText(R.id.wTotL, off == 0 ? (en ? "This month" : ja ? "今月" : "이번 달") : (en ? EN_M[mo] + " total" : ja ? (mo + 1) + "月の合計" : (mo + 1) + "월 합계"));
+        String tot = M.optString(mkey, ""); v.setTextViewText(R.id.wTot, tot.isEmpty() ? (us ? "$0" : jp ? "¥0" : "0원") : tot);
+        String[] wk = en ? new String[]{"S", "M", "T", "W", "T", "F", "S"} : ja ? new String[]{"日", "月", "火", "水", "木", "金", "土"} : new String[]{"일", "월", "화", "수", "목", "금", "토"};
         int[] wids = {R.id.w0, R.id.w1, R.id.w2, R.id.w3, R.id.w4, R.id.w5, R.id.w6};
         for (int i = 0; i < 7; i++) v.setTextViewText(wids[i], wk[i]);
         v.setOnClickPendingIntent(R.id.wPrev, bc(c, A_PREV, 1));

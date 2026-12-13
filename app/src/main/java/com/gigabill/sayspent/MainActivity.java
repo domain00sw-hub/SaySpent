@@ -29,6 +29,7 @@ import java.util.ArrayList;
 
 public class MainActivity extends Activity {
     private String appLang = null;   // 앱 언어 (JS에서 알려줌), 없으면 폰 언어
+    private boolean ja() { String l = appLang != null ? appLang : Locale.getDefault().getLanguage(); return "ja".equals(l); }
     private boolean ko() { String l = appLang != null ? appLang : Locale.getDefault().getLanguage(); return "ko".equals(l); }
 
     private static final int REQ_MIC = 8;
@@ -149,13 +150,13 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new android.webkit.WebChromeClient() {   // 확인 창: 위에 "file://…" 주소 없이 내용만
             @Override public boolean onJsConfirm(WebView v, String url, String msg, final android.webkit.JsResult r) {
                 new android.app.AlertDialog.Builder(MainActivity.this).setMessage(msg)
-                    .setPositiveButton(ko() ? "확인" : "OK", (d, w) -> r.confirm()).setNegativeButton(ko() ? "취소" : "Cancel", (d, w) -> r.cancel())
+                    .setPositiveButton(ko() ? "확인" : ja() ? "OK" : "OK", (d, w) -> r.confirm()).setNegativeButton(ko() ? "취소" : ja() ? "キャンセル" : "Cancel", (d, w) -> r.cancel())
                     .setOnCancelListener(d -> r.cancel()).show();
                 return true;
             }
             @Override public boolean onJsAlert(WebView v, String url, String msg, final android.webkit.JsResult r) {
                 new android.app.AlertDialog.Builder(MainActivity.this).setMessage(msg)
-                    .setPositiveButton(ko() ? "확인" : "OK", (d, w) -> r.confirm()).setOnCancelListener(d -> r.confirm()).show();
+                    .setPositiveButton(ko() ? "확인" : ja() ? "OK" : "OK", (d, w) -> r.confirm()).setOnCancelListener(d -> r.confirm()).show();
                 return true;
             }
         });
@@ -241,7 +242,7 @@ public class MainActivity extends Activity {
             v.put(android.provider.CalendarContract.Calendars.ACCOUNT_NAME, VMB_ACC);
             v.put(android.provider.CalendarContract.Calendars.ACCOUNT_TYPE, android.provider.CalendarContract.ACCOUNT_TYPE_LOCAL);
             v.put(android.provider.CalendarContract.Calendars.NAME, VMB_ACC);
-            v.put(android.provider.CalendarContract.Calendars.CALENDAR_DISPLAY_NAME, ko() ? "음성 머니북" : "Voice Moneybook");
+            v.put(android.provider.CalendarContract.Calendars.CALENDAR_DISPLAY_NAME, ko() ? "음성 머니북" : ja() ? "音声家計簿" : "Voice Moneybook");
             v.put(android.provider.CalendarContract.Calendars.CALENDAR_COLOR, 0xFFF2683A);
             v.put(android.provider.CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL, android.provider.CalendarContract.Calendars.CAL_ACCESS_OWNER);
             v.put(android.provider.CalendarContract.Calendars.OWNER_ACCOUNT, VMB_ACC);

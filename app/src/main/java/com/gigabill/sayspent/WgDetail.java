@@ -38,6 +38,7 @@ public class WgDetail extends Activity {
         GradientDrawable g = new GradientDrawable(); g.setColor(fill); g.setCornerRadius(px(r)); if (stroke != 0) g.setStroke(px(1.5f), stroke); return g;
     }
 
+    static boolean JA = false;   // 日本語 (2026-12-14)
     private String eTm = "", eId = null; private int eAl = 0; private boolean eOpen = false; private String eTx = "";
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -48,8 +49,9 @@ public class WgDetail extends Activity {
     private void render() {
         final String day = getIntent().getStringExtra("day"), month = getIntent().getStringExtra("month");
         JSONObject o; try { o = new JSONObject(CalWidget.sp(this).getString("data", "{}")); } catch (Exception e) { o = new JSONObject(); }
-        final boolean en = o.has("en") ? o.optBoolean("en") : !Locale.getDefault().getLanguage().equals("ko");
-        final boolean us = "US".equals(o.optString("c"));
+        final boolean en = o.has("en") ? o.optBoolean("en") : !Locale.getDefault().getLanguage().equals("ko") && !Locale.getDefault().getLanguage().equals("ja");
+        final boolean us = "US".equals(o.optString("c")), jp = "JP".equals(o.optString("c"));
+        JA = o.has("l") ? "ja".equals(o.optString("l")) : Locale.getDefault().getLanguage().equals("ja");
         final int ORANGE = Color.parseColor("#F2683A");
 
         FrameLayout root = new FrameLayout(this); root.setBackgroundColor(Color.parseColor("#73000000"));
@@ -71,18 +73,18 @@ public class WgDetail extends Activity {
             Calendar k = Calendar.getInstance(); k.clear();
             int y = Integer.parseInt(day.substring(0, 4)), m = Integer.parseInt(day.substring(5, 7)), d = Integer.parseInt(day.substring(8, 10));
             k.set(y, m - 1, d);
-            String[] wk = en ? new String[]{"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"} : new String[]{"일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"};
+            String[] wk = en ? new String[]{"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"} : JA ? new String[]{"日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"} : new String[]{"일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"};
             String w = wk[k.get(Calendar.DAY_OF_WEEK) - 1];
-            title = en ? w + ", " + EN_M[m - 1] + " " + d : m + "월 " + d + "일 " + w;
+            title = en ? w + ", " + EN_M[m - 1] + " " + d : JA ? m + "月" + d + "日 " + w : m + "월 " + d + "일 " + w;
             JSONObject dt = o.optJSONObject("dt"), dd = o.optJSONObject("d");
-            total = dt != null && dt.has(day) ? dt.optString(day) : dd != null && dd.has(day) ? dd.optString(day) : (us ? "$0" : "0원");
+            total = dt != null && dt.has(day) ? dt.optString(day) : dd != null && dd.has(day) ? dd.optString(day) : (us ? "$0" : jp ? "¥0" : "0원");
             JSONObject dl = o.optJSONObject("dl"); rows = dl != null ? dl.optJSONArray(day) : null;
             JSONObject pl = o.optJSONObject("pl"); plans = pl != null ? pl.optJSONArray(day) : null;
         } else {
             int y = Integer.parseInt(month.substring(0, 4)), m = Integer.parseInt(month.substring(5, 7));
-            title = en ? EN_M[m - 1] + " " + y + " total" : y + "년 " + m + "월 합계";
+            title = en ? EN_M[m - 1] + " " + y + " total" : JA ? y + "年" + m + "月の合計" : y + "년 " + m + "월 합계";
             JSONObject mt = o.optJSONObject("mt"), mm = o.optJSONObject("m");
-            total = mt != null && mt.has(month) ? mt.optString(month) : mm != null && mm.has(month) ? mm.optString(month) : (us ? "$0" : "0원");
+            total = mt != null && mt.has(month) ? mt.optString(month) : mm != null && mm.has(month) ? mm.optString(month) : (us ? "$0" : jp ? "¥0" : "0원");
             JSONObject ml = o.optJSONObject("ml"); rows = ml != null ? ml.optJSONArray(month) : null;
         }
         TextView tt = tv(title, 14, Color.parseColor("#666666"), false); head.addView(tt);
@@ -110,14 +112,14 @@ public class WgDetail extends Activity {
             row.addView(tv(amt, 14.5f, Color.parseColor("#15171C"), true));
             list.addView(row);
         }
-        if (n == 0) { TextView em = tv(en ? "Nothing recorded" : "기록이 없어요", 14, Color.parseColor("#999999"), false); em.setPadding(0, px(6), 0, px(6)); list.addView(em); }
+        if (n == 0) { TextView em = tv(en ? "Nothing recorded" : JA ? "記録がありません" : "기록이 없어요", 14, Color.parseColor("#999999"), false); em.setPadding(0, px(6), 0, px(6)); list.addView(em); }
         if (day != null) {
             final JSONArray P = plans == null ? new JSONArray() : plans;
-            TextView ph = tv(en ? "Plans" : "일정", 12, Color.parseColor("#999999"), false); ph.setPadding(0, px(12), 0, px(4)); list.addView(ph);
+            TextView ph = tv(en ? "Plans" : JA ? "予定" : "일정", 12, Color.parseColor("#999999"), false); ph.setPadding(0, px(12), 0, px(4)); list.addView(ph);
             JSONObject CHo = o.optJSONObject("ch"); JSONArray chs = CHo != null ? CHo.optJSONArray(day) : null;
             if (chs != null) for (int i = 0; i < chs.length(); i++) { JSONArray c = chs.optJSONArray(i); if (c == null || !"a".equals(c.optString(0))) continue;
                 LinearLayout ar = new LinearLayout(this); ar.setGravity(Gravity.CENTER_VERTICAL); ar.setPadding(0, px(4), 0, px(4));
-                ar.addView(tv(en ? "Every yr" : "매년", 13, Color.parseColor("#C2287A"), true), new LinearLayout.LayoutParams(px(58), ViewGroup.LayoutParams.WRAP_CONTENT));
+                ar.addView(tv(en ? "Every yr" : JA ? "毎年" : "매년", 13, Color.parseColor("#C2287A"), true), new LinearLayout.LayoutParams(px(58), ViewGroup.LayoutParams.WRAP_CONTENT));
                 TextView at = tv(c.optString(1), 14, Color.parseColor("#C2287A"), true); at.setBackground(round(Color.parseColor("#FFE6F2"), 8, 0)); at.setPadding(px(8), px(3), px(8), px(3)); ar.addView(at);
                 list.addView(ar); }
             for (int i = 0; i < P.length(); i++) {
@@ -125,7 +127,7 @@ public class WgDetail extends Activity {
                 final String pid = p.optString(2, "");
                 if (eOpen && pid.equals(eId)) { list.addView(editor(day, en, o)); continue; }
                 LinearLayout pr = new LinearLayout(this); pr.setGravity(Gravity.CENTER_VERTICAL); pr.setPadding(0, px(4), 0, px(4));
-                TextView tm = tv(p.optString(0).isEmpty() ? (en ? "All day" : "종일") : p.optString(0), 14, Color.parseColor("#4285F4"), true);
+                TextView tm = tv(p.optString(0).isEmpty() ? (en ? "All day" : JA ? "終日" : "종일") : p.optString(0), 14, Color.parseColor("#4285F4"), true);
                 pr.addView(tm, new LinearLayout.LayoutParams(px(58), ViewGroup.LayoutParams.WRAP_CONTENT));
                 LinearLayout tc = new LinearLayout(this); tc.setOrientation(LinearLayout.VERTICAL);
                 TextView tt2 = tv(p.optString(1), 14, Color.parseColor(p.optBoolean(4) ? "#AAAAAA" : "#222222"), false); tc.addView(tt2);
@@ -134,16 +136,16 @@ public class WgDetail extends Activity {
                 pr.addView(tc, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 if (!pid.isEmpty()) {
                     TextView ed = circ("✎"); ed.setOnClickListener(v -> { eOpen = true; eId = pid; eTm = p.optString(0); eTx = p.optString(1); eAl = p.optInt(3, 0); render(); });
-                    TextView dl = circ("✕"); dl.setOnClickListener(v -> new android.app.AlertDialog.Builder(this).setMessage((en ? "Delete \"" : "\"") + p.optString(1) + (en ? "\"?" : "\" 일정을 지울까요?"))
-                        .setPositiveButton(en ? "Delete" : "지우기", (d2, w2) -> { PlanCal.del(this, p.optLong(5, 0)); op(day, "del", pid, "", "", 0, 0); eOpen = false; render(); })
-                        .setNegativeButton(en ? "Cancel" : "취소", null).show());
+                    TextView dl = circ("✕"); dl.setOnClickListener(v -> new android.app.AlertDialog.Builder(this).setMessage((en ? "Delete \"" : JA ? "「" : "\"") + p.optString(1) + (en ? "\"?" : JA ? "」を削除しますか？" : "\" 일정을 지울까요?"))
+                        .setPositiveButton(en ? "Delete" : JA ? "削除" : "지우기", (d2, w2) -> { PlanCal.del(this, p.optLong(5, 0)); op(day, "del", pid, "", "", 0, 0); eOpen = false; render(); })
+                        .setNegativeButton(en ? "Cancel" : JA ? "キャンセル" : "취소", null).show());
                     pr.addView(ed); pr.addView(dl);
                 }
                 list.addView(pr);
             }
             if (eOpen && eId == null) list.addView(editor(day, en, o));
             if (!eOpen) {
-                TextView add = tv(en ? "＋ Add plan" : "＋ 일정 추가", 14, ORANGE, true); add.setPadding(0, px(10), 0, px(4));
+                TextView add = tv(en ? "＋ Add plan" : JA ? "＋ 予定を追加" : "＋ 일정 추가", 14, ORANGE, true); add.setPadding(0, px(10), 0, px(4));
                 add.setOnClickListener(v -> { eOpen = true; eId = null; eTm = ""; eTx = ""; eAl = 0; render(); });
                 list.addView(add);
             }
@@ -154,11 +156,11 @@ public class WgDetail extends Activity {
         LinearLayout bt = new LinearLayout(this); bt.setPadding(0, px(16), 0, 0);
         final String target = day != null ? day : month + "-01";
         if (day != null) {
-            TextView mic = tv(en ? "🎙 Talk" : "🎙 말하기", 15, ORANGE, true); mic.setGravity(Gravity.CENTER); mic.setBackground(round(Color.WHITE, 14, ORANGE));
+            TextView mic = tv(en ? "🎙 Talk" : JA ? "🎙 話す" : "🎙 말하기", 15, ORANGE, true); mic.setGravity(Gravity.CENTER); mic.setBackground(round(Color.WHITE, 14, ORANGE));
             mic.setOnClickListener(v -> go(target, true));
             LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(px(110), px(48)); mp.rightMargin = px(8); bt.addView(mic, mp);
         }
-        TextView op = tv(en ? "Open Voice Moneybook" : "음성 머니북 열기", 15, Color.WHITE, true); op.setGravity(Gravity.CENTER); op.setBackground(round(ORANGE, 14, 0));
+        TextView op = tv(en ? "Open Voice Moneybook" : JA ? "音声家計簿を開く" : "음성 머니북 열기", 15, Color.WHITE, true); op.setGravity(Gravity.CENTER); op.setBackground(round(ORANGE, 14, 0));
         op.setOnClickListener(v -> go(target, false));
         bt.addView(op, new LinearLayout.LayoutParams(0, px(48), 1f));
         card.addView(bt);
@@ -170,10 +172,10 @@ public class WgDetail extends Activity {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(30), px(30)); lp.leftMargin = px(6); t.setLayoutParams(lp); return t;
     }
     private static String alLb(int m, String tm, boolean en) {
-        if (tm == null || tm.isEmpty()) return en ? "9 PM day before" : "전날 밤 9시";
-        if (m >= 1440) return en ? "1 day before" : "하루 전";
-        if (m >= 60) return en ? (m / 60) + " hr before" : (m / 60) + "시간 전";
-        return en ? m + " min before" : m + "분 전";
+        if (tm == null || tm.isEmpty()) return en ? "9 PM day before" : JA ? "前日の夜9時" : "전날 밤 9시";
+        if (m >= 1440) return en ? "1 day before" : JA ? "1日前" : "하루 전";
+        if (m >= 60) return en ? (m / 60) + " hr before" : JA ? (m / 60) + "時間前" : (m / 60) + "시간 전";
+        return en ? m + " min before" : JA ? m + "分前" : m + "분 전";
     }
     private static final int[] ALS = {0, 30, 60, 180, 1440};
 
@@ -184,15 +186,15 @@ public class WgDetail extends Activity {
         ed.setBackground(round(Color.parseColor("#FAFAFB"), 14, ORANGE)); ed.setPadding(px(10), px(10), px(10), px(10));
         LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT); elp.topMargin = px(8); ed.setLayoutParams(elp);
         LinearLayout row = new LinearLayout(this);
-        final TextView tm = tv("🕒 " + (eTm.isEmpty() ? (en ? "All day" : "종일") : eTm), 14, Color.parseColor("#222222"), false);
+        final TextView tm = tv("🕒 " + (eTm.isEmpty() ? (en ? "All day" : JA ? "終日" : "종일") : eTm), 14, Color.parseColor("#222222"), false);
         tm.setGravity(Gravity.CENTER_VERTICAL); tm.setPadding(px(12), 0, px(12), 0); tm.setBackground(round(Color.WHITE, 10, Color.parseColor("#DDDDDD")));
-        final EditText tx = new EditText(this); tx.setText(eTx); tx.setHint(en ? "Plan (e.g. team dinner)" : "약속·일정 (예: 회사 회식)"); tx.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        final EditText tx = new EditText(this); tx.setText(eTx); tx.setHint(en ? "Plan (e.g. team dinner)" : JA ? "予定（例：会社の飲み会）" : "약속·일정 (예: 회사 회식)"); tx.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         tx.setSingleLine(true); tx.setInputType(InputType.TYPE_CLASS_TEXT); tx.setBackground(round(Color.WHITE, 10, Color.parseColor("#DDDDDD"))); tx.setPadding(px(12), 0, px(12), 0);
         tm.setOnClickListener(v -> {
             eTx = tx.getText().toString();
             int h = 19, mi = 0; if (eTm.matches("\\d{1,2}:\\d{2}")) { h = Integer.parseInt(eTm.split(":")[0]); mi = Integer.parseInt(eTm.split(":")[1]); }
             TimePickerDialog d = new TimePickerDialog(this, (tp, hh, mm) -> { eTm = String.format(java.util.Locale.US, "%02d:%02d", hh, mm); eTx = tx.getText().toString(); render(); }, h, mi, false);
-            d.setButton(android.content.DialogInterface.BUTTON_NEUTRAL, en ? "All day" : "종일", (dd, w) -> { eTm = ""; eTx = tx.getText().toString(); render(); });
+            d.setButton(android.content.DialogInterface.BUTTON_NEUTRAL, en ? "All day" : JA ? "終日" : "종일", (dd, w) -> { eTm = ""; eTx = tx.getText().toString(); render(); });
             d.show();
         });
         row.addView(tm, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(42)));
@@ -202,17 +204,17 @@ public class WgDetail extends Activity {
         al.addView(tv("🔔", 12, Color.parseColor("#888888"), false));
         for (final int m : ALS) {
             boolean on = m == eAl;
-            TextView ch = tv(m == 0 ? (en ? "None" : "없음") : m == 1440 ? (en ? "1 day" : "하루 전") : m >= 60 ? (en ? (m / 60) + " hr" : (m / 60) + "시간") : (en ? m + " min" : m + "분"), 12, on ? Color.WHITE : Color.parseColor("#222222"), on);
+            TextView ch = tv(m == 0 ? (en ? "None" : JA ? "なし" : "없음") : m == 1440 ? (en ? "1 day" : JA ? "1日前" : "하루 전") : m >= 60 ? (en ? (m / 60) + " hr" : JA ? (m / 60) + "時間" : (m / 60) + "시간") : (en ? m + " min" : JA ? m + "分" : m + "분"), 12, on ? Color.WHITE : Color.parseColor("#222222"), on);
             ch.setGravity(Gravity.CENTER); ch.setSingleLine(true); ch.setPadding(px(7), 0, px(7), 0); ch.setBackground(round(on ? ORANGE : Color.WHITE, 14, on ? ORANGE : Color.parseColor("#DDDDDD")));
             ch.setOnClickListener(v -> { eAl = m; eTx = tx.getText().toString(); render(); });
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(28)); cp.leftMargin = px(4); al.addView(ch, cp);
         }
-        if (!PlanCal.ok(this)) { al.removeAllViews(); al.addView(tv(en ? "Connect a calendar in the app to get alerts" : "앱에서 캘린더를 연결하면 알림도 받을 수 있어요", 11.5f, Color.parseColor("#999999"), false)); }
+        if (!PlanCal.ok(this)) { al.removeAllViews(); al.addView(tv(en ? "Connect a calendar in the app to get alerts" : JA ? "アプリでカレンダーを連携すると通知も受け取れます" : "앱에서 캘린더를 연결하면 알림도 받을 수 있어요", 11.5f, Color.parseColor("#999999"), false)); }
         ed.addView(al);
         LinearLayout bt = new LinearLayout(this); bt.setGravity(Gravity.END); bt.setPadding(0, px(10), 0, 0);
-        TextView cancel = tv(en ? "Cancel" : "취소", 14, Color.parseColor("#666666"), true); cancel.setGravity(Gravity.CENTER); cancel.setPadding(px(16), 0, px(16), 0);
+        TextView cancel = tv(en ? "Cancel" : JA ? "キャンセル" : "취소", 14, Color.parseColor("#666666"), true); cancel.setGravity(Gravity.CENTER); cancel.setPadding(px(16), 0, px(16), 0);
         cancel.setOnClickListener(v -> { eOpen = false; render(); });
-        TextView save = tv(eId == null ? (en ? "Add" : "추가") : (en ? "Save" : "저장"), 14, Color.WHITE, true); save.setGravity(Gravity.CENTER); save.setPadding(px(18), 0, px(18), 0); save.setBackground(round(ORANGE, 10, 0));
+        TextView save = tv(eId == null ? (en ? "Add" : JA ? "追加" : "추가") : (en ? "Save" : JA ? "保存" : "저장"), 14, Color.WHITE, true); save.setGravity(Gravity.CENTER); save.setPadding(px(18), 0, px(18), 0); save.setBackground(round(ORANGE, 10, 0));
         save.setOnClickListener(v -> {
             String t = tx.getText().toString().trim(); if (t.isEmpty()) { tx.requestFocus(); return; }
             boolean isNew = eId == null; String pid = isNew ? Long.toString(System.currentTimeMillis(), 36) : eId;
