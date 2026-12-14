@@ -38,7 +38,7 @@ public class WgPick extends Activity {
         card.addView(t);
         TextView s = new TextView(this); s.setText(en ? "You can change it anytime: long-press the widget → Settings" : ja ? "ウィジェットを長押し → 設定 でいつでも変えられます" : "나중에 위젯을 길게 눌러 '설정'에서 바꿀 수 있어요"); s.setTextSize(12.5f); s.setTextColor(Color.parseColor("#8A9099")); s.setPadding(0, px(4), 0, px(12));
         card.addView(s);
-        String[][] opts = {{"s", en ? "Small · 4×2" : ja ? "小 · 4×2" : "작게 · 4×2", en ? "Today + dot calendar" : ja ? "今日 + 点カレンダー" : "오늘 + 점 달력"}, {"f", en ? "Large · 4×4" : ja ? "大 · 4×4" : "크게 · 4×4", en ? "Today + full calendar" : ja ? "今日 + 大きいカレンダー" : "오늘 + 큰 달력"}};
+        String[][] opts = {{"s", en ? "Small · 5×2" : ja ? "小 · 5×2" : "작게 · 5×2", en ? "Today + dot calendar" : ja ? "今日 + 点カレンダー" : "오늘 + 점 달력"}, {"f", en ? "Large · 5×6" : ja ? "大 · 5×6" : "크게 · 5×6", en ? "Today + full calendar" : ja ? "今日 + 大きいカレンダー" : "오늘 + 큰 달력"}};
         for (final String[] op : opts) {
             LinearLayout box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(px(10), px(10), px(10), px(10));
             GradientDrawable bb = new GradientDrawable(); bb.setColor(Color.parseColor("#F6F7F9")); bb.setCornerRadius(px(16));

@@ -1543,8 +1543,8 @@ $('wgTop').onclick = () => {
     <button data-add="${st}" style="font-family:inherit;border:0;color:#fff;background:#F2683A;border-radius:999px;padding:8px 14px;font-size:13px">${T3('추가', 'Add', '追加')}</button></div></div>`;
   $('wCard').innerHTML = `<div style="display:flex;align-items:center"><div style="font-size:17px;flex:1">${T3('홈 화면 위젯 고르기', 'Choose a home screen widget', 'ホーム画面ウィジェットを選ぶ')}</div><button id="wX" style="border:0;background:none;font-size:20px;color:var(--mut)">✕</button></div>
     <div style="font-size:13px;color:var(--mut);margin-top:-6px">${T3('나중에 위젯을 길게 눌러 \'설정\'에서 모양을 바꿀 수 있어요', 'Later, long-press the widget → Settings to change the style', '後からウィジェットを長押し → 設定 で形を変えられます')}</div>
-    ${opt('s', T3('작게 · 4×2', 'Small · 4×2', '小 · 4×2'), T3('오늘 지출 + 점 달력', 'Today + dot calendar', '今日の支出 + 点カレンダー'))}
-    ${opt('f', T3('크게 · 4×4', 'Large · 4×4', '大 · 4×4'), T3('오늘 지출 + 큰 달력', 'Today + full calendar', '今日の支出 + 大きいカレンダー'))}`;
+    ${opt('s', T3('작게 · 5×2', 'Small · 5×2', '小 · 5×2'), T3('오늘 지출 + 점 달력', 'Today + dot calendar', '今日の支出 + 点カレンダー'))}
+    ${opt('f', T3('크게 · 5×6', 'Large · 5×6', '大 · 5×6'), T3('오늘 지출 + 큰 달력', 'Today + full calendar', '今日の支出 + 大きいカレンダー'))}`;
   $('wSheet').classList.add('on');
   $('wX').onclick = () => $('wSheet').classList.remove('on');
   $('wCard').querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { try { Android.widgetStyle(b.dataset.ch); } catch (e) {} window.wgKick(); $('wSheet').classList.remove('on'); toast(T3('위젯 모양을 바꿨어요', 'Widget style changed', 'ウィジェットの形を変えました')); });

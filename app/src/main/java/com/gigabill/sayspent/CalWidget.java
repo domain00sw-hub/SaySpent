@@ -21,8 +21,8 @@ import java.util.List;
 import java.util.Locale;
 
 // 홈 화면 위젯 (2026-12-15 새 디자인)
-//  작게 "s" (4×2): 왼쪽 고른 날(🎙·날짜·요일 배지·공휴일·총액·약속·지출) + 오른쪽 점 달력(지출 주황 점, 약속 파랑 점)
-//  크게 "f" (4×4): 위 고른 날 + 아래 큰 달력(날짜 밑 금액·공휴일·약속 칩)
+//  작게 "s" (5×2): 왼쪽 고른 날(🎙·날짜·요일 배지·공휴일·총액·약속·지출) + 오른쪽 점 달력(지출 주황 점, 약속 파랑 점)
+//  크게 "f" (5×6): 위 고른 날 + 아래 큰 달력(날짜 밑 금액·공휴일·약속 칩)
 //  모양은 위젯마다 따로 저장 (st_<id>) — 앱의 '위젯 추가'나 위젯 길게 눌러 '설정'에서 고르고 바꿈
 public class CalWidget extends AppWidgetProvider {
     static final String A_PREV = "com.gigabill.sayspent.WG_PREV", A_NEXT = "com.gigabill.sayspent.WG_NEXT", A_HOME = "com.gigabill.sayspent.WG_HOME", A_SEL = "com.gigabill.sayspent.WG_SEL";
@@ -34,7 +34,7 @@ public class CalWidget extends AppWidgetProvider {
     static String zero(Context c, boolean us, boolean jp) { try { String z = new JSONObject(sp(c).getString("data", "{}")).optString("z", ""); if (!z.isEmpty()) return z; } catch (Exception ignored) {} return us ? "$0" : jp ? "¥0" : "0원"; }
     static void setData(Context c, String json) { sp(c).edit().putString("data", json).apply(); refresh(c); }
 
-    // 위젯 목록에 두 개로 보임: 작게(CalWidget, 4×2) · 크게(CalWidgetF, 4×4) — 놓은 뒤에도 '설정'에서 모양을 바꿀 수 있음
+    // 위젯 목록에 두 개로 보임: 작게(CalWidget, 5×2) · 크게(CalWidgetF, 5×6) — 놓은 뒤에도 '설정'에서 모양을 바꿀 수 있음
     static int[] ids(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] a = m.getAppWidgetIds(new ComponentName(c, CalWidget.class)), b = m.getAppWidgetIds(new ComponentName(c, CalWidgetF.class));
@@ -100,8 +100,9 @@ public class CalWidget extends AppWidgetProvider {
         if (o.has("l")) { String l = o.optString("l"); ja = "ja".equals(l); en = "en".equals(l); }
         String ct = o.optString("c"); boolean jp = "JP".equals(ct), us = !ct.isEmpty() && !"KR".equals(ct) && !jp;
         JSONObject D = obj(o, "d"), M = obj(o, "m"), H = obj(o, "h"), CH = obj(o, "ch"), LU = obj(o, "lu"), P = obj(o, "p");
-        boolean small = "s".equals(style(c, m, wid));
         int hDp = 0; try { hDp = m.getAppWidgetOptions(wid).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0); } catch (Exception ignored) {}
+        boolean small = "s".equals(style(c, m, wid)) || (hDp > 0 && hDp < 330);   // 크게를 낮게 줄이면 작은 모양으로 그림
+        boolean tight = small && hDp > 0 && hDp < 200;   // 아주 낮으면 달력 칸을 촘촘하게
 
         Calendar now = Calendar.getInstance();
         String today = ymd(now);
@@ -114,6 +115,7 @@ public class CalWidget extends AppWidgetProvider {
         String[] EN_M = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 
         RemoteViews v = new RemoteViews(c.getPackageName(), small ? R.layout.wg_s : R.layout.wg_f);
+        if (tight) v.setViewVisibility(R.id.wApp, View.GONE);
 
         // ── 고른 날 (기본 오늘)
         int sy = Integer.parseInt(selD.substring(0, 4)), sm = Integer.parseInt(selD.substring(5, 7)), sd = Integer.parseInt(selD.substring(8, 10));
@@ -200,13 +202,14 @@ public class CalWidget extends AppWidgetProvider {
                 int rq = 100 + Integer.parseInt(ds.replace("-", "").substring(2));
                 JSONArray cc = inM ? CH.optJSONArray(ds) : null;
                 if (small) {
-                    RemoteViews cell = new RemoteViews(c.getPackageName(), R.layout.wg_mcell);
+                    RemoteViews cell = new RemoteViews(c.getPackageName(), tight ? R.layout.wg_mcell_t : R.layout.wg_mcell);
                     cell.setTextViewText(R.id.mD, String.valueOf(g.get(Calendar.DAY_OF_MONTH)));
                     cell.setTextColor(R.id.mD, col);
+                    boolean hasPlan = inM && (P.has(ds) || (cc != null && cc.length() > 0));
                     if (isToday) cell.setInt(R.id.mD, "setBackgroundResource", R.drawable.wg_today_c);
                     else if (isSel) cell.setInt(R.id.mD, "setBackgroundResource", R.drawable.wg_sel_c);
+                    else if (hasPlan) cell.setInt(R.id.mD, "setBackgroundResource", R.drawable.wg_plan_r);   // 약속 있는 날: 파란 테두리
                     if (inM && !isToday && D.has(ds)) cell.setViewVisibility(R.id.mS, View.VISIBLE);
-                    if (inM && !isToday && (P.has(ds) || (cc != null && cc.length() > 0))) cell.setViewVisibility(R.id.mP, View.VISIBLE);
                     cell.setOnClickPendingIntent(R.id.mC, sel(c, ds, rq));
                     row.addView(R.id.mR, cell);
                 } else {
@@ -215,6 +218,7 @@ public class CalWidget extends AppWidgetProvider {
                     cell.setTextColor(R.id.cD, col);
                     if (isToday) cell.setInt(R.id.cD, "setBackgroundResource", R.drawable.wg_today_c);
                     else if (isSel) cell.setInt(R.id.cD, "setBackgroundResource", R.drawable.wg_sel_c);
+                    else if (inM && (P.has(ds) || (cc != null && cc.length() > 0))) cell.setInt(R.id.cD, "setBackgroundResource", R.drawable.wg_plan_r);   // 약속 있는 날: 파란 테두리
                     String lu = LU.optString(ds, "");
                     if (!h.isEmpty() && inM) { cell.setTextViewText(R.id.cH, h); cell.setViewVisibility(R.id.cH, View.VISIBLE); }
                     else if (!lu.isEmpty() && inM) { cell.setTextViewText(R.id.cL, lu); cell.setViewVisibility(R.id.cL, View.VISIBLE); }
