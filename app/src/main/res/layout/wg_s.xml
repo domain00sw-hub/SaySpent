@@ -18,10 +18,10 @@
     </LinearLayout>
     <!-- 오른쪽: 점 달력 -->
     <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.05" android:layout_marginStart="12dp" android:orientation="vertical">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="28dp" android:orientation="horizontal" android:gravity="center_vertical">
-            <TextView android:id="@+id/wPrev" android:layout_width="26dp" android:layout_height="26dp" android:gravity="center" android:text="‹" android:textSize="20sp" android:textColor="#444444" android:includeFontPadding="false"/>
-            <TextView android:id="@+id/wTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13.5sp" android:textColor="#15171C" android:maxLines="1"/>
-            <TextView android:id="@+id/wNext" android:layout_width="26dp" android:layout_height="26dp" android:gravity="center" android:text="›" android:textSize="20sp" android:textColor="#444444" android:includeFontPadding="false"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="34dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/wPrev" android:layout_width="32dp" android:layout_height="32dp" android:gravity="center" android:text="‹" android:textSize="24sp" android:textColor="#E2541F" android:includeFontPadding="false" android:background="@drawable/wg_nav"/>
+            <TextView android:id="@+id/wTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:textSize="16sp" android:textColor="#15171C" android:maxLines="1"/>
+            <TextView android:id="@+id/wNext" android:layout_width="32dp" android:layout_height="32dp" android:gravity="center" android:text="›" android:textSize="24sp" android:textColor="#E2541F" android:includeFontPadding="false" android:background="@drawable/wg_nav"/>
             <TextView android:id="@+id/wTot" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:textSize="18sp" android:textColor="#F2683A" android:maxLines="1"/>
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">

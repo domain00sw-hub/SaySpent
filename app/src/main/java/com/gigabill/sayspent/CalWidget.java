@@ -142,7 +142,7 @@ public class CalWidget extends AppWidgetProvider {
         Calendar e0 = (Calendar) k.clone(); e0.add(Calendar.MONTH, 1); e0.add(Calendar.DAY_OF_MONTH, -1);
         int weeks = (int) ((e0.getTimeInMillis() - g0.getTimeInMillis()) / 86400000L / 7) + 1;
         int H0 = hDp > 0 ? hDp : 560;
-        int rowH = Math.max(44, Math.min(60, (H0 - 80 - 120) / weeks));   // 큰 달력 한 줄 높이 (남는 자리는 위 칸으로)
+        int rowH = Math.max(44, Math.min(60, (H0 - 92 - 120) / weeks));   // 큰 달력 한 줄 높이 (남는 자리는 위 칸으로)
         // 약속(파랑) 먼저, 그다음 지출
         List<String[]> plans = new ArrayList<>();
         JSONArray pl = obj(o, "pl").optJSONArray(selD);
@@ -151,7 +151,7 @@ public class CalWidget extends AppWidgetProvider {
         if (chs != null) for (int i = 0; i < chs.length(); i++) { JSONArray x = chs.optJSONArray(i); if (x != null && !"p".equals(x.optString(0))) plans.add(new String[]{"", x.optString(1)}); }
         JSONArray rows = obj(o, "dl").optJSONArray(selD);
         int nPlan = plans.size(), nItem = rows == null ? 0 : rows.length(), n = nPlan + nItem;
-        int room = small ? Math.max(1, ((hDp > 0 ? hDp : 180) - 120) / 22) : Math.max(1, Math.min(10, (H0 - 80 - rowH * weeks - 86) / 22));
+        int room = small ? Math.max(1, ((hDp > 0 ? hDp : 180) - 120) / 22) : Math.max(1, Math.min(10, (H0 - 92 - rowH * weeks - 86) / 22));
         if (!hol.isEmpty() && small) room = Math.max(1, room - 1);
         int show = n <= room ? n : room - 1;
         v.removeAllViews(R.id.wItems);
@@ -181,10 +181,16 @@ public class CalWidget extends AppWidgetProvider {
         }
 
         // ── 달력 머리
-        boolean thisYear = y == now.get(Calendar.YEAR);
-        v.setTextViewText(R.id.wTitle, en ? EN_M[mo] + (thisYear ? "" : " " + y) : ja ? (thisYear ? "" : y + "年") + (mo + 1) + "月" : (thisYear ? "" : y + "년 ") + (mo + 1) + "월");
+        // 연도는 항상 (작은 위젯은 칸이 좁아 짧게: 2026.12 · Dec '26)
+        v.setTextViewText(R.id.wTitle, small ? (en ? EN_M[mo] + " '" + String.format(Locale.US, "%02d", y % 100) : y + "." + String.format(Locale.US, "%02d", mo + 1))
+                : en ? EN_M[mo] + " " + y : ja ? y + "年" + (mo + 1) + "月" : y + "년 " + (mo + 1) + "월");
         String tot = M.optString(mkey, ""); v.setTextViewText(R.id.wTot, tot.isEmpty() ? zero(c, us, jp) : tot);
         v.setOnClickPendingIntent(R.id.wTot, detail(c, "month", mkey, 5));
+        if (!small) {   // 큰 위젯: 이전·다음 달 이름을 버튼에 ("‹ 11월" · "1월 ›")
+            int pm = (mo + 11) % 12, nm2 = (mo + 1) % 12;
+            v.setTextViewText(R.id.wPrev, "‹  " + (en ? EN_M[pm] : ja ? (pm + 1) + "月" : (pm + 1) + "월"));
+            v.setTextViewText(R.id.wNext, (en ? EN_M[nm2] : ja ? (nm2 + 1) + "月" : (nm2 + 1) + "월") + "  ›");
+        }
         v.setOnClickPendingIntent(R.id.wPrev, bc(c, A_PREV, 1));
         v.setOnClickPendingIntent(R.id.wNext, bc(c, A_NEXT, 2));
         v.setOnClickPendingIntent(R.id.wTitle, bc(c, A_HOME, 3));
