@@ -310,6 +310,7 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
 .pF{margin-top:4px}.pF.has{border-color:transparent}.pF .tfH svg{color:#F2683A}.pF .tfH em{color:var(--mut2)!important;background:none!important;padding:0!important}.tq .qe{font-size:20px;flex:none;width:26px;text-align:center}.tq .qt{flex:none;min-width:38px;font-size:13px;font-weight:800;color:#F2683A}.tq .qy{flex:none;font-size:13px;font-weight:800;color:var(--mut);background:var(--soft,#F1F3F6);border-radius:10px;padding:3px 8px}.tq .qy.near{background:#F2683A;color:#fff}.qx{font-size:13px;color:var(--mut2);text-align:center;padding:14px 6px 6px}.fAdd{width:100%;margin-top:8px;height:40px;border-radius:12px;border:1.5px dashed var(--line2);background:none;color:#F2683A;font-family:inherit;font-size:14px;font-weight:800}
 .aiSw .aiSt{color:var(--mut2)}.aiSw .aiSt.on{color:#16A34A;font-weight:700}.aiNote{font-size:12px;color:var(--mut2);margin:8px 4px 0;line-height:1.45}
 .aiL{display:flex;align-items:center;gap:8px}.dictB{font-size:11.5px;font-weight:800;color:#F2683A;background:rgba(242,104,58,.1);border-radius:10px;padding:3px 9px;letter-spacing:-.2px}
+.calBox{display:flex;flex-direction:column;gap:8px;margin-top:8px}.calBox .csw{background:var(--card)}#calF.on .tfH em{color:#16A34A!important;font-weight:800}
 </style>
 </head>
 <body>
@@ -346,6 +347,14 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
     <div class="top"><b>일정</b><button class="nav gear" aria-label="설정" style="width:44px;height:44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <div class="tmpF pF open" id="anF"><button class="tfH"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>기념일</b><em id="anC"></em><span class="ar" aria-hidden="true">›</span></button><div class="tfB"><div class="list" id="anQ"></div><button class="fAdd" id="anQAdd">＋ 기념일 추가</button></div></div>
     <div class="tmpF pF open" id="plF"><button class="tfH"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>내 약속</b><em id="plC"></em><span class="ar" aria-hidden="true">›</span></button><div class="tfB"><div class="list" id="plQ"></div><button class="fAdd" id="plQAdd">＋ 약속 추가</button></div></div>
+    <div class="tmpF pF" id="calF"><button class="tfH"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>캘린더 연동</b><em id="calC"></em><span class="ar" aria-hidden="true">›</span></button><div class="tfB"><div class="calBox">
+    <button class="csw" id="cOut"><span class="t"><b>지출을 캘린더에 표시</b><small>그날 쓴 돈 합계를 캘린더에 올려요. 구글 캘린더에서도 보여요.</small></span><i class="tg"></i></button>
+    <div class="csub" id="cOutSub" style="display:none"><span>올릴 캘린더</span><select id="cOutCal"></select></div>
+    <div class="sn" id="cOutNote" style="display:none"></div>
+    <div class="csub" id="cPlanSub"><span>📅 일정·기념일 넣을 캘린더</span><select id="cPlanCal"></select></div>
+    <div class="sn" id="cPlanNote"></div>
+    <button class="csw" id="cIn"><span class="t"><b>내 일정을 지출 옆에 보기</b><small>그날 약속을 지출 목록 위에 보여 줘요. 일정은 폰 안에서만 보고 밖으로 보내지 않아요.</small></span><i class="tg"></i></button>
+    </div></div></div>
   </section>
   <!-- 히스토리 -->
   <section class="scr" id="sHis">
@@ -417,14 +426,6 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
     <button class="csw aiSw" data-k="v"><span class="t"><b>AI 음성 항목 분류</b><small class="aiSt"></small></span><i class="tg"></i></button>
     <button class="csw aiSw" data-k="r" style="margin-top:8px"><span class="t"><b>AI 영수증 항목 분류</b><small class="aiSt"></small></span><i class="tg"></i></button>
     <div class="aiNote">끄면 폰 안의 단어 사전으로만 분류해요. 인터넷 없이도 돼요.</div>
-  </div>
-  <div class="f"><label>캘린더 연동</label>
-    <button class="csw" id="cOut"><span class="t"><b>지출을 캘린더에 표시</b><small>그날 쓴 돈 합계를 캘린더에 올려요. 구글 캘린더에서도 보여요.</small></span><i class="tg"></i></button>
-    <div class="csub" id="cOutSub" style="display:none"><span>올릴 캘린더</span><select id="cOutCal"></select></div>
-    <div class="sn" id="cOutNote" style="display:none"></div>
-    <div class="csub" id="cPlanSub"><span>📅 일정·기념일 넣을 캘린더</span><select id="cPlanCal"></select></div>
-    <div class="sn" id="cPlanNote"></div>
-    <button class="csw" id="cIn"><span class="t"><b>내 일정을 지출 옆에 보기</b><small>그날 약속을 지출 목록 위에 보여 줘요. 일정은 폰 안에서만 보고 밖으로 보내지 않아요.</small></span><i class="tg"></i></button>
   </div>
     <div class="f"><label>백업</label>
     <div class="sn">폰 설정 → 구글 → 백업이 켜져 있으면, 기록이 내 구글 계정에 <b>자동으로 백업</b>돼요 (하루에 한 번쯤, 충전 중·와이파이일 때). 새 폰에서 같은 구글 계정으로 시작하면 기록이 돌아와요. 로그인은 필요 없어요.</div>
@@ -1062,7 +1063,7 @@ $('seg').addEventListener('click', e => { const b = e.target.closest('button'); 
 // ── 탭·버튼
 let cur = 'sCal';
 function go(s){ cur = s; document.querySelectorAll('.scr').forEach(x => x.classList.toggle('on', x.id === s)); [...$('tabs').children].forEach(b => b.dataset.s && b.classList.toggle('on', b.dataset.s === s));
-  $('micLb').textContent = s === 'sCart' ? '말로 담기' : '말하기'; if (s === 'sHis'){ paintHis(); paintTmp(); } if (s === 'sPlan') paintPlanTab(); if (s === 'sCart') paintCart(); if (s === 'sTmp') paintTmp(); if (s === 'sFav') paintFav(); }
+  $('micLb').textContent = s === 'sCart' ? '말로 담기' : '말하기'; if (s === 'sHis'){ paintHis(); paintTmp(); } if (s === 'sPlan'){ paintPlanTab(); calPaint(); } if (s === 'sCart') paintCart(); if (s === 'sTmp') paintTmp(); if (s === 'sFav') paintFav(); }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) go(b.dataset.s); });
 // ── 말로 기록: 앱은 조용히 듣고, 말하는 대로 카드가 쌓여요. 금액이 빠진 카드만 빨간색 → 그 칸만 다시 말하거나 입력
 let lRev = false, LR = [], LD = null, amtIdx = -1, memoIdx = -1, lN = 0, PREV = [];
@@ -1545,7 +1546,8 @@ function calMonth(y, m){ const key = y + '-' + m; if (!CAL.inn || !calCan()) ret
   for (const d in R) R[d].sort((a, b) => (b.a - a.a) || (a.s - b.s));
   return calCache[key] = R; }
 window.onCalResume = () => { calCache = {}; if (CAL.inn) try { paintCal(); } catch (e) {} };
-function calPaint(){ $('cOut').querySelector('.tg').classList.toggle('on', CAL.out); $('cIn').querySelector('.tg').classList.toggle('on', CAL.inn);
+function calPaint(){ { const on = CAL.out || CAL.inn; $('calC').textContent = on ? '켜짐' : '꺼짐'; $('calF').classList.toggle('on', on); }   // 2026-12-15 설정에서 일정 탭으로 옮김
+  $('cOut').querySelector('.tg').classList.toggle('on', CAL.out); $('cIn').querySelector('.tg').classList.toggle('on', CAL.inn);
   $('cOutSub').style.display = $('cOutNote').style.display = CAL.out ? '' : 'none';
   let L = []; try { if (calHas()) L = JSON.parse(Android.calList() || '[]').filter(c => c.w && /google/i.test(c.type)); } catch (e) {}
   const opts = `<option value="local">음성 머니북 (이 폰에만)</option>` + L.map(c => `<option value="${c.id}">${esc(c.name === c.acc ? c.acc : c.name + ' · ' + c.acc)}</option>`).join('');
@@ -1810,6 +1812,7 @@ EN_EX['🌐 영어권'] = '🌐 English'; EN_EX['🇰🇷 한국'] = '🇰🇷 K
 EN_EX['일정'] = 'Plans'; JA_EX['일정'] = '予定'; EN_EX['기념일'] = 'Anniversaries'; JA_EX['기념일'] = '記念日'; EN_EX['내 약속'] = 'My plans'; JA_EX['내 약속'] = 'マイ予定'; EN_EX['＋ 기념일 추가'] = '＋ Add anniversary'; JA_EX['＋ 기념일 추가'] = '＋ 記念日を追加'; EN_EX['＋ 약속 추가'] = '＋ Add plan'; JA_EX['＋ 약속 추가'] = '＋ 予定を追加'; EN_EX['비어 있음'] = 'Empty'; JA_EX['비어 있음'] = '空'; EN_EX['임시보관함'] = EN_EX['임시보관함'] || 'Drafts'; JA_EX['임시보관함'] = JA_EX['임시보관함'] || '下書き'; EN_EX['생일·결혼기념일·제사를 넣어 두면 해마다 알려 드려요'] = 'Add birthdays and anniversaries — we\'ll remind you every year'; JA_EX['생일·결혼기념일·제사를 넣어 두면 해마다 알려 드려요'] = '誕生日・記念日を入れておけば毎年お知らせします'; EN_EX['홈 달력에서 날짜를 누르고 약속을 넣어 보세요'] = 'Tap a date on the Home calendar to add a plan'; JA_EX['홈 달력에서 날짜를 누르고 약속을 넣어 보세요'] = 'ホームのカレンダーで日付をタップして予定を追加'; EN_RX.unshift([/^(\d+)개$/, '$1'], [/^(\d+)건$/, '$1']); JA_RX.unshift([/^(\d+)개$/, '$1件'], [/^(\d+)건$/, '$1件']);   // 2026-12-15 일정 탭·임시보관함 폴더
 EN_EX['꺼짐 · 폰 사전으로만 분류'] = 'Off · on-device dictionary only'; JA_EX['꺼짐 · 폰 사전으로만 분류'] = 'オフ · 端末の辞書のみ'; EN_EX['인터넷 연결 안 됨 · 폰 사전으로 분류'] = 'Offline · using on-device dictionary'; JA_EX['인터넷 연결 안 됨 · 폰 사전으로 분류'] = 'オフライン · 端末の辞書で分類'; EN_EX['끄면 폰 안의 단어 사전으로만 분류해요. 인터넷 없이도 돼요.'] = 'When off, items are sorted with the built-in dictionary only — works without internet.'; JA_EX['끄면 폰 안의 단어 사전으로만 분류해요. 인터넷 없이도 돼요.'] = 'オフにすると端末内の辞書だけで分類します。ネットなしでも使えます。'; EN_EX['AI 분류를 켰어요'] = 'AI sorting on'; JA_EX['AI 분류를 켰어요'] = 'AI分類をオンにしました'; EN_EX['AI 분류를 껐어요 · 폰 사전으로 분류해요'] = 'AI sorting off · using built-in dictionary'; JA_EX['AI 분류를 껐어요 · 폰 사전으로 분류해요'] = 'AI分類をオフにしました · 端末の辞書で分類します';
 EN_EX['📖 주요 단어 5,000개+ 내장'] = '📖 5,000+ words built in'; JA_EX['📖 주요 단어 5,000개+ 내장'] = '📖 主要単語5,000語以上内蔵';
+EN_EX['켜짐'] = EN_EX['켜짐'] || 'On'; JA_EX['켜짐'] = JA_EX['켜짐'] || 'オン'; EN_EX['꺼짐'] = EN_EX['꺼짐'] || 'Off'; JA_EX['꺼짐'] = JA_EX['꺼짐'] || 'オフ';
 function enUI(){
   if (LNG !== 'en' && LNG !== 'ja') return; const JQ = LNG === 'ja', EXD = JQ ? JA_EX : EN_EX, RXD = JQ ? JA_RX : EN_RX, CTD = JQ ? CAT_JA : CAT_EN;
   document.documentElement.lang = LNG;
