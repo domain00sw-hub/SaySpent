@@ -271,7 +271,7 @@ small.vl{display:flex;align-items:center;justify-content:center;gap:3px}em.vc{wh
 .tc .tf button{height:34px;padding:0 12px;border-radius:17px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font-size:13.5px;font-weight:700}
 .tc .tf button[data-a=del]{width:34px;padding:0;color:var(--mut2)}
 .tc .tf button.pri{background:#F2683A;border-color:#F2683A;color:#fff}
-.sn{font-size:12.5px;color:var(--mut2);line-height:1.55}.sn b{color:var(--fg)}
+.sn{font-size:14px;color:var(--mut);line-height:1.6}.sn b{color:var(--fg)}
 #setSheet .card{gap:14px}
 .csw{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid var(--line2);border-radius:12px;padding:11px 12px 11px 14px;background:var(--card);color:var(--fg);font-family:inherit;text-align:left}
 .csw .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.csw .t b{font-size:14.5px}.csw .t small{font-size:12px;color:var(--mut2);line-height:1.45}
@@ -287,8 +287,9 @@ small.vl{display:flex;align-items:center;justify-content:center;gap:3px}em.vc{wh
 html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark] .evc span{color:#9FB3EE}
 .aiRow{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border:1.5px solid var(--line2);border-radius:12px;font-size:14.5px}.aiRow b{font-size:13px;color:var(--mut)}.aiRow b.on{color:#16A34A}
 #mTitle{white-space:nowrap}
-#lgSeg{row-gap:4px}#lgSeg .soon{opacity:.4}#lgSeg small{display:block;font-size:10px;font-weight:700}
-#ctSeg small,#ctSub small{display:block;font-size:10.5px;opacity:.6;font-weight:700}
+.f label.bigL{font-size:16px;font-weight:800;color:var(--fg);margin:4px 0 8px;display:flex;align-items:center;gap:6px}.f label.bigL::before{content:"";width:4px;height:16px;border-radius:2px;background:#F2683A}
+#lgSeg{row-gap:4px}#lgSeg .soon{opacity:.4}#lgSeg small{display:block;font-size:11px;font-weight:700}
+#ctSeg small,#ctSub small{display:block;font-size:11.5px;opacity:.6;font-weight:700}
 #ctSub{margin-top:8px;border:1.5px solid rgba(242,104,58,.25);background:rgba(242,104,58,.05);border-radius:12px;padding:8px}
 #ctSub .h{font-size:11.5px;color:#E2541F;font-weight:800;margin:0 2px 6px}
 #ctSub .cg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -395,8 +396,8 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
 <div class="sheet" id="setSheet"><div class="card">
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">설정</b><button class="nav" id="setClose" aria-label="닫기" style="width:40px;height:40px;font-size:20px">✕</button></div>
   <div class="f"><label>화면</label><div class="seg" id="thSeg" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))"><button data-t="light">밝게</button><button data-t="dark">어둡게</button><button data-t="system">시스템</button></div></div>
-  <div class="f"><label>언어 (말하기·화면)</label><div class="seg" id="lgSeg" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))"><button data-v="en">English</button><button data-v="ko">한국어</button><button data-v="zh" class="soon" disabled>中文<small>준비 중</small></button><button data-v="de" class="soon" disabled>Deutsch<small>준비 중</small></button><button data-v="fr" class="soon" disabled>Français<small>준비 중</small></button><button data-v="it" class="soon" disabled>Italiano<small>준비 중</small></button><button data-v="ja">日本語</button><button data-v="es" class="soon" disabled>Español<small>준비 중</small></button><button data-v="pt" class="soon" disabled>Português<small>준비 중</small></button></div></div>
-  <div class="f"><label>나라 (돈 단위·공휴일·매장)</label><div class="seg" id="ctSeg" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))"><button data-v="EN">🌐 영어권<small>$ £ €</small></button><button data-v="KR">🇰🇷 한국<small>원</small></button><button data-v="JP">🇯🇵 일본<small>¥</small></button></div><div id="ctSub" style="display:none"><div class="h">어느 나라에 사세요?</div><div class="cg"><button data-v="US">🇺🇸<br>미국<small>$</small></button><button data-v="GB">🇬🇧<br>영국<small>£</small></button><button data-v="CA">🇨🇦<br>캐나다<small>C$</small></button><button data-v="AU">🇦🇺<br>호주<small>A$</small></button><button data-v="NZ">🇳🇿<br>뉴질랜드<small>NZ$</small></button><button data-v="SG">🇸🇬<br>싱가포르<small>S$</small></button><button data-v="HK">🇭🇰<br>홍콩<small>HK$</small></button><button data-v="IE">🇮🇪<br>아일랜드<small>€</small></button></div></div><div class="sn" id="ctNote">지금은 폰 설정에 맞춰 두었어요.<br>해외에서 지내고 계신가요? 말은 <b>편한 모국어</b>로, 나라는 <b>지금 사는 곳</b>으로 골라 주세요.</div></div>
+  <div class="f"><label class="bigL">언어 선택</label><div class="seg" id="lgSeg" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))"><button data-v="en">English</button><button data-v="ko">한국어</button><button data-v="zh" class="soon" disabled>中文<small>준비 중</small></button><button data-v="de" class="soon" disabled>Deutsch<small>준비 중</small></button><button data-v="fr" class="soon" disabled>Français<small>준비 중</small></button><button data-v="it" class="soon" disabled>Italiano<small>준비 중</small></button><button data-v="ja">日本語</button><button data-v="es" class="soon" disabled>Español<small>준비 중</small></button><button data-v="pt" class="soon" disabled>Português<small>준비 중</small></button></div></div>
+  <div class="f"><label class="bigL">국가 선택</label><div class="seg" id="ctSeg" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))"><button data-v="EN">🌐 영어권<small>$ £ €</small></button><button data-v="KR">🇰🇷 한국<small>원</small></button><button data-v="JP">🇯🇵 일본<small>¥</small></button></div><div id="ctSub" style="display:none"><div class="h">어느 국가에 사세요?</div><div class="cg"><button data-v="US">🇺🇸<br>미국<small>$</small></button><button data-v="GB">🇬🇧<br>영국<small>£</small></button><button data-v="CA">🇨🇦<br>캐나다<small>C$</small></button><button data-v="AU">🇦🇺<br>호주<small>A$</small></button><button data-v="NZ">🇳🇿<br>뉴질랜드<small>NZ$</small></button><button data-v="SG">🇸🇬<br>싱가포르<small>S$</small></button><button data-v="HK">🇭🇰<br>홍콩<small>HK$</small></button><button data-v="IE">🇮🇪<br>아일랜드<small>€</small></button></div></div><div id="ctNote" style="display:none"></div></div>
   <div class="f"><label>AI</label>
     <div class="aiRow"><span>AI 음성 항목 분류</span><b class="aiSt"></b></div>
     <div class="aiRow"><span>AI 영수증 항목 분류</span><b class="aiSt"></b></div>
@@ -1668,8 +1669,8 @@ $('xlsBtn').onclick = () => { if (!E.length){ toast('저장할 지출 기록이 
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: MIME })); a.download = name; a.click(); } };
 window.onFileSaved = ok => { if (ok === true) toast('엑셀 보고서를 저장했어요'); else if (ok === false) toast('저장하지 못했어요. 다른 곳을 골라 주세요'); };
 { const n = $('ctNote'), B = t => '<b>' + t + '</b>';   // 언어마다 따로 쓴 안내 (번역 조각 X)
-  if (n && LNG === 'en') n.innerHTML = 'We matched this to your phone for now.<br>Living abroad? Pick your ' + B('native language') + ' to speak in, and ' + B('where you live now') + ' for the country.';
-  if (n && LNG === 'ja') n.innerHTML = '今はスマホの設定に合わせています。<br>海外にお住まいですか？言葉は' + B('話しやすい母国語') + '、国は' + B('今住んでいる国') + 'を選んでください。'; }
+  if (n && LNG === 'en') n.innerHTML = 'We matched this to your phone for now.<br>Living abroad?<br>Speak in your ' + B('native language') + ',<br>and pick ' + B('where you live now') + ' for the country.';
+  if (n && LNG === 'ja') n.innerHTML = '今はスマホの設定に合わせています。<br>海外にお住まいですか？<br>言葉は' + B('話しやすい母国語') + '、<br>国は' + B('今住んでいる国') + 'を選んでください。'; }
 $('lgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.v === LNG) return; save('ss.lang', b.dataset.v); try { sessionStorage.setItem('ss.reSet', '1'); } catch (e) {} location.reload(); });
 function setCtry(v){ if (!v || v === CTRY) return;
   const SY = { KR: '₩', JP: '¥', US: '$', GB: '£', CA: 'C$', AU: 'A$', NZ: 'NZ$', SG: 'S$', HK: 'HK$', IE: '€' }, cu = c => SY[c] || c;
@@ -1752,7 +1753,7 @@ const JA_RX = [
   [/(.+)\(으\)?로 넣었어요/, '$1に入れました'], [/^백업을 복사했어요 · (.*)$/, 'バックアップをコピーしました · $1'], [/^대항목 "(.+)"(.*)$/, 'カテゴリ「$1」$2']
 ];
 EN_EX['🇯🇵 일본 (¥)'] = '🇯🇵 Japan (¥)'; EN_EX['금액 (엔)'] = 'Amount (¥)'; EN_EX['日本語'] = '日本語'; EN_EX['홈화면 위젯 추가'] = 'Add widget'; EN_EX['홈'] = 'Home'; JA_EX['홈'] = 'ホーム'; JA_EX['홈화면 위젯 추가'] = 'ウィジェット追加'; EN_EX['다 됐어요! 저장을 누르세요'] = 'All set! Tap Save'; EN_EX['다 됐어요! 카트에 담기를 누르세요'] = 'All set! Tap Add to cart';
-EN_EX['🌐 영어권'] = '🌐 English-speaking'; EN_EX['🇰🇷 한국'] = '🇰🇷 Korea'; EN_EX['🇯🇵 일본'] = '🇯🇵 Japan'; EN_EX['어느 나라에 사세요?'] = 'Which country do you live in?'; EN_EX['미국'] = 'USA'; EN_EX['영국'] = 'UK'; EN_EX['캐나다'] = 'Canada'; EN_EX['호주'] = 'Australia'; EN_EX['뉴질랜드'] = 'New Zealand'; EN_EX['싱가포르'] = 'Singapore'; EN_EX['홍콩'] = 'Hong Kong'; EN_EX['아일랜드'] = 'Ireland'; EN_EX['나라 (돈 단위·공휴일·매장)'] = 'Country (currency, holidays, stores)'; EN_EX['준비 중'] = 'Soon'; JA_EX['🌐 영어권'] = '🌐 英語圏'; JA_EX['🇰🇷 한국'] = '🇰🇷 韓国'; JA_EX['🇯🇵 일본'] = '🇯🇵 日本'; JA_EX['어느 나라에 사세요?'] = 'どの国にお住まいですか？'; JA_EX['미국'] = '米国'; JA_EX['영국'] = '英国'; JA_EX['캐나다'] = 'カナダ'; JA_EX['호주'] = '豪州'; JA_EX['뉴질랜드'] = 'NZ'; JA_EX['싱가포르'] = 'シンガポール'; JA_EX['홍콩'] = '香港'; JA_EX['아일랜드'] = 'アイルランド'; JA_EX['나라 (돈 단위·공휴일·매장)'] = '国（通貨・祝日・店）'; JA_EX['준비 중'] = '準備中';
+EN_EX['🌐 영어권'] = '🌐 English'; EN_EX['🇰🇷 한국'] = '🇰🇷 Korea'; EN_EX['🇯🇵 일본'] = '🇯🇵 Japan'; EN_EX['어느 국가에 사세요?'] = 'Which country do you live in?'; EN_EX['미국'] = 'USA'; EN_EX['영국'] = 'UK'; EN_EX['캐나다'] = 'Canada'; EN_EX['호주'] = 'Australia'; EN_EX['뉴질랜드'] = 'New Zealand'; EN_EX['싱가포르'] = 'Singapore'; EN_EX['홍콩'] = 'Hong Kong'; EN_EX['아일랜드'] = 'Ireland'; EN_EX['국가 선택'] = 'Country'; EN_EX['언어 선택'] = 'Language'; EN_EX['준비 중'] = 'Soon'; JA_EX['🌐 영어권'] = '🌐 英語圏'; JA_EX['🇰🇷 한국'] = '🇰🇷 韓国'; JA_EX['🇯🇵 일본'] = '🇯🇵 日本'; JA_EX['어느 국가에 사세요?'] = 'どの国にお住まいですか？'; JA_EX['미국'] = '米国'; JA_EX['영국'] = '英国'; JA_EX['캐나다'] = 'カナダ'; JA_EX['호주'] = '豪州'; JA_EX['뉴질랜드'] = 'NZ'; JA_EX['싱가포르'] = 'シンガポール'; JA_EX['홍콩'] = '香港'; JA_EX['아일랜드'] = 'アイルランド'; JA_EX['국가 선택'] = '国の選択'; JA_EX['언어 선택'] = '言語の選択'; JA_EX['준비 중'] = '準備中';
 function enUI(){
   if (LNG !== 'en' && LNG !== 'ja') return; const JQ = LNG === 'ja', EXD = JQ ? JA_EX : EN_EX, RXD = JQ ? JA_RX : EN_RX, CTD = JQ ? CAT_JA : CAT_EN;
   document.documentElement.lang = LNG;
