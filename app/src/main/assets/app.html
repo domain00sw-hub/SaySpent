@@ -308,6 +308,7 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
 .tmpF{flex:none;margin:4px 16px 12px;background:var(--card);border-radius:16px;overflow:hidden;border:1.5px solid transparent}.tmpF.has{border-color:rgba(242,104,58,.35)}.tfH{width:100%;display:flex;align-items:center;gap:8px;padding:13px 14px;background:none;border:0;font-family:inherit;color:var(--fg);cursor:pointer;text-align:left}.tfH svg{color:var(--mut);flex:none}.tmpF.has .tfH svg{color:#F2683A}.tfH b{font-size:15px;font-weight:800}.tfH em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--mut2)}.tmpF.has .tfH em{color:#fff;background:#F2683A;border-radius:10px;padding:2px 8px}.tfH .ar{margin-left:auto;font-size:22px;color:var(--mut2);transition:transform .2s;line-height:1}.tmpF.open .tfH .ar{transform:rotate(90deg)}.tfB{display:none;padding:0 8px 10px;border-top:1px dashed var(--line)}.tmpF.open .tfB{display:block}.tfB .list{padding:0!important;margin:6px 0 0}
 /* 2026-12-15 일정 탭 */
 .pF{margin-top:4px}.pF.has{border-color:transparent}.pF .tfH svg{color:#F2683A}.pF .tfH em{color:var(--mut2)!important;background:none!important;padding:0!important}.tq .qe{font-size:20px;flex:none;width:26px;text-align:center}.tq .qt{flex:none;min-width:38px;font-size:13px;font-weight:800;color:#F2683A}.tq .qy{flex:none;font-size:13px;font-weight:800;color:var(--mut);background:var(--soft,#F1F3F6);border-radius:10px;padding:3px 8px}.tq .qy.near{background:#F2683A;color:#fff}.qx{font-size:13px;color:var(--mut2);text-align:center;padding:14px 6px 6px}.fAdd{width:100%;margin-top:8px;height:40px;border-radius:12px;border:1.5px dashed var(--line2);background:none;color:#F2683A;font-family:inherit;font-size:14px;font-weight:800}
+.aiSw .aiSt{color:var(--mut2)}.aiSw .aiSt.on{color:#16A34A;font-weight:700}.aiNote{font-size:12px;color:var(--mut2);margin:8px 4px 0;line-height:1.45}
 </style>
 </head>
 <body>
@@ -412,8 +413,9 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
   <div class="f"><label class="bigL">언어 선택</label><div class="seg" id="lgSeg" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))"><button data-v="en">English</button><button data-v="ko">한국어</button><button data-v="zh" class="soon" disabled>中文<small>준비 중</small></button><button data-v="de" class="soon" disabled>Deutsch<small>준비 중</small></button><button data-v="fr" class="soon" disabled>Français<small>준비 중</small></button><button data-v="it" class="soon" disabled>Italiano<small>준비 중</small></button><button data-v="ja">日本語</button><button data-v="es" class="soon" disabled>Español<small>준비 중</small></button><button data-v="pt" class="soon" disabled>Português<small>준비 중</small></button></div></div>
   <div class="f"><label class="bigL">국가 선택</label><div class="seg" id="ctSeg" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))"><button data-v="EN">🌐 영어권<small>$ £ €</small></button><button data-v="KR">🇰🇷 한국<small>원</small></button><button data-v="JP">🇯🇵 일본<small>¥</small></button></div><div id="ctSub" style="display:none"><div class="h">어느 국가에 사세요?</div><div class="cg"><button data-v="US">🇺🇸<br>미국<small>$</small></button><button data-v="GB">🇬🇧<br>영국<small>£</small></button><button data-v="CA">🇨🇦<br>캐나다<small>C$</small></button><button data-v="AU">🇦🇺<br>호주<small>A$</small></button><button data-v="NZ">🇳🇿<br>뉴질랜드<small>NZ$</small></button><button data-v="SG">🇸🇬<br>싱가포르<small>S$</small></button><button data-v="HK">🇭🇰<br>홍콩<small>HK$</small></button><button data-v="IE">🇮🇪<br>아일랜드<small>€</small></button></div></div><div id="ctNote" style="display:none"></div></div>
   <div class="f"><label>AI</label>
-    <div class="aiRow"><span>AI 음성 항목 분류</span><b class="aiSt"></b></div>
-    <div class="aiRow"><span>AI 영수증 항목 분류</span><b class="aiSt"></b></div>
+    <button class="csw aiSw" data-k="v"><span class="t"><b>AI 음성 항목 분류</b><small class="aiSt"></small></span><i class="tg"></i></button>
+    <button class="csw aiSw" data-k="r" style="margin-top:8px"><span class="t"><b>AI 영수증 항목 분류</b><small class="aiSt"></small></span><i class="tg"></i></button>
+    <div class="aiNote">끄면 폰 안의 단어 사전으로만 분류해요. 인터넷 없이도 돼요.</div>
   </div>
   <div class="f"><label>캘린더 연동</label>
     <button class="csw" id="cOut"><span class="t"><b>지출을 캘린더에 표시</b><small>그날 쓴 돈 합계를 캘린더에 올려요. 구글 캘린더에서도 보여요.</small></span><i class="tg"></i></button>
@@ -988,7 +990,7 @@ function sumRows(){ let t = 0; $('rows').querySelectorAll('.am').forEach(i => t 
 $('rows').addEventListener('input', e => { sumRows(); if (!e.target.classList.contains('sb')) return;   // 키보드로 이름을 넣으면 대항목도 자동으로 (직접 고른 건 그대로)
   const sel = e.target.closest('.rg').querySelector('select'); if (sel.dataset.man) return; const c = catFind(e.target.value + ' '); if (c) sel.value = c; else if (!e.target.value.trim()) sel.value = '기타'; });
 $('rows').addEventListener('change', async e => { if (e.target.tagName === 'SELECT'){ e.target.dataset.man = '1'; return; } if (!e.target.classList.contains('sb')) return;
-  const sel = e.target.closest('.rg').querySelector('select'), v = e.target.value.trim(); if (sel.dataset.man || !v || sel.value !== '기타' || !AI_URL) return;   // 사전에 없는 이름은 AI에 물어봐요
+  const sel = e.target.closest('.rg').querySelector('select'), v = e.target.value.trim(); if (sel.dataset.man || !v || sel.value !== '기타' || !AI_URL || !AIO.v) return;   // 사전에 없는 이름은 AI에 물어봐요
   try { const d = await aiPost({ text: v, items: [{ sub: v, item: '' }] }); const x = (d.rows || [])[0]; if (x && x.cat && x.cat !== '기타' && sel.value === '기타' && !sel.dataset.man && e.target.value.trim() === v) sel.value = x.cat; } catch (x) {} });
 $('rows').addEventListener('click', e => { const b = e.target.closest('button'); if (b && $('rows').children.length > 1){ b.closest('.rg').remove(); sumRows(); } });
 $('rowAdd').onclick = () => { $('rows').insertAdjacentHTML('beforeend', rowHtml({ cat: '기타', sub: '', amt: 0, memo: '' })); sumRows(); };
@@ -1217,6 +1219,7 @@ function listen(m, append, resume){ mode = m; if (!append) GOPEN = GSAVED(); amt
   if (window.Android && Android.listen){ $('lSheet').classList.add('on'); if (Android.hush) Android.hush(); Android.listen(SPK()); }
   else $('typeBtn').onclick(); }
 // ── AI 분류: 사전에 없어서 '기타'가 된 것만 서버(Claude)에 물어봐요. 서버 주소가 없거나 인터넷이 없으면 그냥 넘어가요
+let AIO = Object.assign({ v: true, r: true }, load('ss.ai', {}));
 const AI_URL = 'https://moneybook-ai.domain00sw.workers.dev', AI_TOKEN = 'mb_hvSJhydjpYCavDyS2TqF9HE5';
 const AI_UID = (() => { try { let u = localStorage.getItem('ss.uid'); if (!u){ u = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('ss.uid', u); } return u; } catch (e) { return ''; } })();
 const aiPost = (body, ms) => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms || 8000);
@@ -1224,7 +1227,7 @@ const aiPost = (body, ms) => { const ac = new AbortController(), t = setTimeout(
 let aiSeq = 0;
 async function aiFix(){
   const idx = LR.map((r, i) => r.cat === '기타' ? i : -1).filter(i => i >= 0);
-  if (!AI_URL || !idx.length) return;
+  if (!AI_URL || !AIO.v || !idx.length) return;
   const my = ++aiSeq, txt = $('lText').value.trim();
   const items0 = idx.map(i => ({ sub: LR[i].sub, item: LR[i].item }));
   idx.forEach(i => LR[i]._ai = 1); lPaint();
@@ -1331,7 +1334,7 @@ window.onReceipt = t => {
   LR = [{ cat: R.cat, sub: R.store || '영수증', item: R.item, amt: R.amt, memo: '영수증' }]; LD = R.date;
   $('lText').value = '영수증' + (R.date ? ' ' + R.date : '') + ' · ' + (R.store || '가게 이름 못 찾음') + (R.amt ? ' · 합계 ' + won(R.amt) : ' · 합계 못 찾음');
   $('lSheet').classList.add('on'); lMode(true); lPaint();
-  if (AI_URL){ aiReceipt(t, R); return; }
+  if (AI_URL && AIO.r){ aiReceipt(t, R); return; }
   if (!R.amt) toast('합계를 못 찾았어요. 금액 칸에 넣어 주세요');
 };
 // AI 영수증: 폰이 읽은 글자를 AI가 다시 정리 — 사람이 이미 고친 칸은 건드리지 않고, 실패하면 폰에서 읽은 그대로
@@ -1482,7 +1485,10 @@ function applyTheme(){ const dark = theme === 'dark' || (theme === 'system' && s
   { const mb = [...$('thMenu').children]; mb.forEach(b => b.classList.toggle('on', b.dataset.t === theme)); const cb = mb.find(b => b.dataset.t === theme) || mb[2]; $('thIc').innerHTML = cb.querySelector('svg').outerHTML; $('thLb').textContent = cb.querySelector('span').textContent; }
   [...$('lgSeg').children].forEach(b => b.classList.toggle('on', b.dataset.v === LNG)); [...$('ctSeg').children].forEach(b => b.classList.toggle('on', b.dataset.v === (US() ? 'EN' : CTRY))); [...$('ctSub').querySelectorAll('button')].forEach(b => b.classList.toggle('on', b.dataset.v === CTRY)); $('ctSub').style.display = US() ? '' : 'none';
   if (window.Android && Android.setBar) Android.setBar(dark ? '#0F1115' : '#F5F6F8', !dark); try { paintCal(); } catch (e) {} }
-function aiState(){ const on = !!AI_URL && navigator.onLine !== false; document.querySelectorAll('.aiSt').forEach(b => { b.textContent = !AI_URL ? '준비 중' : on ? '사용 중' : '인터넷 연결 안 됨'; b.classList.toggle('on', on); }); }
+function aiState(){ const net = !!AI_URL && navigator.onLine !== false;   // 2026-12-15 AI 켜기·끄기 (끄면 폰 사전만)
+  document.querySelectorAll('.aiSw').forEach(b => { const k = b.dataset.k, use = !!AIO[k], st = b.querySelector('.aiSt'); b.querySelector('.tg').classList.toggle('on', use);
+    st.textContent = !use ? '꺼짐 · 폰 사전으로만 분류' : !AI_URL ? '준비 중' : net ? '사용 중' : '인터넷 연결 안 됨 · 폰 사전으로 분류'; st.classList.toggle('on', use && net); }); }
+document.querySelectorAll('.aiSw').forEach(b => b.onclick = () => { const k = b.dataset.k; AIO[k] = !AIO[k]; save('ss.ai', AIO); aiState(); toast(AIO[k] ? 'AI 분류를 켰어요' : 'AI 분류를 껐어요 · 폰 사전으로 분류해요'); });
 document.addEventListener('click', e => { if (e.target.closest('.gear')){ aiState(); $('setSheet').classList.add('on'); } });
 $('setClose').onclick = () => $('setSheet').classList.remove('on');
 // ── 캘린더 연동 (2026-12-11): 둘 다 기본 꺼짐 · 설정에서 각각 켜고 끔
@@ -1801,6 +1807,7 @@ const JA_RX = [
 EN_EX['🇯🇵 일본 (¥)'] = '🇯🇵 Japan (¥)'; EN_EX['금액 (엔)'] = 'Amount (¥)'; EN_EX['日本語'] = '日本語'; EN_EX['홈화면 위젯 추가'] = 'Add widget'; EN_EX['홈'] = 'Home'; JA_EX['홈'] = 'ホーム'; JA_EX['홈화면 위젯 추가'] = 'ウィジェット追加'; EN_EX['다 됐어요! 저장을 누르세요'] = 'All set! Tap Save'; EN_EX['다 됐어요! 카트에 담기를 누르세요'] = 'All set! Tap Add to cart';
 EN_EX['🌐 영어권'] = '🌐 English'; EN_EX['🇰🇷 한국'] = '🇰🇷 Korea'; EN_EX['🇯🇵 일본'] = '🇯🇵 Japan'; EN_EX['어느 국가에 사세요?'] = 'Which country do you live in?'; EN_EX['미국'] = 'USA'; EN_EX['영국'] = 'UK'; EN_EX['캐나다'] = 'Canada'; EN_EX['호주'] = 'Australia'; EN_EX['뉴질랜드'] = 'New Zealand'; EN_EX['싱가포르'] = 'Singapore'; EN_EX['홍콩'] = 'Hong Kong'; EN_EX['아일랜드'] = 'Ireland'; EN_EX['국가 선택'] = 'Country'; EN_EX['언어 선택'] = 'Language'; EN_EX['준비 중'] = 'Soon'; JA_EX['🌐 영어권'] = '🌐 英語圏'; JA_EX['🇰🇷 한국'] = '🇰🇷 韓国'; JA_EX['🇯🇵 일본'] = '🇯🇵 日本'; JA_EX['어느 국가에 사세요?'] = 'どの国にお住まいですか？'; JA_EX['미국'] = '米国'; JA_EX['영국'] = '英国'; JA_EX['캐나다'] = 'カナダ'; JA_EX['호주'] = '豪州'; JA_EX['뉴질랜드'] = 'NZ'; JA_EX['싱가포르'] = 'シンガポール'; JA_EX['홍콩'] = '香港'; JA_EX['아일랜드'] = 'アイルランド'; JA_EX['국가 선택'] = '国の選択'; JA_EX['언어 선택'] = '言語の選択'; JA_EX['준비 중'] = '準備中';
 EN_EX['일정'] = 'Plans'; JA_EX['일정'] = '予定'; EN_EX['기념일'] = 'Anniversaries'; JA_EX['기념일'] = '記念日'; EN_EX['내 약속'] = 'My plans'; JA_EX['내 약속'] = 'マイ予定'; EN_EX['＋ 기념일 추가'] = '＋ Add anniversary'; JA_EX['＋ 기념일 추가'] = '＋ 記念日を追加'; EN_EX['＋ 약속 추가'] = '＋ Add plan'; JA_EX['＋ 약속 추가'] = '＋ 予定を追加'; EN_EX['비어 있음'] = 'Empty'; JA_EX['비어 있음'] = '空'; EN_EX['임시보관함'] = EN_EX['임시보관함'] || 'Drafts'; JA_EX['임시보관함'] = JA_EX['임시보관함'] || '下書き'; EN_EX['생일·결혼기념일·제사를 넣어 두면 해마다 알려 드려요'] = 'Add birthdays and anniversaries — we\'ll remind you every year'; JA_EX['생일·결혼기념일·제사를 넣어 두면 해마다 알려 드려요'] = '誕生日・記念日を入れておけば毎年お知らせします'; EN_EX['홈 달력에서 날짜를 누르고 약속을 넣어 보세요'] = 'Tap a date on the Home calendar to add a plan'; JA_EX['홈 달력에서 날짜를 누르고 약속을 넣어 보세요'] = 'ホームのカレンダーで日付をタップして予定を追加'; EN_RX.unshift([/^(\d+)개$/, '$1'], [/^(\d+)건$/, '$1']); JA_RX.unshift([/^(\d+)개$/, '$1件'], [/^(\d+)건$/, '$1件']);   // 2026-12-15 일정 탭·임시보관함 폴더
+EN_EX['꺼짐 · 폰 사전으로만 분류'] = 'Off · on-device dictionary only'; JA_EX['꺼짐 · 폰 사전으로만 분류'] = 'オフ · 端末の辞書のみ'; EN_EX['인터넷 연결 안 됨 · 폰 사전으로 분류'] = 'Offline · using on-device dictionary'; JA_EX['인터넷 연결 안 됨 · 폰 사전으로 분류'] = 'オフライン · 端末の辞書で分類'; EN_EX['끄면 폰 안의 단어 사전으로만 분류해요. 인터넷 없이도 돼요.'] = 'When off, items are sorted with the built-in dictionary only — works without internet.'; JA_EX['끄면 폰 안의 단어 사전으로만 분류해요. 인터넷 없이도 돼요.'] = 'オフにすると端末内の辞書だけで分類します。ネットなしでも使えます。'; EN_EX['AI 분류를 켰어요'] = 'AI sorting on'; JA_EX['AI 분류를 켰어요'] = 'AI分類をオンにしました'; EN_EX['AI 분류를 껐어요 · 폰 사전으로 분류해요'] = 'AI sorting off · using built-in dictionary'; JA_EX['AI 분류를 껐어요 · 폰 사전으로 분류해요'] = 'AI分類をオフにしました · 端末の辞書で分類します';
 function enUI(){
   if (LNG !== 'en' && LNG !== 'ja') return; const JQ = LNG === 'ja', EXD = JQ ? JA_EX : EN_EX, RXD = JQ ? JA_RX : EN_RX, CTD = JQ ? CAT_JA : CAT_EN;
   document.documentElement.lang = LNG;
