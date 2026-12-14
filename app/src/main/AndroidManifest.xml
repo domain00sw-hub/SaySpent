@@ -23,6 +23,8 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:allowBackup="true"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <!-- 스토어에서 설치할 때 한국어 글자 인식 모델도 같이 받아 두기 -->
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="ocr_korean" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

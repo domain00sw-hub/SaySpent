@@ -43,8 +43,8 @@ android {
 }
 
 dependencies {
-    // 영수증 글자 읽기 (폰 안에서, 인터넷 없이 · 한국어)
-    implementation 'com.google.mlkit:text-recognition-korean:16.0.1'
+    // 영수증 글자 읽기 (폰 안에서 · 한국어) — 모델은 앱에 넣지 않고 구글 플레이 서비스가 폰에 받아 둬요 (2026-12-15 용량 47MB → 몇 MB)
+    implementation 'com.google.android.gms:play-services-mlkit-text-recognition-korean:16.0.1'
     implementation 'androidx.core:core:1.12.0'
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')   // 코틀린 라이브러리 버전 맞추기 (중복 클래스 오류 방지)
 }

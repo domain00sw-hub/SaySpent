@@ -111,7 +111,7 @@ public class MainActivity extends Activity {
             com.google.mlkit.vision.text.TextRecognizer r = com.google.mlkit.vision.text.TextRecognition.getClient(new com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions.Builder().build());
             r.process(img)
                 .addOnSuccessListener(t -> js("window.onReceipt && window.onReceipt(" + org.json.JSONObject.quote(t.getText()) + ")"))
-                .addOnFailureListener(e -> js("window.onReceipt && window.onReceipt(null)"));
+                .addOnFailureListener(e -> js("window.onReceipt && window.onReceipt(" + ((e instanceof com.google.mlkit.common.MlKitException && ((com.google.mlkit.common.MlKitException) e).getErrorCode() == com.google.mlkit.common.MlKitException.UNAVAILABLE) ? "'__dl__'" : "null") + ")"));   // UNAVAILABLE = 글자 인식 모델을 아직 받는 중 (처음 한 번)
         } catch (Exception e) { js("window.onReceipt && window.onReceipt(null)"); }
     }
     private WebView web;
