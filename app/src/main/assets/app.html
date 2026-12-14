@@ -315,6 +315,7 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
 .day.hp i{width:30px;height:30px;line-height:27px;border-radius:50%;border:2px solid #6D7CF2;box-sizing:border-box}.day.sel.hp i{border-color:#fff}html[data-theme=dark] .day.hp i{border-color:#8E9BFF}html[data-theme=dark] .day.sel.hp i{border-color:#fff}
 /* 2026-12-15 달력 밑 오른쪽 일정 공유 */
 .shRow{display:flex;justify-content:flex-end;padding:8px 14px 0;margin-bottom:-2px}#shBtn{display:flex;align-items:center;gap:5px;height:32px;padding:0 10px 0 11px;border-radius:16px;border:1.5px solid rgba(109,124,242,.45);background:rgba(109,124,242,.08);color:#5A69E6;font-family:inherit;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}#shBtn i{font-style:normal;font-size:16px;line-height:1;margin-left:1px}html[data-theme=dark] #shBtn{color:#A5B0FF;border-color:rgba(142,155,255,.45);background:rgba(142,155,255,.1)}
+.shB{display:flex;gap:8px;margin-top:10px}.shB button{flex:1;height:42px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font-family:inherit;font-size:14px;font-weight:800}.shB button.pri{background:#F2683A;border-color:#F2683A;color:#fff}#shF .tfH svg{color:#6D7CF2}
 </style>
 </head>
 <body>
@@ -350,6 +351,8 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
   <!-- 2026-12-15 일정: 기념일·내 약속 폴더 -->
   <section class="scr" id="sPlan">
     <div class="top"><b>일정</b><button class="nav gear" aria-label="설정" style="width:44px;height:44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <!-- 2026-12-15 공유: 일정 탭 맨 위 (그룹·초대 코드는 서버 연결 후) -->
+    <div class="tmpF pF open" id="shF"><button class="tfH"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.6"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5M14.5 15.2c.8-.5 1.6-.7 2.5-.7 2.3 0 4 1.4 4.5 4"/></svg><b>공유</b><em id="shC">아직 없음</em><span class="ar" aria-hidden="true">›</span></button><div class="tfB"><div class="list" id="shQ"><div class="qx">가족·커플·룸메이트와 일정·기념일을 같이 봐요<br>공유는 무료예요 · 구독 안 한 사람도 참여할 수 있어요</div></div><div class="shB"><button class="pri" id="shNew">＋ 그룹 만들기</button><button id="shJoin">🔑 코드로 참여</button></div></div></div>
     <div class="tmpF pF" id="calF"><button class="tfH"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>캘린더 연동</b><em id="calC"></em><span class="ar" aria-hidden="true">›</span></button><div class="tfB"><div class="calBox">
     <button class="csw" id="cOut"><span class="t"><b>지출을 캘린더에 표시</b><small>그날 쓴 돈 합계를 캘린더에 올려요. 구글 캘린더에서도 보여요.</small></span><i class="tg"></i></button>
     <div class="csub" id="cOutSub" style="display:none"><span>올릴 캘린더</span><select id="cOutCal"></select></div>
@@ -810,7 +813,8 @@ function paintPlanTab(){ const today = ymd(new Date());
   const P = []; Object.keys(PLANS).filter(d => d >= today).sort().forEach(d => (PLANS[d] || []).filter(p => !p.done).sort((x, y) => (x.tm || '') < (y.tm || '') ? -1 : 1).forEach(p => P.push({ d, p })));
   $('plC').textContent = P.length ? P.length + '개' : '비어 있음'; $('plF').classList.toggle('has', !!P.length);
   $('plQ').innerHTML = P.length ? P.slice(0, 30).map(({ d, p }) => `<div class="tc tq" data-pd="${d}"><span class="qt">${p.tm ? esc(p.tm) : '종일'}</span><span class="qn"><b>${esc(p.t)}</b><small>${dsLabel(d)}${p.al ? ' · 🔔' : ''}</small></span><b class="qy${d === today ? ' near' : ''}">${dday(d)}</b></div>`).join('') : '<div class="qx">홈 달력에서 날짜를 누르고 약속을 넣어 보세요</div>'; }
-$('shBtn').onclick = () => go('sPlan');   // 공유 기능 붙이면 일정 탭의 공유 폴더로 바로
+$('shBtn').onclick = () => { go('sPlan'); $('shF').classList.add('open'); $('sPlan').scrollTop = 0; };   // 홈 '일정 공유' → 일정 탭 맨 위 공유 폴더
+$('shNew').onclick = $('shJoin').onclick = () => toast('공유는 서버 연결 후 열려요');   // TODO 1단계: 그룹 만들기·코드로 참여
 document.querySelectorAll('#sPlan .tfH').forEach(b => b.onclick = () => b.parentNode.classList.toggle('open'));
 $('anQ').onclick = e => { const r = e.target.closest('[data-an]'); if (!r) return; const a = ANNIV.find(x => x.id === r.dataset.an); if (a){ anForm(a); $('aSheet').classList.add('on'); } };
 $('anQAdd').onclick = () => { anForm(null); $('aSheet').classList.add('on'); };
@@ -1819,6 +1823,7 @@ EN_EX['꺼짐 · 폰 사전으로만 분류'] = 'Off · on-device dictionary onl
 EN_EX['📖 주요 단어 5,000개+ 내장'] = '📖 5,000+ words built in'; JA_EX['📖 주요 단어 5,000개+ 내장'] = '📖 主要単語5,000語以上内蔵';
 EN_EX['켜짐'] = EN_EX['켜짐'] || 'On'; JA_EX['켜짐'] = JA_EX['켜짐'] || 'オン'; EN_EX['꺼짐'] = EN_EX['꺼짐'] || 'Off'; JA_EX['꺼짐'] = JA_EX['꺼짐'] || 'オフ';
 EN_EX['일정 공유'] = 'Share plans'; JA_EX['일정 공유'] = '予定を共有';
+EN_EX['공유'] = 'Sharing'; JA_EX['공유'] = '共有'; EN_EX['아직 없음'] = 'None yet'; JA_EX['아직 없음'] = 'まだなし'; EN_EX['＋ 그룹 만들기'] = '＋ New group'; JA_EX['＋ 그룹 만들기'] = '＋ グループ作成'; EN_EX['🔑 코드로 참여'] = '🔑 Join with code'; JA_EX['🔑 코드로 참여'] = '🔑 コードで参加'; EN_EX['가족·커플·룸메이트와 일정·기념일을 같이 봐요'] = 'See plans and anniversaries with family, partner or roommates'; JA_EX['가족·커플·룸메이트와 일정·기념일을 같이 봐요'] = '家族・カップル・ルームメイトと予定や記念日を共有'; EN_EX['공유는 무료예요 · 구독 안 한 사람도 참여할 수 있어요'] = 'Sharing is free — no subscription needed to join'; JA_EX['공유는 무료예요 · 구독 안 한 사람도 참여할 수 있어요'] = '共有は無料 · サブスクなしでも参加できます'; EN_EX['공유는 서버 연결 후 열려요'] = 'Sharing opens once the server is connected'; JA_EX['공유는 서버 연결 후 열려요'] = 'サーバー接続後に使えます';
 function enUI(){
   if (LNG !== 'en' && LNG !== 'ja') return; const JQ = LNG === 'ja', EXD = JQ ? JA_EX : EN_EX, RXD = JQ ? JA_RX : EN_RX, CTD = JQ ? CAT_JA : CAT_EN;
   document.documentElement.lang = LNG;
