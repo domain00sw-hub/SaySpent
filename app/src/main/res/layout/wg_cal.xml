@@ -7,8 +7,8 @@
             <TextView android:id="@+id/wYear" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10.5sp" android:textStyle="bold" android:textColor="#9AA0A8"/>
             <TextView android:id="@+id/wTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="22sp" android:textStyle="bold" android:textColor="#15171C"/>
         </LinearLayout>
-        <TextView android:id="@+id/wPrev" android:layout_width="28dp" android:layout_height="28dp" android:layout_marginStart="10dp" android:gravity="center" android:text="‹" android:textSize="18sp" android:textColor="#555555" android:background="@drawable/wg_btn"/>
-        <TextView android:id="@+id/wNext" android:layout_width="28dp" android:layout_height="28dp" android:layout_marginStart="4dp" android:gravity="center" android:text="›" android:textSize="18sp" android:textColor="#555555" android:background="@drawable/wg_btn"/>
+        <TextView android:id="@+id/wPrev" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginStart="10dp" android:gravity="center" android:text="‹" android:textSize="26sp" android:textStyle="bold" android:textColor="#444444" android:includeFontPadding="false" android:paddingBottom="2dp" android:background="@drawable/wg_btn"/>
+        <TextView android:id="@+id/wNext" android:layout_width="36dp" android:layout_height="36dp" android:layout_marginStart="6dp" android:gravity="center" android:text="›" android:textSize="26sp" android:textStyle="bold" android:textColor="#444444" android:includeFontPadding="false" android:paddingBottom="2dp" android:background="@drawable/wg_btn"/>
         <TextView android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
         <LinearLayout android:id="@+id/wTotBox" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end" android:paddingStart="6dp">
             <TextView android:id="@+id/wTotL" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="#9AA0A8"/>

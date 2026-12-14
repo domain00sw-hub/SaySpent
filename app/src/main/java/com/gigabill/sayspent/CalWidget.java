@@ -156,8 +156,8 @@ public class CalWidget extends AppWidgetProvider {
     // 2주 보기 아래: 고른 날의 총액 + 지출 내역 (누르면 세부 내역 창), 왼쪽 아래 녹음 버튼
     static void drawList(Context c, RemoteViews v, String day, String today, int hDp, boolean en, boolean ja, boolean us, boolean jp) {
         JSONObject o; try { o = new JSONObject(sp(c).getString("data", "{}")); } catch (Exception e) { o = new JSONObject(); }
-        int room = (hDp - 290) / 30;   // 머리 + 2주 + 날짜줄 + 버튼줄을 빼고 남는 줄 수
-        boolean list = hDp >= 290;
+        int room = (hDp - 316) / 30;   // 머리 + 2주 + 날짜줄 + 버튼줄을 빼고 남는 줄 수
+        boolean list = hDp >= 316;
         v.setViewVisibility(R.id.wLst, list ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.wMic, list ? View.GONE : View.VISIBLE);
         if (!list) return;
