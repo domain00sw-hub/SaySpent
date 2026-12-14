@@ -301,6 +301,13 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
 #wgTop{white-space:nowrap}html[lang=ja] #wgTop{font-size:13px!important;padding:8px 10px!important}html[lang=ja] #thTop button{padding:6px 6px}
 #wgTop svg{width:17px;height:17px;margin-right:5px!important}
 .calM{display:flex;align-items:center;padding:10px 8px 2px}.calM .mt{font-size:20px;font-weight:800;letter-spacing:-.3px;padding:0 2px}.calM .nav{width:40px;font-size:24px}
+/* 2026-12-15 임시보관함 폴더 */
+.tq{flex-direction:row!important;align-items:center;gap:8px!important;padding:9px 8px 9px 10px!important;border-radius:12px!important;cursor:pointer}.tq .qi{display:flex;color:#F2683A;flex:none}.tq .qi svg{width:15px;height:15px}.tq .qd{font-size:12.5px;color:var(--mut2);font-weight:600;flex:none}.tq .qn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.tq .qn b{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tq .qn small{font-size:11.5px;color:var(--mut2);font-weight:600}.tq .qa{font-size:14px;font-weight:800;white-space:nowrap;flex:none}.tq .qa.miss{color:#E5484D}.tq button{flex:none;height:30px;padding:0 10px;border-radius:15px;border:1.5px solid var(--line2);background:var(--card);color:var(--mut2);font-family:inherit;font-size:13px;font-weight:700}.tq button[data-a=del]{width:28px;height:28px;padding:0;border:0;background:none;font-size:14px}.tq button.pri{background:#F2683A;border-color:#F2683A;color:#fff}.tfB .list{gap:6px!important;margin-top:8px!important}#tmpAllW .btn{height:44px;font-size:15px}
+.tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}.tabs button span{white-space:nowrap}
+.tfB .tc{padding:12px 10px}.tfB .tc .tf>b{font-size:15.5px;white-space:nowrap}.tfB .tc .tf small{display:block;font-size:11.5px}.tfB .tc .tf span{display:flex;gap:5px;flex:none}.tfB .tc .tf button{white-space:nowrap;padding:0 11px}.tfB .tc .tf button[data-a=del]{padding:0}
+.tmpF{flex:none;margin:4px 16px 12px;background:var(--card);border-radius:16px;overflow:hidden;border:1.5px solid transparent}.tmpF.has{border-color:rgba(242,104,58,.35)}.tfH{width:100%;display:flex;align-items:center;gap:8px;padding:13px 14px;background:none;border:0;font-family:inherit;color:var(--fg);cursor:pointer;text-align:left}.tfH svg{color:var(--mut);flex:none}.tmpF.has .tfH svg{color:#F2683A}.tfH b{font-size:15px;font-weight:800}.tfH em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--mut2)}.tmpF.has .tfH em{color:#fff;background:#F2683A;border-radius:10px;padding:2px 8px}.tfH .ar{margin-left:auto;font-size:22px;color:var(--mut2);transition:transform .2s;line-height:1}.tmpF.open .tfH .ar{transform:rotate(90deg)}.tfB{display:none;padding:0 8px 10px;border-top:1px dashed var(--line)}.tmpF.open .tfB{display:block}.tfB .list{padding:0!important;margin:6px 0 0}
+/* 2026-12-15 일정 탭 */
+.pF{margin-top:4px}.pF.has{border-color:transparent}.pF .tfH svg{color:#F2683A}.pF .tfH em{color:var(--mut2)!important;background:none!important;padding:0!important}.tq .qe{font-size:20px;flex:none;width:26px;text-align:center}.tq .qt{flex:none;min-width:38px;font-size:13px;font-weight:800;color:#F2683A}.tq .qy{flex:none;font-size:13px;font-weight:800;color:var(--mut);background:var(--soft,#F1F3F6);border-radius:10px;padding:3px 8px}.tq .qy.near{background:#F2683A;color:#fff}.qx{font-size:13px;color:var(--mut2);text-align:center;padding:14px 6px 6px}.fAdd{width:100%;margin-top:8px;height:40px;border-radius:12px;border:1.5px dashed var(--line2);background:none;color:#F2683A;font-family:inherit;font-size:14px;font-weight:800}
 </style>
 </head>
 <body>
@@ -332,19 +339,20 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
     <div class="list cart" id="cartList"></div>
     <div class="btns" style="padding:4px 16px 12px"><button class="btn del" id="cClear">비우기</button><button class="btn pri" id="cSave">지출로 저장</button></div>
   </section>
+  <!-- 2026-12-15 일정: 기념일·내 약속 폴더 -->
+  <section class="scr" id="sPlan">
+    <div class="top"><b>일정</b><button class="nav gear" aria-label="설정" style="width:44px;height:44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <div class="tmpF pF open" id="anF"><button class="tfH"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>기념일</b><em id="anC"></em><span class="ar" aria-hidden="true">›</span></button><div class="tfB"><div class="list" id="anQ"></div><button class="fAdd" id="anQAdd">＋ 기념일 추가</button></div></div>
+    <div class="tmpF pF open" id="plF"><button class="tfH"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>내 약속</b><em id="plC"></em><span class="ar" aria-hidden="true">›</span></button><div class="tfB"><div class="list" id="plQ"></div><button class="fAdd" id="plQAdd">＋ 약속 추가</button></div></div>
+  </section>
   <!-- 히스토리 -->
   <section class="scr" id="sHis">
     <div class="top"><b>히스토리</b><button class="nav gear" aria-label="설정" style="width:44px;height:44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+    <!-- 2026-12-15 임시보관함: 히스토리 맨 위 폴더 (누르면 펼침) -->
+    <div class="tmpF" id="tmpF"><button class="tfH" id="tmpTg" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>임시보관함</b><em id="tmpC"></em><span class="ar" aria-hidden="true">›</span></button><div class="tfB"><div class="list" id="tmpList"></div><div class="btns" id="tmpAllW" style="padding:0 0 4px"><button class="btn pri" id="tmpAll">모두 확정</button></div></div></div>
     <div class="seg" id="seg"><button data-k="d">일</button><button data-k="w">주</button><button data-k="m" class="on">월</button><button data-k="y">연</button></div>
     <div class="box"><small id="hTitle"></small><span class="big" id="hTot"></span><small id="hCmp"></small></div>
     <div class="box" id="hCats"></div>
-  </section>
-  <!-- 임시보관함: 밖에서 넣어 두고 집에서 확인·확정 -->
-  <section class="scr" id="sTmp">
-    <div class="top"><b>임시보관함</b><span id="tmpC" style="font-size:13px;color:var(--mut2);padding-right:10px"></span></div>
-    <div class="hint" style="padding:0 18px 4px">밖에서 말하거나 찍은 기록이 여기 모여요. 집에서 확인하고 <b style="color:#F2683A">확정</b>하면 달력에 들어가요.</div>
-    <div class="list" id="tmpList"></div>
-    <div class="btns" id="tmpAllW" style="padding:0 16px 18px"><button class="btn pri" id="tmpAll">모두 확정</button></div>
   </section>
   <!-- 자주 쓰는 항목: 사전에 없는 단어를 직접 넣어 두면 말할 때 바로 분류 -->
   <section class="scr" id="sFav">
@@ -356,7 +364,7 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
     <div class="favCats" id="favCats"></div>
     <div class="list" id="favList"></div>
   </section>
-  <nav class="tabs" id="tabs"><button data-s="sCal" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/></svg><span>홈</span></button><button data-s="sCart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h11L21 8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><span>장보기</span></button><button data-s="sHis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>히스토리</span></button><button data-s="sTmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 3h5L16 13h5"/></svg><span>임시보관함<em class="bdg" id="tmpN"></em></span></button><button data-s="sFav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>자주 쓰는</span></button></nav>
+  <nav class="tabs" id="tabs"><button data-s="sCal" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/></svg><span>홈</span></button><button data-s="sCart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h11L21 8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><span>장보기</span></button><button data-s="sPlan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M12 13.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 15.3l2-.3z" fill="currentColor" stroke="none"/></svg><span>일정</span></button><button data-s="sHis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>히스토리<em class="bdg" id="tmpN"></em></span></button><button data-s="sFav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>자주 쓰는</span></button></nav>
   <button id="typeBtn" style="display:none" aria-hidden="true"></button>
 </div>
 
@@ -756,7 +764,7 @@ function anSync(a){ if (!calHas() || !(window.Android && Android.annSync)) retur
   try { Android.annSync(planCal(), a.id, JSON.stringify(D), a.ic + ' ' + a.n, a.al || 0); } catch (e) {} }
 function anSave(){ ANMAP = null; save('ss.anniv', ANNIV); if (window.wgKick) window.wgKick(); }
 const dday = ds => { const n = Math.round((dnOf(ds) - dnOf(ymd(new Date())))); return n === 0 ? 'D-DAY' : 'D-' + n; };
-const wkName = ds => '일월화수목금토'[new Date(ds + 'T00:00:00').getDay()];
+const wkName = ds => { const i = new Date(ds + 'T00:00:00').getDay(); return LNG === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i] : LNG === 'ja' ? '日月火水木金土'[i] : '일월화수목금토'[i]; };   // 2026-12-15 요일도 언어 따라
 const dsLabel = ds => { const y = +ds.slice(0, 4), m = +ds.slice(5, 7), d = +ds.slice(8, 10); return (y !== new Date().getFullYear() ? y + '년 ' : '') + m + '월 ' + d + '일(' + wkName(ds) + ')'; };
 function paintAnniv(){ const today = ymd(new Date());
   const R = ANNIV.map(a => ({ a, nx: anNext(a, today) })).filter(x => x.nx).sort((x, y) => x.nx < y.nx ? -1 : 1);
@@ -789,6 +797,22 @@ $('anSave').onclick = () => { const n = ($('anName').value || '').trim(); if (!n
   const a = { id: AF.id, ic: AF.ic, n: AF.n, lun: AF.lun, m: AF.m, d: AF.d, al: AF.al || 0 };
   const i = ANNIV.findIndex(x => x.id === a.id); if (i >= 0) ANNIV[i] = a; else ANNIV.push(a);
   anSave(); anSync(a); paintAnniv(); $('anFormV').style.display = 'none'; $('anListV').style.display = ''; try { paintCal(); } catch (e) {} toast('기념일을 넣었어요'); };
+// ── 일정 탭 (2026-12-15): 기념일 · 내 약속 폴더, 간략히 한 줄
+function paintPlanTab(){ const today = ymd(new Date());
+  const A = ANNIV.map(a => ({ a, nx: anNext(a, today) })).filter(x => x.nx).sort((x, y) => x.nx < y.nx ? -1 : 1);
+  $('anC').textContent = A.length ? A.length + '개' : '비어 있음'; $('anF').classList.toggle('has', !!A.length);
+  $('anQ').innerHTML = A.length ? A.map(({ a, nx }) => { const n = dnOf(nx) - dnOf(today); return `<div class="tc tq" data-an="${esc(a.id)}"><span class="qe">${esc(a.ic)}</span><span class="qn"><b>${esc(a.n)}</b><small>${a.lun ? '음력 ' + a.m + '.' + a.d + ' · ' : ''}${dsLabel(nx)}</small></span><b class="qy${n <= 7 ? ' near' : ''}">${dday(nx)}</b></div>`; }).join('') : '<div class="qx">생일·결혼기념일·제사를 넣어 두면 해마다 알려 드려요</div>';
+  const P = []; Object.keys(PLANS).filter(d => d >= today).sort().forEach(d => (PLANS[d] || []).filter(p => !p.done).sort((x, y) => (x.tm || '') < (y.tm || '') ? -1 : 1).forEach(p => P.push({ d, p })));
+  $('plC').textContent = P.length ? P.length + '개' : '비어 있음'; $('plF').classList.toggle('has', !!P.length);
+  $('plQ').innerHTML = P.length ? P.slice(0, 30).map(({ d, p }) => `<div class="tc tq" data-pd="${d}"><span class="qt">${p.tm ? esc(p.tm) : '종일'}</span><span class="qn"><b>${esc(p.t)}</b><small>${dsLabel(d)}${p.al ? ' · 🔔' : ''}</small></span><b class="qy${d === today ? ' near' : ''}">${dday(d)}</b></div>`).join('') : '<div class="qx">홈 달력에서 날짜를 누르고 약속을 넣어 보세요</div>'; }
+document.querySelectorAll('#sPlan .tfH').forEach(b => b.onclick = () => b.parentNode.classList.toggle('open'));
+$('anQ').onclick = e => { const r = e.target.closest('[data-an]'); if (!r) return; const a = ANNIV.find(x => x.id === r.dataset.an); if (a){ anForm(a); $('aSheet').classList.add('on'); } };
+$('anQAdd').onclick = () => { anForm(null); $('aSheet').classList.add('on'); };
+const planGo = d => { sel = d; view = new Date(d + 'T00:00:00'); view.setDate(1); go('sCal'); paintCal(); setTimeout(() => { try { $('diary').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 60); };
+$('plQ').onclick = e => { const r = e.target.closest('[data-pd]'); if (r) planGo(r.dataset.pd); };
+$('plQAdd').onclick = () => { planGo(ymd(new Date())); setTimeout(() => { try { $('pTx').focus(); } catch (e) {} }, 400); };
+$('anClose').addEventListener('click', () => { if (cur === 'sPlan') paintPlanTab(); });
+$('anSave').addEventListener('click', () => { if (cur === 'sPlan') setTimeout(paintPlanTab, 0); });
 $('anList').onclick = e => { const b = e.target.closest('.ani'); if (!b) return; const a = ANNIV.find(x => x.id === b.dataset.id); if (!a) return;
   if (e.target.closest('[data-x]')){ if (!confirm('"' + a.n + '" 기념일을 지울까요?\n캘린더에 넣어 둔 해마다의 일정도 같이 지워져요.')) return;
     ANNIV = ANNIV.filter(x => x.id !== a.id); anSave(); try { Android.annDel(a.id); } catch (x) {} paintAnniv(); try { paintCal(); } catch (x) {} return; }
@@ -1038,7 +1062,7 @@ $('seg').addEventListener('click', e => { const b = e.target.closest('button'); 
 // ── 탭·버튼
 let cur = 'sCal';
 function go(s){ cur = s; document.querySelectorAll('.scr').forEach(x => x.classList.toggle('on', x.id === s)); [...$('tabs').children].forEach(b => b.dataset.s && b.classList.toggle('on', b.dataset.s === s));
-  $('micLb').textContent = s === 'sCart' ? '말로 담기' : '말하기'; if (s === 'sHis') paintHis(); if (s === 'sCart') paintCart(); if (s === 'sTmp') paintTmp(); if (s === 'sFav') paintFav(); }
+  $('micLb').textContent = s === 'sCart' ? '말로 담기' : '말하기'; if (s === 'sHis'){ paintHis(); paintTmp(); } if (s === 'sPlan') paintPlanTab(); if (s === 'sCart') paintCart(); if (s === 'sTmp') paintTmp(); if (s === 'sFav') paintFav(); }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) go(b.dataset.s); });
 // ── 말로 기록: 앱은 조용히 듣고, 말하는 대로 카드가 쌓여요. 금액이 빠진 카드만 빨간색 → 그 칸만 다시 말하거나 입력
 let lRev = false, LR = [], LD = null, amtIdx = -1, memoIdx = -1, lN = 0, PREV = [];
@@ -1344,11 +1368,10 @@ $('lText').addEventListener('click', () => { if (!lRev && amtIdx < 0 && $('lText
 // ── 임시보관함
 let TMP = load('ss.tmp', []), TMPID = null, TSRC = 'voice';
 const MICI = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', RCI = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>';
-function paintTmp(){ const n = TMP.length; $('tmpN').textContent = n || ''; $('tmpN').style.display = n ? '' : 'none'; $('tmpC').textContent = n ? n + '건' : ''; $('tmpAllW').style.display = n ? '' : 'none';
-  $('tmpList').innerHTML = n ? TMP.map(d => { const tot = d.rows.reduce((a, r) => a + (r.amt || 0), 0), miss = d.rows.filter(r => !r.amt).length, dd = new Date((d.date || ymd(new Date(d.at))) + 'T00:00:00'), tm = new Date(d.at);
-    return `<div class="tc" data-id="${d.id}"><div class="th"><span class="src">${d.src === 'receipt' ? RCI + ' 영수증' : MICI + ' 말하기'}</span><span>${dd.getMonth() + 1}월 ${dd.getDate()}일 · ${String(tm.getHours()).padStart(2, '0')}:${String(tm.getMinutes()).padStart(2, '0')}</span></div>`
-      + `<div class="tr">${d.rows.map(r => { const c = catOf(r.cat); return `<span class="chip"><i style="${chipCss(c)}">${SHORT[c[0]] || c[0]}</i>${esc(r.sub || c[0])}<b${r.amt ? '' : ' class="miss"'}>${r.amt ? won(r.amt) : '금액?'}</b></span>`; }).join('')}</div>`
-      + `<div class="tf"><b>${won(tot)}${miss ? `<small> · 금액 빠짐 ${miss}</small>` : ''}</b><span><button data-a="del" aria-label="지우기">✕</button><button data-a="open">고치기</button><button data-a="ok" class="pri">확정</button></span></div></div>`; }).join('')
+$('tmpTg').onclick = () => { const o = $('tmpF').classList.toggle('open'); $('tmpTg').setAttribute('aria-expanded', o); };
+function paintTmp(){ const n = TMP.length; $('tmpN').textContent = n || ''; $('tmpN').style.display = n ? '' : 'none'; $('tmpC').textContent = n ? n + '건' : '비어 있음'; $('tmpF').classList.toggle('has', !!n); $('tmpAllW').style.display = n ? '' : 'none';
+  $('tmpList').innerHTML = n ? TMP.map(d => { const tot = d.rows.reduce((a, r) => a + (r.amt || 0), 0), miss = d.rows.filter(r => !r.amt).length, dd = new Date((d.date || ymd(new Date(d.at))) + 'T00:00:00'), r0 = d.rows[0] || {}, c0 = catOf(r0.cat);   // 2026-12-15 간략히 한 줄
+    return `<div class="tc tq" data-id="${d.id}"><span class="qi">${d.src === 'receipt' ? RCI : MICI}</span><span class="qn"><b>${esc(r0.sub || c0[0] || '')}</b><small>${dd.getMonth() + 1}/${dd.getDate()}${d.rows.length > 1 ? ` · +${d.rows.length - 1}` : ''}</small></span><b class="qa${miss ? ' miss' : ''}">${won(tot)}${miss ? '?' : ''}</b><button data-a="del" aria-label="지우기">✕</button><button data-a="ok" class="pri">확정</button></div>`; }).join('')
     : '<div class="empty">비어 있어요.<br>밖에서 말하거나 영수증을 찍고 <b style="color:#F2683A">임시저장</b>을 누르면 여기 모여요.</div>'; }
 function tmpPut(){ if (!LR.length){ toast('넣을 항목이 없어요'); return; }
   const d = { id: TMPID || 't' + Date.now(), rows: LR.map(r => ({ cat: r.cat, sub: r.sub, item: r.item || '', amt: r.amt || 0, memo: r.memo || '' })), text: $('lText').value.trim(), date: LD || TDATE || sel, at: (TMP.find(x => x.id === TMPID) || {}).at || Date.now(), src: TSRC };
@@ -1778,6 +1801,7 @@ const JA_RX = [
 ];
 EN_EX['🇯🇵 일본 (¥)'] = '🇯🇵 Japan (¥)'; EN_EX['금액 (엔)'] = 'Amount (¥)'; EN_EX['日本語'] = '日本語'; EN_EX['홈화면 위젯 추가'] = 'Add widget'; EN_EX['홈'] = 'Home'; JA_EX['홈'] = 'ホーム'; JA_EX['홈화면 위젯 추가'] = 'ウィジェット追加'; EN_EX['다 됐어요! 저장을 누르세요'] = 'All set! Tap Save'; EN_EX['다 됐어요! 카트에 담기를 누르세요'] = 'All set! Tap Add to cart';
 EN_EX['🌐 영어권'] = '🌐 English'; EN_EX['🇰🇷 한국'] = '🇰🇷 Korea'; EN_EX['🇯🇵 일본'] = '🇯🇵 Japan'; EN_EX['어느 국가에 사세요?'] = 'Which country do you live in?'; EN_EX['미국'] = 'USA'; EN_EX['영국'] = 'UK'; EN_EX['캐나다'] = 'Canada'; EN_EX['호주'] = 'Australia'; EN_EX['뉴질랜드'] = 'New Zealand'; EN_EX['싱가포르'] = 'Singapore'; EN_EX['홍콩'] = 'Hong Kong'; EN_EX['아일랜드'] = 'Ireland'; EN_EX['국가 선택'] = 'Country'; EN_EX['언어 선택'] = 'Language'; EN_EX['준비 중'] = 'Soon'; JA_EX['🌐 영어권'] = '🌐 英語圏'; JA_EX['🇰🇷 한국'] = '🇰🇷 韓国'; JA_EX['🇯🇵 일본'] = '🇯🇵 日本'; JA_EX['어느 국가에 사세요?'] = 'どの国にお住まいですか？'; JA_EX['미국'] = '米国'; JA_EX['영국'] = '英国'; JA_EX['캐나다'] = 'カナダ'; JA_EX['호주'] = '豪州'; JA_EX['뉴질랜드'] = 'NZ'; JA_EX['싱가포르'] = 'シンガポール'; JA_EX['홍콩'] = '香港'; JA_EX['아일랜드'] = 'アイルランド'; JA_EX['국가 선택'] = '国の選択'; JA_EX['언어 선택'] = '言語の選択'; JA_EX['준비 중'] = '準備中';
+EN_EX['일정'] = 'Plans'; JA_EX['일정'] = '予定'; EN_EX['기념일'] = 'Anniversaries'; JA_EX['기념일'] = '記念日'; EN_EX['내 약속'] = 'My plans'; JA_EX['내 약속'] = 'マイ予定'; EN_EX['＋ 기념일 추가'] = '＋ Add anniversary'; JA_EX['＋ 기념일 추가'] = '＋ 記念日を追加'; EN_EX['＋ 약속 추가'] = '＋ Add plan'; JA_EX['＋ 약속 추가'] = '＋ 予定を追加'; EN_EX['비어 있음'] = 'Empty'; JA_EX['비어 있음'] = '空'; EN_EX['임시보관함'] = EN_EX['임시보관함'] || 'Drafts'; JA_EX['임시보관함'] = JA_EX['임시보관함'] || '下書き'; EN_EX['생일·결혼기념일·제사를 넣어 두면 해마다 알려 드려요'] = 'Add birthdays and anniversaries — we\'ll remind you every year'; JA_EX['생일·결혼기념일·제사를 넣어 두면 해마다 알려 드려요'] = '誕生日・記念日を入れておけば毎年お知らせします'; EN_EX['홈 달력에서 날짜를 누르고 약속을 넣어 보세요'] = 'Tap a date on the Home calendar to add a plan'; JA_EX['홈 달력에서 날짜를 누르고 약속을 넣어 보세요'] = 'ホームのカレンダーで日付をタップして予定を追加'; EN_RX.unshift([/^(\d+)개$/, '$1'], [/^(\d+)건$/, '$1']); JA_RX.unshift([/^(\d+)개$/, '$1件'], [/^(\d+)건$/, '$1件']);   // 2026-12-15 일정 탭·임시보관함 폴더
 function enUI(){
   if (LNG !== 'en' && LNG !== 'ja') return; const JQ = LNG === 'ja', EXD = JQ ? JA_EX : EN_EX, RXD = JQ ? JA_RX : EN_RX, CTD = JQ ? CAT_JA : CAT_EN;
   document.documentElement.lang = LNG;
