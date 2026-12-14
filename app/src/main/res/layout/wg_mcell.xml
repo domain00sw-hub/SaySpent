@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/mC"
     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
-    <TextView android:id="@+id/mD" android:layout_width="24dp" android:layout_height="24dp" android:gravity="center" android:textSize="13.5sp" android:textColor="#2A2D33" android:includeFontPadding="false"/>
+    <TextView android:id="@+id/mD" android:fontFamily="sans-serif" android:layout_width="24dp" android:layout_height="24dp" android:gravity="center" android:textSize="13.5sp" android:textColor="#2A2D33" android:includeFontPadding="false"/>
     <LinearLayout android:layout_width="wrap_content" android:layout_height="5dp" android:layout_marginTop="1dp" android:orientation="horizontal">
         <TextView android:id="@+id/mS" android:layout_width="5dp" android:layout_height="5dp" android:background="@drawable/wg_dot_o" android:visibility="gone"/>
         <TextView android:id="@+id/mP" android:layout_width="5dp" android:layout_height="5dp" android:layout_marginStart="2dp" android:background="@drawable/wg_dot_b" android:visibility="gone"/>

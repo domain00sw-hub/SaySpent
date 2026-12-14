@@ -133,11 +133,16 @@ public class CalWidget extends AppWidgetProvider {
         JSONObject dt = obj(o, "dt");
         String dayTot = dt.has(selD) ? dt.optString(selD) : D.has(selD) ? D.optString(selD) : zero(c, us, jp);
         v.setTextViewText(R.id.wDayT, dayTot);
-        if (!small) v.setTextViewText(R.id.wDayL, selD.equals(today) ? (en ? "Today" : ja ? "今日" : "오늘") : "");
+        if (!small) v.setTextViewText(R.id.wDayL, selD.equals(today) ? (en ? "Today" : ja ? "今日" : "오늘") : (en ? "Day total" : ja ? "この日の合計" : "이날 합계"));
         PendingIntent det = detail(c, "day", selD, 9000);
         v.setOnClickPendingIntent(R.id.wDay, det);
         v.setOnClickPendingIntent(R.id.wMic, open(c, today, true, 4));
 
+        Calendar g0 = (Calendar) k.clone(); g0.add(Calendar.DAY_OF_MONTH, -(g0.get(Calendar.DAY_OF_WEEK) - 1));
+        Calendar e0 = (Calendar) k.clone(); e0.add(Calendar.MONTH, 1); e0.add(Calendar.DAY_OF_MONTH, -1);
+        int weeks = (int) ((e0.getTimeInMillis() - g0.getTimeInMillis()) / 86400000L / 7) + 1;
+        int H0 = hDp > 0 ? hDp : 560;
+        int rowH = Math.max(44, Math.min(60, (H0 - 80 - 120) / weeks));   // 큰 달력 한 줄 높이 (남는 자리는 위 칸으로)
         // 약속(파랑) 먼저, 그다음 지출
         List<String[]> plans = new ArrayList<>();
         JSONArray pl = obj(o, "pl").optJSONArray(selD);
@@ -146,7 +151,7 @@ public class CalWidget extends AppWidgetProvider {
         if (chs != null) for (int i = 0; i < chs.length(); i++) { JSONArray x = chs.optJSONArray(i); if (x != null && !"p".equals(x.optString(0))) plans.add(new String[]{"", x.optString(1)}); }
         JSONArray rows = obj(o, "dl").optJSONArray(selD);
         int nPlan = plans.size(), nItem = rows == null ? 0 : rows.length(), n = nPlan + nItem;
-        int room = small ? Math.max(1, ((hDp > 0 ? hDp : 180) - 120) / 22) : Math.max(3, Math.min(6, 3 + ((hDp > 0 ? hDp : 480) - 480) / 44));
+        int room = small ? Math.max(1, ((hDp > 0 ? hDp : 180) - 120) / 22) : Math.max(1, Math.min(10, (H0 - 80 - rowH * weeks - 86) / 22));
         if (!hol.isEmpty() && small) room = Math.max(1, room - 1);
         int show = n <= room ? n : room - 1;
         v.removeAllViews(R.id.wItems);
@@ -189,11 +194,10 @@ public class CalWidget extends AppWidgetProvider {
 
         // ── 달력 칸
         v.removeAllViews(R.id.wRows);
-        Calendar g = (Calendar) k.clone(); g.add(Calendar.DAY_OF_MONTH, -(g.get(Calendar.DAY_OF_WEEK) - 1));
-        Calendar e = (Calendar) k.clone(); e.add(Calendar.MONTH, 1); e.add(Calendar.DAY_OF_MONTH, -1);
-        int weeks = (int) ((e.getTimeInMillis() - g.getTimeInMillis()) / 86400000L / 7) + 1;
+        Calendar g = (Calendar) g0.clone();
         for (int w = 0; w < weeks; w++) {
             RemoteViews row = new RemoteViews(c.getPackageName(), small ? R.layout.wg_mrow : R.layout.wg_row);
+            if (!small && android.os.Build.VERSION.SDK_INT >= 31) row.setViewLayoutHeight(R.id.wRowBox, rowH, android.util.TypedValue.COMPLEX_UNIT_DIP);
             for (int d = 0; d < 7; d++) {
                 String ds = ymd(g); boolean inM = g.get(Calendar.MONTH) == mo;
                 String h = H.optString(ds, "");

@@ -325,6 +325,15 @@ public class MainActivity extends Activity {
             java.util.Calendar a = java.util.Calendar.getInstance(); a.clear(); a.set(Integer.parseInt(from.substring(0, 4)), Integer.parseInt(from.substring(5, 7)) - 1, Integer.parseInt(from.substring(8, 10)));
             java.util.Calendar z = java.util.Calendar.getInstance(); z.clear(); z.set(Integer.parseInt(to.substring(0, 4)), Integer.parseInt(to.substring(5, 7)) - 1, Integer.parseInt(to.substring(8, 10))); z.add(java.util.Calendar.DATE, 1);
             long mine = localCalId(false);
+            // 공휴일 캘린더(구글 '대한민국의 휴일', 'Holidays in ...' 등)는 빼요 — 공휴일은 앱이 직접 보여줘서 겹침
+            java.util.HashSet<Long> holCal = new java.util.HashSet<>();
+            try (android.database.Cursor q = getContentResolver().query(android.provider.CalendarContract.Calendars.CONTENT_URI,
+                    new String[]{android.provider.CalendarContract.Calendars._ID, android.provider.CalendarContract.Calendars.OWNER_ACCOUNT, android.provider.CalendarContract.Calendars.CALENDAR_DISPLAY_NAME}, null, null, null)) {
+                while (q != null && q.moveToNext()) {
+                    String ow = String.valueOf(q.getString(1)).toLowerCase(java.util.Locale.ROOT), nm = String.valueOf(q.getString(2)).toLowerCase(java.util.Locale.ROOT);
+                    if (ow.contains("#holiday@") || ow.contains("holiday@group") || nm.contains("holiday") || nm.contains("휴일") || nm.contains("祝日") || nm.contains("祝祭日")) holCal.add(q.getLong(0));
+                }
+            } catch (Exception ignored) {}
             android.net.Uri.Builder ub = android.provider.CalendarContract.Instances.CONTENT_URI.buildUpon();
             android.content.ContentUris.appendId(ub, a.getTimeInMillis() - 86400000L); android.content.ContentUris.appendId(ub, z.getTimeInMillis() + 86400000L);
             try (android.database.Cursor c = getContentResolver().query(ub.build(),
@@ -332,6 +341,7 @@ public class MainActivity extends Activity {
                     null, null, android.provider.CalendarContract.Instances.BEGIN + " ASC")) {
                 while (c != null && c.moveToNext()) {
                     if (c.getLong(4) == mine) continue;
+                    if (holCal.contains(c.getLong(4))) continue;
                     String uid = c.getString(5); if (uid != null && (uid.startsWith("vmb-") || uid.startsWith("vmbp-") || uid.startsWith("vmba-"))) continue;   // 우리 지출·약속 일정은 빼요 (약속은 앱이 따로 보여줘요)
                     if (c.getInt(6) == 0) continue;
                     boolean all = c.getInt(3) == 1; long bg = c.getLong(1), en = c.getLong(2);
