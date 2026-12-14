@@ -77,14 +77,14 @@ public class WgDetail extends Activity {
             String w = wk[k.get(Calendar.DAY_OF_WEEK) - 1];
             title = en ? w + ", " + EN_M[m - 1] + " " + d : JA ? m + "月" + d + "日 " + w : m + "월 " + d + "일 " + w;
             JSONObject dt = o.optJSONObject("dt"), dd = o.optJSONObject("d");
-            total = dt != null && dt.has(day) ? dt.optString(day) : dd != null && dd.has(day) ? dd.optString(day) : (us ? "$0" : jp ? "¥0" : "0원");
+            total = dt != null && dt.has(day) ? dt.optString(day) : dd != null && dd.has(day) ? dd.optString(day) : CalWidget.zero(this, us, jp);
             JSONObject dl = o.optJSONObject("dl"); rows = dl != null ? dl.optJSONArray(day) : null;
             JSONObject pl = o.optJSONObject("pl"); plans = pl != null ? pl.optJSONArray(day) : null;
         } else {
             int y = Integer.parseInt(month.substring(0, 4)), m = Integer.parseInt(month.substring(5, 7));
             title = en ? EN_M[m - 1] + " " + y + " total" : JA ? y + "年" + m + "月の合計" : y + "년 " + m + "월 합계";
             JSONObject mt = o.optJSONObject("mt"), mm = o.optJSONObject("m");
-            total = mt != null && mt.has(month) ? mt.optString(month) : mm != null && mm.has(month) ? mm.optString(month) : (us ? "$0" : jp ? "¥0" : "0원");
+            total = mt != null && mt.has(month) ? mt.optString(month) : mm != null && mm.has(month) ? mm.optString(month) : CalWidget.zero(this, us, jp);
             JSONObject ml = o.optJSONObject("ml"); rows = ml != null ? ml.optJSONArray(month) : null;
         }
         TextView tt = tv(title, 14, Color.parseColor("#666666"), false); head.addView(tt);
