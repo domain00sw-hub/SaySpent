@@ -311,6 +311,8 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
 .aiSw .aiSt{color:var(--mut2)}.aiSw .aiSt.on{color:#16A34A;font-weight:700}.aiNote{font-size:12px;color:var(--mut2);margin:8px 4px 0;line-height:1.45}
 .aiL{display:flex;align-items:center;gap:8px}.dictB{font-size:11.5px;font-weight:800;color:#F2683A;background:rgba(242,104,58,.1);border-radius:10px;padding:3px 9px;letter-spacing:-.2px}
 .calBox{display:flex;flex-direction:column;gap:8px;margin-top:8px}.calBox .csw{background:var(--card)}#calF.on .tfH em{color:#16A34A!important;font-weight:800}
+/* 2026-12-15 약속 있는 날: 날짜에 동그라미 */
+.day.hp i{width:30px;height:30px;line-height:27px;border-radius:50%;border:2px solid #6D7CF2;box-sizing:border-box}.day.sel.hp i{border-color:#fff}html[data-theme=dark] .day.hp i{border-color:#8E9BFF}html[data-theme=dark] .day.sel.hp i{border-color:#fff}
 </style>
 </head>
 <body>
@@ -906,7 +908,7 @@ function paintCal(){
   for (let d = 1; d <= days; d++){
     const ds = key + '-' + String(d).padStart(2, '0'), sum = mon.filter(e => e.date === ds).reduce((s, e) => s + e.amt, 0), w = (first + d - 1) % 7;
     const hn = holOf(ds), LL = CTRY === 'JP' ? null : lunarOf(ds), lu = LL && (w === 0 || LL.d === 1 || LL.d === 15) ? (LL.leap ? '윤' : '') + LL.m + '.' + LL.d : '', an = anOn(ds)[0];
-    h += `<button class="day${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${hn ? ' hol' : ''}${ds === today ? ' today' : ''}${ds === sel ? ' sel' : ''}" data-d="${ds}"><i>${d}</i>${hn ? `<em class="hn">${esc(hn)}</em>` : an ? `<em class="an">${esc(an.ic + an.n)}</em>` : lu ? `<u class="lu">${lu}</u>` : ''}<small>${sum ? short(sum) : ''}</small>${DIARY[ds] || (PLANS[ds] && PLANS[ds].length) ? '<b class="dm"></b>' : ''}${EVD[ds] ? '<b class="ev"></b>' : ''}</button>`;
+    h += `<button class="day${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${hn ? ' hol' : ''}${ds === today ? ' today' : ''}${ds === sel ? ' sel' : ''}${(PLANS[ds] || []).some(p => !p.done) || EVD[ds] ? ' hp' : ''}" data-d="${ds}"><i>${d}</i>${hn ? `<em class="hn">${esc(hn)}</em>` : an ? `<em class="an">${esc(an.ic + an.n)}</em>` : lu ? `<u class="lu">${lu}</u>` : ''}<small>${sum ? short(sum) : ''}</small>${DIARY[ds] ? '<b class="dm"></b>' : ''}</button>`;
   }
   $('grid').innerHTML = h;
   const it = E.filter(e => e.date === sel).sort((a, b) => b.t - a.t), dd = new Date(sel + 'T00:00:00');
