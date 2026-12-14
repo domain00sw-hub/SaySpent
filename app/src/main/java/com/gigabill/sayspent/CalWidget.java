@@ -151,7 +151,7 @@ public class CalWidget extends AppWidgetProvider {
         if (chs != null) for (int i = 0; i < chs.length(); i++) { JSONArray x = chs.optJSONArray(i); if (x != null && !"p".equals(x.optString(0))) plans.add(new String[]{"", x.optString(1)}); }
         JSONArray rows = obj(o, "dl").optJSONArray(selD);
         int nPlan = plans.size(), nItem = rows == null ? 0 : rows.length(), n = nPlan + nItem;
-        int room = small ? Math.max(1, ((hDp > 0 ? hDp : 180) - 120) / 22) : Math.max(1, Math.min(10, (H0 - 92 - rowH * weeks - 86) / 22));
+        int room = small ? Math.max(1, ((hDp > 0 ? hDp : 180) - 136) / 22) : Math.max(1, Math.min(10, (H0 - 92 - rowH * weeks - 86) / 22));
         if (!hol.isEmpty() && small) room = Math.max(1, room - 1);
         int show = n <= room ? n : room - 1;
         v.removeAllViews(R.id.wItems);
@@ -186,6 +186,11 @@ public class CalWidget extends AppWidgetProvider {
                 : en ? EN_M[mo] + " " + y : ja ? y + "年" + (mo + 1) + "月" : y + "년 " + (mo + 1) + "월");
         String tot = M.optString(mkey, ""); v.setTextViewText(R.id.wTot, tot.isEmpty() ? zero(c, us, jp) : tot);
         v.setOnClickPendingIntent(R.id.wTot, detail(c, "month", mkey, 5));
+        if (small) {   // 작은 위젯: 이번 달 합계는 왼쪽 날짜 아래 ("이번 달 47.5만원")
+            String ml = off == 0 ? (en ? "This month " : ja ? "今月 " : "이번 달 ") : (en ? EN_M[mo] + " " : ja ? (mo + 1) + "月 " : (mo + 1) + "월 ");
+            v.setTextViewText(R.id.wMonT, ml + (tot.isEmpty() ? zero(c, us, jp) : tot));
+            v.setOnClickPendingIntent(R.id.wMonT, detail(c, "month", mkey, 5));
+        }
         if (!small) {   // 큰 위젯: 이전·다음 달 이름을 버튼에 ("‹ 11월" · "1월 ›")
             int pm = (mo + 11) % 12, nm2 = (mo + 1) % 12;
             v.setTextViewText(R.id.wPrev, "‹  " + (en ? EN_M[pm] : ja ? (pm + 1) + "月" : (pm + 1) + "월"));
