@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="wg_label">カレンダー</string>
-    <string name="wg_desc">今月のカレンダーと日ごとの支出</string>
+    <string name="wg_label">カレンダー · 小</string>
+    <string name="wg_desc">今日の支出と点カレンダー</string>
+    <string name="wg_label_f">カレンダー · 大</string>
+    <string name="wg_desc_f">今日の支出と大きい月カレンダー</string>
 </resources>

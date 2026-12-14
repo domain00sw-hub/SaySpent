@@ -448,6 +448,7 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
     <div class="btns"><button class="btn" id="anCancel">취소</button><button class="btn pri" id="anSave">저장</button></div>
   </div>
 </div></div>
+<div class="sheet" id="wSheet"><div class="card" id="wCard"></div></div>
 <div class="sheet" id="tSheet"><div class="card">
   <div style="font-size:15px;font-weight:700">말하듯이 써 주세요</div>
   <div class="f"><input id="tIn" placeholder="오늘 친구랑 스벅에서 만원 썼어, 반반 내서 5천원 듬"></div>
@@ -1532,9 +1533,27 @@ $('cOut').onclick = () => { if (CAL.out){ CAL.out = false; save('ss.cal', CAL); 
   calNeed(() => { CAL.out = true; save('ss.cal', CAL); calPaint(); window.calKick(); toast('지출을 캘린더에 올렸어요'); }); };
 $('cIn').onclick = () => { if (CAL.inn){ CAL.inn = false; save('ss.cal', CAL); calPaint(); paintCal(); return; }
   calNeed(() => { CAL.inn = true; calCache = {}; save('ss.cal', CAL); calPaint(); paintCal(); }); };
-$('wgTop').onclick = () => { let ok = false; try { ok = !!(Android.pinWidget && Android.pinWidget()); } catch (e) {}
-  if (ok){ window.wgKick(); toast(LNG === 'en' ? 'Tap "Add" to put it on your home screen' : '"추가"를 누르면 홈 화면에 올라가요'); }
-  else alert(LNG === 'ja' ? 'ホーム画面の空いている所を長押し → ウィジェット → 音声家計簿 を選び、カレンダーを画面にドラッグしてください。' : LNG === 'en' ? 'Long-press an empty spot on your home screen → Widgets → Voice Moneybook, then drag the calendar onto the screen.' : '홈 화면 빈 곳을 길게 누르고 → 위젯 → 음성 머니북을 찾아서 달력을 끌어다 놓아 주세요.'); };
+// 위젯 추가: 작게·크게 미리보기에서 골라서 추가 (이미 놓인 위젯은 모양 바꾸기)
+$('wgTop').onclick = () => {
+  const L = LNG === 'ja' ? 'ja' : LNG === 'en' ? 'en' : 'ko', T3 = (k, e, j) => L === 'ja' ? j : L === 'en' ? e : k;
+  let n = 0; try { n = Android.widgetCount ? Android.widgetCount() : 0; } catch (e) {}
+  const opt = (st, name, sub) => `<div style="background:var(--bg2,#F6F7F9);border-radius:16px;padding:10px"><img src="wg/${st}_${L}.png" style="width:100%;display:block;border-radius:12px;${st === 'f' ? 'height:170px;object-fit:cover;object-position:top' : ''}">
+    <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><div style="flex:1"><div style="font-size:15px">${name}</div><div style="font-size:12.5px;color:var(--mut)">${sub}</div></div>
+    ${n ? `<button data-ch="${st}" style="font-family:inherit;border:1px solid #F2683A;color:#F2683A;background:none;border-radius:999px;padding:7px 12px;font-size:13px">${T3('이 모양으로 바꾸기', 'Switch to this', 'この形に変更')}</button>` : ''}
+    <button data-add="${st}" style="font-family:inherit;border:0;color:#fff;background:#F2683A;border-radius:999px;padding:8px 14px;font-size:13px">${T3('추가', 'Add', '追加')}</button></div></div>`;
+  $('wCard').innerHTML = `<div style="display:flex;align-items:center"><div style="font-size:17px;flex:1">${T3('홈 화면 위젯 고르기', 'Choose a home screen widget', 'ホーム画面ウィジェットを選ぶ')}</div><button id="wX" style="border:0;background:none;font-size:20px;color:var(--mut)">✕</button></div>
+    <div style="font-size:13px;color:var(--mut);margin-top:-6px">${T3('나중에 위젯을 길게 눌러 \'설정\'에서 모양을 바꿀 수 있어요', 'Later, long-press the widget → Settings to change the style', '後からウィジェットを長押し → 設定 で形を変えられます')}</div>
+    ${opt('s', T3('작게 · 4×2', 'Small · 4×2', '小 · 4×2'), T3('오늘 지출 + 점 달력', 'Today + dot calendar', '今日の支出 + 点カレンダー'))}
+    ${opt('f', T3('크게 · 4×4', 'Large · 4×4', '大 · 4×4'), T3('오늘 지출 + 큰 달력', 'Today + full calendar', '今日の支出 + 大きいカレンダー'))}`;
+  $('wSheet').classList.add('on');
+  $('wX').onclick = () => $('wSheet').classList.remove('on');
+  $('wCard').querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { try { Android.widgetStyle(b.dataset.ch); } catch (e) {} window.wgKick(); $('wSheet').classList.remove('on'); toast(T3('위젯 모양을 바꿨어요', 'Widget style changed', 'ウィジェットの形を変えました')); });
+  $('wCard').querySelectorAll('[data-add]').forEach(b => b.onclick = () => { let ok = false; try { ok = !!(Android.pinWidget2 ? Android.pinWidget2(b.dataset.add) : Android.pinWidget && Android.pinWidget()); } catch (e) {}
+    $('wSheet').classList.remove('on');
+    if (ok){ window.wgKick(); toast(T3('"추가"를 누르면 홈 화면에 올라가요', 'Tap "Add" to put it on your home screen', '「追加」を押すとホーム画面に置かれます')); }
+    else alert(T3('홈 화면 빈 곳을 길게 누르고 → 위젯 → 음성 머니북에서 "달력 · 작게" 또는 "달력 · 크게"를 끌어다 놓아 주세요.', 'Long-press an empty spot on your home screen → Widgets → Voice Moneybook, then drag "Calendar · Small" or "Calendar · Large" onto the screen.', 'ホーム画面の空いている所を長押し → ウィジェット → 音声家計簿 から「カレンダー · 小」か「大」をドラッグしてください。')); });
+};
+$('wSheet').addEventListener('click', e => { if (e.target.id === 'wSheet') $('wSheet').classList.remove('on'); });
 $('cPlanCal').onchange = () => { CAL.pcal = $('cPlanCal').value; save('ss.cal', CAL); calPaint(); ANNIV.forEach(anSync); window.wgKick(); toast('일정·기념일을 이 캘린더에 넣을게요'); };
 $('cOutCal').onchange = () => { const old = CAL.cal; try { Android.calSync(old, '{}'); } catch (e) {} CAL.cal = $('cOutCal').value; save('ss.cal', CAL); calPaint(); window.calKick(); toast('이 캘린더로 옮겼어요'); };
 document.addEventListener('click', e => { if (e.target.closest('.gear')) calPaint(); });

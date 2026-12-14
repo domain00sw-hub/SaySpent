@@ -664,10 +664,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void wgData(String json) { try { CalWidget.setData(MainActivity.this, json); } catch (Exception ignored) {} }
         @JavascriptInterface
-        public boolean pinWidget() {
+        public boolean pinWidget() { return pinWidget2("s"); }
+        @JavascriptInterface
+        public int widgetCount() { try { return CalWidget.ids(MainActivity.this).length; } catch (Exception e) { return 0; } }
+        @JavascriptInterface
+        public void widgetStyle(String st) { try { CalWidget.setStyleAll(MainActivity.this, "f".equals(st) ? "f" : "s"); } catch (Exception ignored) {} }   // 이미 놓인 위젯 모양 바꾸기
+        @JavascriptInterface
+        public boolean pinWidget2(String st) {   // 고른 모양으로 홈 화면에 추가 (작게 4×2 · 크게 4×4)
             try { android.appwidget.AppWidgetManager m = getSystemService(android.appwidget.AppWidgetManager.class);
                 if (m == null || !m.isRequestPinAppWidgetSupported()) return false;
-                return m.requestPinAppWidget(new android.content.ComponentName(MainActivity.this, CalWidget.class), null, null);
+                return m.requestPinAppWidget(new android.content.ComponentName(MainActivity.this, "f".equals(st) ? CalWidgetF.class : CalWidget.class), null, null);
             } catch (Exception e) { return false; }
         }
         @JavascriptInterface

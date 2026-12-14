@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="WgWk"><item name="android:layout_width">0dp</item><item name="android:layout_height">wrap_content</item><item name="android:layout_weight">1</item><item name="android:gravity">center</item><item name="android:textSize">10.5sp</item><item name="android:textColor">#A0A6AE</item><item name="android:textStyle">bold</item></style>
-    <string name="wg_label">Calendar</string>
-    <string name="wg_desc">This month and what you spent each day</string>
+    <style name="WgWk2"><item name="android:layout_width">0dp</item><item name="android:layout_height">wrap_content</item><item name="android:layout_weight">1</item><item name="android:gravity">center</item><item name="android:textSize">10.5sp</item><item name="android:textColor">#8A9099</item></style>
+    <string name="wg_label">Calendar · Small</string>
+    <string name="wg_desc">Today and a dot calendar</string>
+    <string name="wg_label_f">Calendar · Large</string>
+    <string name="wg_desc_f">Today and a full month calendar</string>
 </resources>

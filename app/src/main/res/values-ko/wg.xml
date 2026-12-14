@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="wg_label">달력</string>
-    <string name="wg_desc">이번 달 달력과 날짜별 쓴 돈</string>
+    <string name="wg_label">달력 · 작게</string>
+    <string name="wg_desc">오늘 지출과 점 달력</string>
+    <string name="wg_label_f">달력 · 크게</string>
+    <string name="wg_desc_f">오늘 지출과 큰 한 달 달력</string>
 </resources>
