@@ -423,9 +423,6 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
     <div class="sn" id="cPlanNote"></div>
     <button class="csw" id="cIn"><span class="t"><b>내 일정을 지출 옆에 보기</b><small>그날 약속을 지출 목록 위에 보여 줘요. 일정은 폰 안에서만 보고 밖으로 보내지 않아요.</small></span><i class="tg"></i></button>
   </div>
-  <div class="f"><label>기념일</label>
-    <button id="anOpen2" class="csw"><span style="font-size:24px">🎂</span><span class="t"><b>기념일 목록</b><small>생일·결혼기념일·제사를 양력이나 음력으로 넣으면 매년 알려 드려요.</small></span></button>
-  </div>
     <div class="f"><label>백업</label>
     <div class="sn">폰 설정 → 구글 → 백업이 켜져 있으면, 기록이 내 구글 계정에 <b>자동으로 백업</b>돼요 (하루에 한 번쯤, 충전 중·와이파이일 때). 새 폰에서 같은 구글 계정으로 시작하면 기록이 돌아와요. 로그인은 필요 없어요.</div>
     <div class="sn">직접 백업하려면 <b>백업 복사</b>를 눌러 메모장 등에 붙여 두세요. 나중에 그 글을 복사한 뒤 <b>백업 복원</b>을 누르면 그대로 돌아와요.</div>
@@ -784,7 +781,7 @@ function anFormPaint(){ $('anIc').innerHTML = AN_IC.map(i => `<button class="${i
   const today = ymd(new Date()), n1 = anNext(AF, today), n2 = n1 ? anNext(AF, dsOf(dnOf(n1) + 1)) : null;
   $('anPv').innerHTML = n1 ? `${esc(AF.ic)} ${n1.slice(0, 4) === today.slice(0, 4) ? '올해' : n1.slice(0, 4) + '년'} <b>${dsLabel(n1).replace(/^\d+년 /, '')}</b>${n2 ? ` · 다음 <b>${dsLabel(n2)}</b>` : ''}<br>${calHas() ? '2050년까지 매년 캘린더에 넣어 둘게요' + (AF.al ? ' · 알림은 캘린더가 울려요' : '') : '캘린더를 연결하면 매년 알림도 받을 수 있어요'}` : '날짜를 확인해 주세요'; }
 function anOpen(){ paintAnniv(); $('anListV').style.display = ''; $('anFormV').style.display = 'none'; $('aSheet').classList.add('on'); }
-$('anOpen').onclick = anOpen; $('anOpen2').onclick = () => { $('setSheet').classList.remove('on'); anOpen(); };
+$('anOpen').onclick = anOpen;    // 2026-12-15 설정의 '기념일 목록'은 빼고 일정 탭으로 옮김
 $('anClose').onclick = () => $('aSheet').classList.remove('on');
 $('anNew').onclick = () => anForm(null);
 $('anCancel').onclick = () => { $('anFormV').style.display = 'none'; $('anListV').style.display = ''; };
