@@ -4,7 +4,10 @@
     android:background="@drawable/wg_bg" android:paddingStart="14dp" android:paddingEnd="10dp" android:paddingTop="10dp" android:paddingBottom="8dp">
     <!-- 왼쪽: 고른 날 (기본 오늘) -->
     <LinearLayout android:id="@+id/wDay" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
-        <TextView android:id="@+id/wApp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="#F2683A"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/wApp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp" android:textSize="11sp" android:textColor="#F2683A" android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/wMonT" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14.5sp" android:textColor="#6B7280" android:maxLines="1"/>
+        </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="2dp">
             <ImageView android:id="@+id/wMic" android:layout_width="40dp" android:layout_height="40dp" android:padding="10dp" android:src="@drawable/wg_mic" android:background="@drawable/wg_mic_bg" android:contentDescription="mic"/>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="horizontal" android:gravity="center">
@@ -12,7 +15,6 @@
                 <TextView android:id="@+id/wWd" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="1dp" android:paddingBottom="1dp" android:textSize="12sp" android:textColor="#FFFFFF" android:background="@drawable/wg_bd_k"/>
             </LinearLayout>
         </LinearLayout>
-        <TextView android:id="@+id/wMonT" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="40dp" android:gravity="center" android:textSize="14.5sp" android:textColor="#6B7280" android:maxLines="1" android:ellipsize="end"/>
         <TextView android:id="@+id/wHol" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end" android:layout_marginTop="2dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="1dp" android:paddingBottom="1dp" android:textSize="11sp" android:textColor="#E5484D" android:background="@drawable/wg_hol" android:maxLines="1" android:visibility="gone"/>
         <TextView android:id="@+id/wDayT" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end" android:textSize="23sp" android:textColor="#F2683A" android:maxLines="1"/>
         <LinearLayout android:id="@+id/wItems" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"/>

@@ -115,7 +115,6 @@ public class CalWidget extends AppWidgetProvider {
         String[] EN_M = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 
         RemoteViews v = new RemoteViews(c.getPackageName(), small ? R.layout.wg_s : R.layout.wg_f);
-        if (tight) v.setViewVisibility(R.id.wApp, View.GONE);
 
         // ── 고른 날 (기본 오늘)
         int sy = Integer.parseInt(selD.substring(0, 4)), sm = Integer.parseInt(selD.substring(5, 7)), sd = Integer.parseInt(selD.substring(8, 10));
@@ -124,7 +123,7 @@ public class CalWidget extends AppWidgetProvider {
         String hol = H.optString(selD, "");
         String[] WD = en ? new String[]{"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"} : ja ? new String[]{"日", "月", "火", "水", "木", "金", "土"} : new String[]{"일", "월", "화", "수", "목", "금", "토"};
         boolean red = sw == 0 || !hol.isEmpty(), blue = !red && sw == 6;
-        v.setTextViewText(R.id.wApp, en ? "Voice Moneybook" : ja ? "音声家計簿" : "음성 머니북");
+        v.setTextViewText(R.id.wApp, small ? "" : en ? "Voice Moneybook" : ja ? "音声家計簿" : "음성 머니북");   // 작은 위젯은 앱 이름 없이
         v.setTextViewText(R.id.wDate, en ? sm + "/" + sd : sm + "." + sd);
         v.setTextColor(R.id.wDate, red ? C_RED : blue ? C_BLUE : C_TXT);
         v.setTextViewText(R.id.wWd, WD[sw]);
@@ -151,7 +150,7 @@ public class CalWidget extends AppWidgetProvider {
         if (chs != null) for (int i = 0; i < chs.length(); i++) { JSONArray x = chs.optJSONArray(i); if (x != null && !"p".equals(x.optString(0))) plans.add(new String[]{"", x.optString(1)}); }
         JSONArray rows = obj(o, "dl").optJSONArray(selD);
         int nPlan = plans.size(), nItem = rows == null ? 0 : rows.length(), n = nPlan + nItem;
-        int room = small ? Math.max(1, ((hDp > 0 ? hDp : 180) - 136) / 22) : Math.max(1, Math.min(10, (H0 - 92 - rowH * weeks - 86) / 22));
+        int room = small ? Math.max(1, ((hDp > 0 ? hDp : 180) - 120) / 22) : Math.max(1, Math.min(10, (H0 - 92 - rowH * weeks - 86) / 22));
         if (!hol.isEmpty() && small) room = Math.max(1, room - 1);
         int show = n <= room ? n : room - 1;
         v.removeAllViews(R.id.wItems);
@@ -184,7 +183,8 @@ public class CalWidget extends AppWidgetProvider {
         // 연도는 항상 (작은 위젯은 칸이 좁아 짧게: 2026.12 · Dec '26)
         v.setTextViewText(R.id.wTitle, small ? (en ? EN_M[mo] + " '" + String.format(Locale.US, "%02d", y % 100) : y + "." + String.format(Locale.US, "%02d", mo + 1))
                 : en ? EN_M[mo] + " " + y : ja ? y + "年" + (mo + 1) + "月" : y + "년 " + (mo + 1) + "월");
-        String tot = M.optString(mkey, ""); v.setTextViewText(R.id.wTot, tot.isEmpty() ? zero(c, us, jp) : tot);
+        String tot = obj(o, "mt").optString(mkey, ""); if (tot.isEmpty()) tot = M.optString(mkey, "");   // 이번 달 합계는 정확한 금액 (80,000원)
+        v.setTextViewText(R.id.wTot, tot.isEmpty() ? zero(c, us, jp) : tot);
         v.setOnClickPendingIntent(R.id.wTot, detail(c, "month", mkey, 5));
         if (small) {   // 작은 위젯: 이번 달 합계는 왼쪽 날짜 아래 ("이번 달 47.5만원")
             String ml = off == 0 ? (en ? "This month " : ja ? "今月 " : "이번 달 ") : (en ? EN_M[mo] + " " : ja ? (mo + 1) + "月 " : (mo + 1) + "월 ");
