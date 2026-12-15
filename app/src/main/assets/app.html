@@ -171,6 +171,7 @@ button{font-family:inherit;cursor:pointer}
 .favAdd{display:flex;gap:6px;padding:10px 16px 4px}
 .favAdd input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--card);color:var(--fg)}
 .favAdd select{height:44px;border:1px solid var(--line);border-radius:12px;padding:0 6px;font-size:14px;background:var(--card);color:var(--fg);max-width:118px}
+.favInW{flex:1;min-width:0;position:relative;display:flex} .favInW input{padding-right:44px!important} .favAdd .favInW button#favMic{position:absolute;right:3px;top:3px;width:38px;height:38px;padding:0;border-radius:10px;background:transparent;color:#F2683A;display:flex;align-items:center;justify-content:center} .favAdd .favInW button#favMic.on{background:#F2683A;color:#fff;animation:favPulse 1s ease-in-out infinite} .favInW input.vOn{border-color:#F2683A!important;box-shadow:0 0 0 2px rgba(242,104,58,.18)} @keyframes favPulse{50%{opacity:.55}}   /* 2026-12-15 추가할 단어 음성 입력 */
 .favAdd button{height:44px;border:0;border-radius:12px;padding:0 14px;background:#F2683A;color:#fff;font-weight:700;font-size:15px}
 .favDict{margin:8px 16px 2px;background:var(--card);border-radius:16px;padding:14px 16px}
 .favDict .fdT{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -380,7 +381,7 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
     <div class="top"><b>자주 쓰는 항목</b><span id="favC" style="font-size:13px;color:var(--mut2);padding-right:10px"></span></div>
     <div class="hint" style="padding:0 18px 4px">일하면서 쓰는 <b style="color:#F2683A">전문용어</b>나 단골 가게 이름처럼 잘 안 쓰는 단어를 넣어 두세요. 말할 때 AI를 기다리지 않고 <b style="color:#F2683A">바로 분류</b>돼요.</div>
     <div class="favDict" id="favDict"></div>
-    <div class="favAdd"><input id="favIn" placeholder="예) 단골횟집" autocomplete="off"><select id="favCat"></select><button id="favOk">추가</button></div>
+    <div class="favAdd"><span class="favInW"><input id="favIn" placeholder="예) 단골횟집" autocomplete="off"><button id="favMic" type="button" aria-label="말로 넣기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span><select id="favCat"></select><button id="favOk">추가</button></div>
     <div class="favEd" id="favEd"><span id="favEdT"></span><button id="favEdX">취소</button></div>
     <div class="favCats" id="favCats"></div>
     <div class="list" id="favList"></div>
@@ -1481,6 +1482,24 @@ $('favOk').onclick = () => { const w = $('favIn').value.trim(); if (w.length < 2
 function favReset(){ FEDIT = null; $('favIn').value = ''; delete $('favCat').dataset.man; $('favCat').value = '기타'; $('favOk').textContent = '추가'; $('favEd').classList.remove('on'); }
 $('favEdX').onclick = () => { favReset(); paintFav(); };
 $('favIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('favOk').click(); });
+// 추가할 단어를 말로 넣기 (2026-12-15): 마이크를 누르고 한 번 말하면 칸에 들어가고, 대항목은 알아서 골라요. '추가'는 직접 눌러요
+let FAVV = false, favPh = ''; const favT = x => window.enTr ? enTr(x) : x;
+function favVoiceOff(){ FAVV = false; $('favMic').classList.remove('on'); $('favIn').classList.remove('vOn'); if (favPh) $('favIn').placeholder = favPh; }
+const favClean = t => (t || '').replace(/[.。,，!?？！]+$/g, '').replace(/\s+/g, ' ').trim();
+$('favMic').onclick = () => {
+  if (FAVV){ if (window.Android && Android.cancel) Android.cancel(); favVoiceOff(); return; }
+  if (!(window.Android && Android.ask)){ toast('이 기기에서는 말로 넣기를 쓸 수 없어요'); $('favIn').focus(); return; }
+  $('favIn').blur(); FAVV = true; favPh = $('favIn').placeholder; $('favIn').placeholder = favT('말씀하세요 🎤');
+  $('favMic').classList.add('on'); $('favIn').classList.add('vOn'); buzz();
+  if (Android.hush) Android.hush(); Android.ask('', SPK());
+};
+{ const oV = window.onVoice, oP = window.onVoicePartial, oS = window.onVoiceState;
+  window.onVoice = t => { if (!FAVV) return oV(t); favVoiceOff(); const w = favClean(t); if (!w) return;
+    $('favIn').value = w; $('favIn').dispatchEvent(new Event('input')); toast(favT('맞으면 추가를 눌러 주세요')); };
+  window.onVoicePartial = t => { if (!FAVV) return oP && oP(t); const w = favClean(t); if (w) $('favIn').value = w; };
+  window.onVoiceState = st => { if (!FAVV) return oS && oS(st); if (st === 'off') setTimeout(() => { if (FAVV) favVoiceOff(); }, 400); };
+}
+
 $('favList').addEventListener('click', e => { const fo = e.target.closest('button[data-fo]'); if (fo){ const k = fo.dataset.fo; FOPEN.has(k) ? FOPEN.delete(k) : FOPEN.add(k); paintFav(); return; } const b = e.target.closest('button[data-w]'); if (b){ if (FEDIT === b.dataset.w) favReset(); delete LEARN[b.dataset.w]; save('ss.learn', LEARN); paintFav(); return; }
   const ch = e.target.closest('[data-e]'); if (!ch) return; const w = ch.dataset.e; FEDIT = w; $('favIn').value = w; $('favCat').value = LEARN[w] || '기타'; $('favCat').dataset.man = 1; $('favOk').textContent = '수정'; $('favEdT').textContent = '"' + w + '" 고치는 중 · 바꾸고 수정을 누르세요'; $('favEd').classList.add('on'); paintFav(); $('favIn').focus(); window.scrollTo && $('sFav').scrollTo && $('sFav').scrollTo({ top: 0, behavior: 'smooth' }); });
 $('favCats').addEventListener('click', e => {
@@ -1823,6 +1842,7 @@ EN_EX['🇯🇵 일본 (¥)'] = '🇯🇵 Japan (¥)'; EN_EX['금액 (엔)'] = '
 EN_EX['🌐 영어권'] = '🌐 English'; EN_EX['🇰🇷 한국'] = '🇰🇷 Korea'; EN_EX['🇯🇵 일본'] = '🇯🇵 Japan'; EN_EX['어느 국가에 사세요?'] = 'Which country do you live in?'; EN_EX['미국'] = 'USA'; EN_EX['영국'] = 'UK'; EN_EX['캐나다'] = 'Canada'; EN_EX['호주'] = 'Australia'; EN_EX['뉴질랜드'] = 'New Zealand'; EN_EX['싱가포르'] = 'Singapore'; EN_EX['홍콩'] = 'Hong Kong'; EN_EX['아일랜드'] = 'Ireland'; EN_EX['국가 선택'] = 'Country'; EN_EX['언어 선택'] = 'Language'; EN_EX['준비 중'] = 'Soon'; JA_EX['🌐 영어권'] = '🌐 英語圏'; JA_EX['🇰🇷 한국'] = '🇰🇷 韓国'; JA_EX['🇯🇵 일본'] = '🇯🇵 日本'; JA_EX['어느 국가에 사세요?'] = 'どの国にお住まいですか？'; JA_EX['미국'] = '米国'; JA_EX['영국'] = '英国'; JA_EX['캐나다'] = 'カナダ'; JA_EX['호주'] = '豪州'; JA_EX['뉴질랜드'] = 'NZ'; JA_EX['싱가포르'] = 'シンガポール'; JA_EX['홍콩'] = '香港'; JA_EX['아일랜드'] = 'アイルランド'; JA_EX['국가 선택'] = '国の選択'; JA_EX['언어 선택'] = '言語の選択'; JA_EX['준비 중'] = '準備中';
 EN_EX['일정'] = 'Plans'; JA_EX['일정'] = '予定'; EN_EX['기념일'] = 'Anniversaries'; JA_EX['기념일'] = '記念日'; EN_EX['내 약속'] = 'My plans'; JA_EX['내 약속'] = 'マイ予定'; EN_EX['＋ 기념일 추가'] = '＋ Add anniversary'; JA_EX['＋ 기념일 추가'] = '＋ 記念日を追加'; EN_EX['＋ 약속 추가'] = '＋ Add plan'; JA_EX['＋ 약속 추가'] = '＋ 予定を追加'; EN_EX['비어 있음'] = 'Empty'; JA_EX['비어 있음'] = '空'; EN_EX['임시보관함'] = EN_EX['임시보관함'] || 'Drafts'; JA_EX['임시보관함'] = JA_EX['임시보관함'] || '下書き'; EN_EX['생일·결혼기념일·제사를 넣어 두면 해마다 알려 드려요'] = 'Add birthdays and anniversaries — we\'ll remind you every year'; JA_EX['생일·결혼기념일·제사를 넣어 두면 해마다 알려 드려요'] = '誕生日・記念日を入れておけば毎年お知らせします'; EN_EX['홈 달력에서 날짜를 누르고 약속을 넣어 보세요'] = 'Tap a date on the Home calendar to add a plan'; JA_EX['홈 달력에서 날짜를 누르고 약속을 넣어 보세요'] = 'ホームのカレンダーで日付をタップして予定を追加'; EN_RX.unshift([/^(\d+)개$/, '$1'], [/^(\d+)건$/, '$1']); JA_RX.unshift([/^(\d+)개$/, '$1件'], [/^(\d+)건$/, '$1件']);   // 2026-12-15 일정 탭·임시보관함 폴더
 EN_EX['꺼짐 · 폰 사전으로만 분류'] = 'Off · on-device dictionary only'; JA_EX['꺼짐 · 폰 사전으로만 분류'] = 'オフ · 端末の辞書のみ'; EN_EX['인터넷 연결 안 됨 · 폰 사전으로 분류'] = 'Offline · using on-device dictionary'; JA_EX['인터넷 연결 안 됨 · 폰 사전으로 분류'] = 'オフライン · 端末の辞書で分類'; EN_EX['끄면 폰 안의 단어 사전으로만 분류해요. 인터넷 없이도 돼요.'] = 'When off, items are sorted with the built-in dictionary only — works without internet.'; JA_EX['끄면 폰 안의 단어 사전으로만 분류해요. 인터넷 없이도 돼요.'] = 'オフにすると端末内の辞書だけで分類します。ネットなしでも使えます。'; EN_EX['AI 분류를 켰어요'] = 'AI sorting on'; JA_EX['AI 분류를 켰어요'] = 'AI分類をオンにしました'; EN_EX['AI 분류를 껐어요 · 폰 사전으로 분류해요'] = 'AI sorting off · using built-in dictionary'; JA_EX['AI 분류를 껐어요 · 폰 사전으로 분류해요'] = 'AI分類をオフにしました · 端末の辞書で分類します';
+EN_EX['말씀하세요 🎤'] = 'Speak now 🎤'; JA_EX['말씀하세요 🎤'] = 'どうぞ話してください 🎤'; EN_EX['맞으면 추가를 눌러 주세요'] = 'If it\'s right, tap Add'; JA_EX['맞으면 추가를 눌러 주세요'] = '合っていれば追加を押してください'; EN_EX['이 기기에서는 말로 넣기를 쓸 수 없어요'] = 'Voice input isn\'t available on this device'; JA_EX['이 기기에서는 말로 넣기를 쓸 수 없어요'] = 'この端末では音声入力を使えません'; EN_EX['말로 넣기'] = 'Say it'; JA_EX['말로 넣기'] = '音声で入力';
 EN_EX['📖 주요 단어 5,000개+ 내장'] = '📖 5,000+ words built in'; JA_EX['📖 주요 단어 5,000개+ 내장'] = '📖 主要単語5,000語以上内蔵';
 EN_EX['켜짐'] = EN_EX['켜짐'] || 'On'; JA_EX['켜짐'] = JA_EX['켜짐'] || 'オン'; EN_EX['꺼짐'] = EN_EX['꺼짐'] || 'Off'; JA_EX['꺼짐'] = JA_EX['꺼짐'] || 'オフ';
 EN_EX['일정 공유'] = 'Share'; JA_EX['일정 공유'] = '予定共有';
