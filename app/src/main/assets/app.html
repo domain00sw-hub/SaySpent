@@ -1032,9 +1032,12 @@ $('anSave').onclick = () => { const n = ($('anName').value || '').trim(); if (!n
   const i = ANNIV.findIndex(x => x.id === a.id); if (i >= 0) ANNIV[i] = a; else ANNIV.push(a);
   anSave(); anSync(a); paintAnniv(); $('anFormV').style.display = 'none'; $('anListV').style.display = ''; try { paintCal(); } catch (e) {} toast('기념일을 넣었어요'); };
 // ── 일정 공유 (2026-12-15): 그룹 만들기 · 초대 코드 · 코드로 참여 · 약속/기념일 같이 보기 (서버: moneybook-ai, KV SHARE)
-let GRP = load('ss.grps', []), PLOCK = false;   // 2026-12-15 쉽게: 그룹에 들어가면 내 약속·기념일은 모두 같이 보기, 🔒 나만 보기로 넣은 것만 빼기
+let GRP = load('ss.grps', []), PLOCK = false; setTimeout(() => { try { GRP.forEach(G => gFixColors(G.g)); } catch (e) {} }, 0);   // 2026-12-15 쉽게: 그룹에 들어가면 내 약속·기념일은 모두 같이 보기, 🔒 나만 보기로 넣은 것만 빼기
 const GT = { family: ['👨‍👩‍👧', '가족', 5], couple: ['💑', '커플', 2], room: ['🏠', '셰어하우스 · 룸메이트', 5], club: ['👥', '모임 · 동호회', 20] };
 const gT = k => { try { return trS(k); } catch (e) { return k; } };
+const GSAFE = ['#3B82F6', '#10B981', '#A855F7', '#EAB308', '#EC4899', '#14B8A6', '#6366F1', '#84CC16', '#06B6D4', '#8B5CF6', '#22C55E', '#0EA5E9', '#D946EF', '#65A30D', '#B45309', '#475569'];
+function gFixColors(g){ if (!g || !g.members) return g; const bad = /^#(F2683A|F97316|EF4444|F43F5E)$/i, used = g.members.map(m => m.color);   // 예전 그룹의 주황·빨강 멤버 색은 다른 색으로
+  g.members.forEach(m => { if (bad.test(m.color)){ const c = GSAFE.find(x => !used.includes(x)) || GSAFE[0]; used.push(c); m.color = c; } }); return g; }
 const gSaveL = () => save('ss.grps', GRP.map(G => { const o = Object.assign({}, G); delete o.busy; return o; }));
 GRP.forEach(G => { delete G.busy; });
 const gAuth = G => ({ gid: G.g.id, mid: G.g.me, tok: G.tok });
@@ -1053,7 +1056,7 @@ function gShareAll(G){   // 그룹을 만들거나 들어가면, 지금까지 �
 function gPush(gid, ev){ const G = gFind(gid); if (!G) return; (G.q = G.q || []).push(ev); gSaveL(); gFlush(G); }
 async function gFlush(G){ if (!G.q || !G.q.length || (G.busy && Date.now() - G.busy < 20000)) return; G.busy = Date.now(); const L = G.q.slice(0, 50);
   const j = await gCall({ kind: 'g.put', ...gAuth(G), ev: L }); G.busy = 0;
-  if (j.ok){ G.q = G.q.slice(L.length); G.g = j.g; gSaveL(); gPaintAll(); if (G.q.length) gFlush(G); } else if (j.error === 'gone') gGone(G); }
+  if (j.ok){ G.q = G.q.slice(L.length); G.g = gFixColors(j.g); gSaveL(); gPaintAll(); if (G.q.length) gFlush(G); } else if (j.error === 'gone') gGone(G); }
 function gGone(G){ GRP = GRP.filter(x => x !== G); gSaveL(); toast(gT('공유 그룹에서 나가졌어요') + ' · ' + G.g.name); gPaintAll(); }
 
 // ── 지출 같이 보기 (2026-12-15): 그룹마다 방법 — all(내 지출 전부, 가족·커플 기본) · pick(같이 쓴 돈만, 셰어하우스·모임 기본) · none
@@ -1098,7 +1101,7 @@ async function gSync(force){ if (!GRP.length) return; if (!force && Date.now() -
   let ch = false, okN = 0;
   for (const G of [...GRP]){ if (!G.full){ G.full = 1; gShareAll(G); } gSpendSync(G); if (G.q && G.q.length) await gFlush(G);
     const j = await gCall({ kind: 'g.get', ...gAuth(G) });
-    if (j.ok){ okN++; G.at = Date.now(); if (!G.g || j.g.v !== G.g.v || j.g.code !== G.g.code || j.g.members.length !== G.g.members.length){ G.g = j.g; ch = true; } } else if (j.error === 'gone'){ gGone(G); } }
+    if (j.ok){ okN++; G.at = Date.now(); if (!G.g || j.g.v !== G.g.v || j.g.code !== G.g.code || j.g.members.length !== G.g.members.length){ G.g = gFixColors(j.g); ch = true; } } else if (j.error === 'gone'){ gGone(G); } }
   gSaveL(); if (ch) gPaintAll(); else { try { gPaintFolder(); } catch (e) {} } return okN; }
 function gPaintAll(){ try { paintPlanTab(); } catch (e) {} try { paintCal(); } catch (e) {} try { if ($('gSheet').classList.contains('on') && GV.m === 'det') gRender(); } catch (e) {} }
 // 다른 사람이 올린 약속·기념일 (그 날짜)
@@ -1178,20 +1181,20 @@ $('gSheet').addEventListener('click', async e => { const t = e.target;
   const tp = t.closest('.gTp button'); if (tp){ const nm = $('gNm'), old = gDefNm(GV.type); GV.type = tp.dataset.t; $('gCard').querySelectorAll('.gTp button').forEach(b => b.classList.toggle('on', b === tp)); if (nm && (!nm.value || nm.value === old)) nm.value = gDefNm(GV.type); return; }
   if (t.closest('#gMake')){ const name = $('gNm').value.trim(), me = $('gMe').value.trim(); if (!name){ $('gNm').focus(); return; } if (!me){ $('gMe').focus(); return; }
     t.disabled = true; const j = await gCall({ kind: 'g.create', type: GV.type, name, me }); t.disabled = false; if (!j.ok){ gErr(j); return; }
-    save('ss.gme', me); GRP.push({ tok: j.tok, g: j.g, q: [], full: 1 }); gSaveL(); gShareAll(GRP[GRP.length - 1]); gOpen('det', { gid: j.g.id }); gPaintAll(); toast(gT('그룹을 만들었어요')); return; }
+    save('ss.gme', me); GRP.push({ tok: j.tok, g: gFixColors(j.g), q: [], full: 1 }); gSaveL(); gShareAll(GRP[GRP.length - 1]); gOpen('det', { gid: j.g.id }); gPaintAll(); toast(gT('그룹을 만들었어요')); return; }
   if (t.closest('#gPk')){ gPeek(); return; }
   if (t.closest('#gGo')){ const me = $('gMe').value.trim(); if (!me){ $('gMe').focus(); return; } if (GRP.some(G => G.g.name === GV.peek.name && G.g.id && GV.peek.gid === G.g.id)) return;
     t.disabled = true; const j = await gCall({ kind: 'g.join', code: GV.code, me }); t.disabled = false; if (!j.ok){ gErr(j); return; }
-    save('ss.gme', me); GRP.push({ tok: j.tok, g: j.g, q: [], full: 1 }); gSaveL(); gShareAll(GRP[GRP.length - 1]); gOpen('det', { gid: j.g.id }); gPaintAll(); setTimeout(() => gSync(true), 1500); toast(gT('그룹에 참여했어요')); return; }
+    save('ss.gme', me); GRP.push({ tok: j.tok, g: gFixColors(j.g), q: [], full: 1 }); gSaveL(); gShareAll(GRP[GRP.length - 1]); gOpen('det', { gid: j.g.id }); gPaintAll(); setTimeout(() => gSync(true), 1500); toast(gT('그룹에 참여했어요')); return; }
   const G = gFind(GV.gid); if (!G) return; const g = G.g;
   const so = t.closest('.gOpt'); if (so){ G.sm = so.dataset.sm; delete G.spend; gSaveL(); gRender(); gSync(true); return; }
   if (t.closest('#gRef')){ t.disabled = true; const n = await gSync(true); t.disabled = false; gRender(); toast(n ? gT('새로 맞췄어요') : gT('인터넷 연결을 확인해 주세요')); return; }
   if (t.closest('#gSend')){ const M = gMsgr(), u = AI_URL + '/j/' + g.code, txt = (GINV[LNG] || GINV.en)(g.name, gCodeFmt(g.code), u);
     if (window.Android && Android.shareText) Android.shareText(txt, M[1]); else { try { navigator.clipboard.writeText(txt); } catch (x) {} toast(gT('초대 글을 복사했어요')); } return; }
   if (t.closest('#gCopy')){ try { if (window.Android && Android.copy) Android.copy(g.code); else navigator.clipboard.writeText(g.code); } catch (x) {} toast(gT('코드를 복사했어요')); return; }
-  if (t.closest('#gNewCode')){ const j = await gCall({ kind: 'g.code', ...gAuth(G) }); if (!j.ok){ gErr(j); return; } G.g = j.g; gSaveL(); gRender(); return; }
+  if (t.closest('#gNewCode')){ const j = await gCall({ kind: 'g.code', ...gAuth(G) }); if (!j.ok){ gErr(j); return; } G.g = gFixColors(j.g); gSaveL(); gRender(); return; }
   const kb = t.closest('.gKick'); if (kb){ const m = g.members.find(x => x.id === kb.dataset.w); if (!m || !confirm(m.name + ' — ' + gT('그룹에서 내보낼까요?'))) return;
-    const j = await gCall({ kind: 'g.kick', ...gAuth(G), who: m.id }); if (!j.ok){ gErr(j); return; } G.g = j.g; gSaveL(); gRender(); gPaintAll(); return; }
+    const j = await gCall({ kind: 'g.kick', ...gAuth(G), who: m.id }); if (!j.ok){ gErr(j); return; } G.g = gFixColors(j.g); gSaveL(); gRender(); gPaintAll(); return; }
   if (t.closest('#gLeave')){ if (!confirm(g.name + ' — ' + gT('그룹에서 나갈까요?') + '\n' + gT('내가 올린 약속·기념일도 그룹에서 빠져요'))) return;
     const j = await gCall({ kind: 'g.leave', ...gAuth(G) }); if (!j.ok && j.error !== 'gone'){ gErr(j); return; }
     GRP = GRP.filter(x => x !== G); gSaveL();

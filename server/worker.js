@@ -34,7 +34,7 @@ const pick = (s, a, b) => { try { return JSON.parse(s.slice(s.indexOf(a), s.last
 // ── 일정 공유 (2026-12-15) ─────────────────────────────
 // KV SHARE: 'g:<gid>' = 그룹 전체(멤버·약속·기념일), 'c:<CODE>' = 초대 코드 → gid (48시간)
 const GMAX = { family: 5, couple: 2, room: 5, club: 20 };
-const GCOLORS = ['#F2683A', '#3B82F6', '#10B981', '#A855F7', '#EAB308', '#EC4899', '#14B8A6', '#6366F1', '#F97316', '#84CC16', '#06B6D4', '#EF4444', '#8B5CF6', '#22C55E', '#F43F5E', '#0EA5E9', '#D946EF', '#65A30D', '#B45309', '#475569'];
+const GCOLORS = ['#3B82F6', '#10B981', '#A855F7', '#EAB308', '#EC4899', '#14B8A6', '#6366F1', '#84CC16', '#06B6D4', '#8B5CF6', '#22C55E', '#0EA5E9', '#D946EF', '#65A30D', '#B45309', '#475569', '#0891B2', '#7C3AED', '#CA8A04', '#DB2777'];   // 주황·빨강은 뺌 (고른 날짜·공휴일 색과 헷갈림)
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 헷갈리는 0·O·1·I 뺌
 const rnd = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return a; };
 const newCode = () => [...rnd(6)].map(x => CODE_CH[x % CODE_CH.length]).join('');
