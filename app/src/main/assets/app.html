@@ -1476,16 +1476,18 @@ function paintFav(){ paintDict(); const ws = Object.keys(LEARN).filter(w => w &&
   if (!ws.length){ $('favList').innerHTML = '<div class="favG" style="text-align:center;color:var(--mut2);font-size:14px;line-height:1.6">아직 넣은 단어가 없어요.<br>위 칸에 단어를 적으면 대항목을 알아서 골라 줘요.</div>'; return; }
   const G = {}; ws.forEach(w => (G[LEARN[w]] = G[LEARN[w]] || []).push(w));
   $('favList').innerHTML = '<div class="favH" style="padding:0 2px">내가 넣은 단어</div>' + CATS.filter(c => G[c[0]]).map(c => { const all = G[c[0]].sort(), many = all.length > FMAX, open = FOPEN.has(c[0]) || (FEDIT && all.includes(FEDIT)), vis = many && !open ? all.slice(0, FMAX) : all; return `<div class="favG"><h4>${c[0]} · ${all.length}</h4><div class="favW">${vis.map(w => `<span class="favC" data-e="${esc(w)}" style="background:${c[1]};color:${c[2]}${w === FEDIT ? ';outline:2px solid #F2683A' : ''}">${esc(w)}<button data-w="${esc(w)}" aria-label="${esc(w)} 빼기">✕</button></span>`).join('')}${many ? `<button class="favMore" data-fo="${c[0]}">${open ? '접기 ▲' : '+' + (all.length - FMAX) + '개 더 ▼'}</button>` : ''}</div></div>`; }).join(''); }
-$('favIn').addEventListener('input', () => { const t = $('favIn').value.trim(); if (t && !$('favCat').dataset.man) $('favCat').value = favAuto(t); if (!t) delete $('favCat').dataset.man; });
+$('favIn').addEventListener('input', () => { const t = $('favIn').value.trim(); if (t && !$('favCat').dataset.man) favSetCat(favAuto(t)); if (!t) delete $('favCat').dataset.man; });
 $('favCat').addEventListener('change', () => { $('favCat').dataset.man = 1; });
 $('favOk').onclick = () => { const w = $('favIn').value.trim(); if (w.length < 2){ toast('두 글자 이상 넣어 주세요'); $('favIn').focus(); return; } const c = $('favCat').value; const was = FEDIT; if (was && was !== w) delete LEARN[was]; LEARN[w] = c; save('ss.learn', LEARN); favReset(); paintFav(); toast(was ? '고쳤어요 · ' + w + ' → ' + c : w + ' → ' + c + ' 로 넣었어요'); };
 function favReset(){ FEDIT = null; $('favIn').value = ''; delete $('favCat').dataset.man; $('favCat').value = '기타'; $('favOk').textContent = '추가'; $('favEd').classList.remove('on'); }
 $('favEdX').onclick = () => { favReset(); paintFav(); };
 $('favIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('favOk').click(); });
 // 추가할 단어를 말로 넣기 (2026-12-15): 마이크를 누르고 한 번 말하면 칸에 들어가고, 대항목은 알아서 골라요. '추가'는 직접 눌러요
+function favSetCat(c){ const f = n => { const tr = LNG === 'en' ? EN_EX[n] : LNG === 'ja' ? JA_EX[n] : ''; return [...$('favCat').options].find(x => x.value === n || (tr && x.value === tr)); }; const o = f(c) || f('기타'); if (o) $('favCat').value = o.value; }
 let FAVV = false, favPh = ''; const favT = x => window.enTr ? enTr(x) : x;
 function favVoiceOff(){ FAVV = false; $('favMic').classList.remove('on'); $('favIn').classList.remove('vOn'); if (favPh) $('favIn').placeholder = favPh; }
-const favClean = t => (t || '').replace(/[.。,，!?？！]+$/g, '').replace(/\s+/g, ' ').trim();
+const favClean = t => (t || '').replace(/[.。,，!?？！]+$/g, '').replace(/\s+/g, ' ').trim().replace(/\s*(추가해\s*줘|추가|넣어\s*줘|넣어|저장해\s*줘|저장|please add|add it|add|追加して|追加)$/i, '').trim();
+function favSpokenCat(w){ for (const n of CATS.map(x => x[0]).sort((a, b) => b.length - a.length)){ const tr = LNG === 'en' ? EN_EX[n] : LNG === 'ja' ? JA_EX[n] : ''; for (const a of [n, n.replace(/·/g, ''), n.replace(/·/g, ' '), n.replace(/비$/, ''), tr, tr && String(tr).replace(/費$/, '')]){ if (a && w.length > a.length + 1 && (w.toLowerCase().endsWith(' ' + String(a).toLowerCase()) || (LNG === 'ja' && w.endsWith(a)))) return [w.slice(0, w.length - a.length).trim(), n]; } } return [w, '']; }
 $('favMic').onclick = () => {
   if (FAVV){ if (window.Android && Android.cancel) Android.cancel(); favVoiceOff(); return; }
   if (!(window.Android && Android.ask)){ toast('이 기기에서는 말로 넣기를 쓸 수 없어요'); $('favIn').focus(); return; }
@@ -1495,7 +1497,7 @@ $('favMic').onclick = () => {
 };
 { const oV = window.onVoice, oP = window.onVoicePartial, oS = window.onVoiceState;
   window.onVoice = t => { if (!FAVV) return oV(t); favVoiceOff(); const w = favClean(t); if (!w) return;
-    $('favIn').value = w; $('favIn').dispatchEvent(new Event('input')); toast(favT('맞으면 추가를 눌러 주세요')); };
+    const [w2, c2] = favSpokenCat(w); $('favIn').value = w2; if (c2){ favSetCat(c2); $('favCat').dataset.man = 1; } else { delete $('favCat').dataset.man; $('favIn').dispatchEvent(new Event('input')); } toast(favT('맞으면 추가를 눌러 주세요')); };
   window.onVoicePartial = t => { if (!FAVV) return oP && oP(t); const w = favClean(t); if (w) $('favIn').value = w; };
   window.onVoiceState = st => { if (!FAVV) return oS && oS(st); if (st === 'off') setTimeout(() => { if (FAVV) favVoiceOff(); }, 400); };
 }
