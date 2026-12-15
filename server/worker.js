@@ -24,7 +24,7 @@ async function ask(env, prompt, maxTokens){
     headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({ model: env.MODEL || 'claude-haiku-5-5', max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] })
   });
-  if (!r.ok) throw new Error('ai ' + r.status);
+  if (!r.ok) throw new Error('ai ' + r.status + ' ' + (await r.text()).slice(0, 200));
   const d = await r.json();
   return (d.content || []).map(c => c.text || '').join('');
 }
