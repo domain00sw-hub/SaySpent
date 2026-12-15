@@ -1965,13 +1965,13 @@ window.onFileSaved = ok => { if (ok === true) toast('엑셀 보고서를 저장�
 { const n = $('ctNote'), B = t => '<b>' + t + '</b>';   // 언어마다 따로 쓴 안내 (번역 조각 X)
   if (n && LNG === 'en') n.innerHTML = 'We matched this to your phone for now.<br>Living abroad?<br>Speak in your ' + B('native language') + ',<br>and pick ' + B('where you live now') + ' for the country.';
   if (n && LNG === 'ja') n.innerHTML = '今はスマホの設定に合わせています。<br>海外にお住まいですか？<br>言葉は' + B('話しやすい母国語') + '、<br>国は' + B('今住んでいる国') + 'を選んでください。'; }
-$('lgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.v === LNG) return; save('ss.lang', b.dataset.v); try { const nl = LC[b.dataset.v]; if (nl && !nl.includes(CTRY) && !(E && E.length)) save('ss.ctry', nl[0]); } catch (e) {} try { sessionStorage.setItem('ss.reSet', '1'); } catch (e) {} location.reload(); });
+$('lgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.v === LNG) return; save('ss.lang', b.dataset.v); try { const nl = LC[b.dataset.v]; if (nl && !nl.includes(CTRY) && !(E && E.length)) save('ss.ctry', nl[0]); } catch (e) {} try { localStorage.setItem('ss.reSet', String(Date.now())); } catch (e) {} location.reload(); });
 function setCtry(v){ if (!v || v === CTRY) return;
   const cu = c => c === 'KR' ? '₩' : (CUR[c] || [c])[0].trim();
   const CQ = XLANG[LNG] ? XLANG[LNG].cq(cu(CTRY), cu(v)) : LNG === 'ja' ? '通貨が ' + cu(CTRY) + ' → ' + cu(v) + ' に変わります。\nこれまでの記録は金額の見え方が変わることがあります。変更しますか？' : LNG === 'en' ? 'Currency changes from ' + cu(CTRY) + ' to ' + cu(v) + '.\nAmounts you already logged may look different. Change it?' : '돈 단위가 ' + cu(CTRY) + ' → ' + cu(v) + '로 바뀌어요.\n지금까지 적은 기록은 금액이 다르게 보일 수 있어요. 바꿀까요?';
   // 영어권끼리는 금액 단위(센트)가 같아서 기호만 바뀜
   if (E.length && !(US() && (CUR[v] || [])[1] && cu(CTRY) === cu(v)) && !confirm(CQ)) return;
-  save('ss.ctry', v); try { sessionStorage.setItem('ss.reSet', '1'); } catch (e) {} location.reload(); }
+  save('ss.ctry', v); try { localStorage.setItem('ss.reSet', String(Date.now())); } catch (e) {} location.reload(); }
 $('lcGrid').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) setCtry(b.dataset.v); });
 $('lcMore').addEventListener('click', () => { LCALL = !LCALL; lcPaint(); });
 $('thTop').addEventListener('click', e => { e.stopPropagation(); $('thW').classList.toggle('open'); });
@@ -2079,7 +2079,7 @@ function enUI(){
 }
 enUI();
 // 언어·나라를 바꾼 뒤 새로 불러와도 설정 화면에 그대로 (2026-12-14)
-try { if (sessionStorage.getItem('ss.reSet')){ sessionStorage.removeItem('ss.reSet'); setTimeout(() => { const g = document.querySelector('.gear'); if (g) g.click(); setTimeout(() => { const l = document.getElementById('lgSeg'); if (l) l.scrollIntoView({ block: 'center' }); }, 200); }, 60); } } catch (e) {}
+try { const rs = +localStorage.getItem('ss.reSet') || 0; localStorage.removeItem('ss.reSet'); if (rs && Date.now() - rs < 15000){ setTimeout(() => { const g = document.querySelector('.gear'); if (g) g.click(); else $('setSheet').classList.add('on'); setTimeout(() => { const l = document.getElementById('lgSeg'); if (l) l.scrollIntoView({ block: 'center' }); }, 200); }, 60); } } catch (e) {}
 })();
 </script>
 
