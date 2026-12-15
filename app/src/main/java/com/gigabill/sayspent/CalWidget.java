@@ -97,7 +97,7 @@ public class CalWidget extends AppWidgetProvider {
         try { o = new JSONObject(sp(c).getString("data", "{}")); } catch (Exception ignored) {}
         String lg = Locale.getDefault().getLanguage();
         boolean ja = lg.equals("ja"), en = !lg.equals("ko") && !ja;
-        if (o.has("l")) { String l = o.optString("l"); ja = "ja".equals(l); en = "en".equals(l); }
+        if (o.has("l")) { String l = o.optString("l"); ja = "ja".equals(l); en = !"ko".equals(l) && !ja; }   // 새 언어(중국어·유럽어)는 영어로
         String ct = o.optString("c"); boolean jp = "JP".equals(ct), us = !ct.isEmpty() && !"KR".equals(ct) && !jp;
         JSONObject D = obj(o, "d"), M = obj(o, "m"), H = obj(o, "h"), CH = obj(o, "ch"), LU = obj(o, "lu"), P = obj(o, "p");
         int hDp = 0; try { hDp = m.getAppWidgetOptions(wid).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0); } catch (Exception ignored) {}
