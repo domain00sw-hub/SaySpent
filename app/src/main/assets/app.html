@@ -171,7 +171,7 @@ button{font-family:inherit;cursor:pointer}
 .favAdd{display:flex;gap:6px;padding:10px 16px 4px}
 .favAdd input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--card);color:var(--fg)}
 .favAdd select{height:44px;border:1px solid var(--line);border-radius:12px;padding:0 6px;font-size:14px;background:var(--card);color:var(--fg);max-width:118px}
-.favInW{flex:1;min-width:0;position:relative;display:flex} .favInW input{padding-right:44px!important} .favAdd .favInW button#favMic{position:absolute;right:3px;top:3px;width:38px;height:38px;padding:0;border-radius:10px;background:transparent;color:#F2683A;display:flex;align-items:center;justify-content:center} .favAdd .favInW button#favMic.on{background:#F2683A;color:#fff;animation:favPulse 1s ease-in-out infinite} .favInW input.vOn{border-color:#F2683A!important;box-shadow:0 0 0 2px rgba(242,104,58,.18)} @keyframes favPulse{50%{opacity:.55}}   /* 2026-12-15 추가할 단어 음성 입력 */
+.favInW{flex:1;min-width:0;position:relative;display:flex}  .favAdd select{max-width:96px!important}.favAdd #favOk{padding:0 12px!important}.favAdd{gap:5px!important}.favAdd button#favMic{flex:none;width:42px;height:44px;padding:0;border-radius:50%;background:rgba(242,104,58,.12);color:#F2683A;display:flex;align-items:center;justify-content:center} .favAdd button#favMic.on{background:#F2683A;color:#fff;animation:favPulse 1s ease-in-out infinite} .favInW input.vOn{border-color:#F2683A!important;box-shadow:0 0 0 2px rgba(242,104,58,.18)} @keyframes favPulse{50%{opacity:.55}}   /* 2026-12-15 추가할 단어 음성 입력 */
 .favAdd button{height:44px;border:0;border-radius:12px;padding:0 14px;background:#F2683A;color:#fff;font-weight:700;font-size:15px}
 .favDict{margin:8px 16px 2px;background:var(--card);border-radius:16px;padding:14px 16px}
 .favDict .fdT{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -381,7 +381,7 @@ html[data-theme=dark] .evc{background:#1E2A4A;color:#C7D5FF}html[data-theme=dark
     <div class="top"><b>자주 쓰는 항목</b><span id="favC" style="font-size:13px;color:var(--mut2);padding-right:10px"></span></div>
     <div class="hint" style="padding:0 18px 4px">일하면서 쓰는 <b style="color:#F2683A">전문용어</b>나 단골 가게 이름처럼 잘 안 쓰는 단어를 넣어 두세요. 말할 때 AI를 기다리지 않고 <b style="color:#F2683A">바로 분류</b>돼요.</div>
     <div class="favDict" id="favDict"></div>
-    <div class="favAdd"><span class="favInW"><input id="favIn" placeholder="예) 단골횟집" autocomplete="off"><button id="favMic" type="button" aria-label="말로 넣기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span><select id="favCat"></select><button id="favOk">추가</button></div>
+    <div class="favAdd"><button id="favMic" type="button" aria-label="말로 넣기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span class="favInW"><input id="favIn" placeholder="예) 단골횟집" autocomplete="off"></span><select id="favCat"></select><button id="favOk">추가</button></div>
     <div class="favEd" id="favEd"><span id="favEdT"></span><button id="favEdX">취소</button></div>
     <div class="favCats" id="favCats"></div>
     <div class="list" id="favList"></div>
