@@ -1,0 +1,399 @@
+0	Resto
+1	Café
+2	Alcool
+3	Supérette
+4	Transport
+5	Voiture
+6	Shopping
+7	Maison
+8	Logement
+9	Mobile
+10	Santé
+11	Sport
+12	Beauté
+13	Études
+14	Enfants
+15	Animaux
+16	Loisirs
+17	Voyage
+18	Cadeaux
+19	Assos
+20	Impôts
+21	Banque
+22	Dons
+23	Répar.
+24	Poste
+25	Travail
+26	Autre
+27	Restaurants
+28	Café & snacks
+29	Alcool & tabac
+30	Courses
+31	Maison & ménage
+32	Logement & charges
+33	Mobile & abonnements
+34	Santé
+35	Animaux
+36	Loisirs & culture
+37	Voyages
+38	Cadeaux & événements
+39	Associations & cotisations
+40	Assurances & impôts
+41	Banque & frais
+42	Réparations
+43	Poste & colis
+44	Agenda du jour
+45	Calendrier connecté
+46	Noter
+47	✓ Noté
+48	Rendez-vous (ex. : repas d'équipe)
+49	Les rendez-vous vont aussi dans votre calendrier · ensuite touchez
+50	Ensuite touchez
+51	pour dire ce que vous avez dépensé ce jour-là
+52	Rendez-vous ajouté · visible aussi dans le calendrier
+53	Rendez-vous ajouté
+54	Supprimer le rendez-vous
+55	Toute la journée
+56	🎂 Anniversaires
+57	＋ Ajouter un anniversaire
+58	À venir
+59	Ajouter un anniversaire
+60	Modifier l'anniversaire
+61	Nom
+62	Solaire
+63	Lunaire
+64	🔔 Rappel · chaque année
+65	Le jour même à 9 h
+66	3 jours avant
+67	1 semaine avant
+68	Anniversaires
+69	Anniversaire enregistré
+70	chaque année
+71	📅 Calendrier pour rendez-vous et anniversaires
+72	Widget d'écran d'accueil
+73	Ajouter le widget calendrier à l'écran d'accueil
+74	Voyez le mois et vos dépenses de chaque jour directement sur l'écran d'accueil. Touchez une date pour l'ouvrir, ou 🎙 pour parler tout de suite.
+75	Rappel
+76	Aucun
+77	10 min avant
+78	30 min avant
+79	1 h avant
+80	10 min
+81	30 min
+82	1 h
+83	3 h
+84	3 h avant
+85	1 jour avant
+86	La veille à 21 h
+87	Les rendez-vous vont dans votre calendrier, qui envoie les rappels · ensuite touchez
+88	Connectez un calendrier pour recevoir des rappels · ensuite touchez
+89	Calendrier
+90	Afficher les dépenses dans le calendrier
+91	Ajoute le total de chaque jour à votre calendrier. Visible aussi dans Google Agenda.
+92	Afficher mes rendez-vous avec les dépenses
+93	Affiche les rendez-vous du jour au-dessus de vos dépenses. Ils restent sur votre téléphone.
+94	Calendrier
+95	Carnet vocal (ce téléphone seulement)
+96	Toute la journée
+97	Autorisez l'accès au calendrier pour l'utiliser
+98	Dépenses retirées du calendrier
+99	Dépenses ajoutées au calendrier
+100	Déplacé vers ce calendrier
+101	S'affiche dans Google Agenda / Samsung Calendrier de ce téléphone sous
+102	. Pour le voir sur un ordinateur, choisissez plus haut un
+103	calendrier du compte Google
+104	.
+105	Enregistré dans votre compte Google, donc visible sur
+106	ordinateurs et autres téléphones
+107	aussi. Désactiver retire seulement ce que l'appli a ajouté.
+108	Parler
+109	Ticket
+110	Continuer à parler
+111	Ajouter au clavier
+112	Note du jour
+113	Calendrier
+114	Calcul des courses
+115	Historique
+116	Brouillons
+117	Favoris
+118	Favoris
+119	Dépensé ce mois-ci
+120	Aucune dépense pour l'instant
+121	Réglages
+122	Fermer
+123	Mois précédent
+124	Mois suivant
+125	Thème
+126	Clair
+127	Sombre
+128	Automatique
+129	Langue (voix et écran)
+130	Pays (devise et magasins)
+131	한국어
+132	🇰🇷 Corée (₩)
+133	🇺🇸 États-Unis ($)
+134	Tri vocal par IA
+135	Lecture des tickets par IA
+136	Activé
+137	Sauvegarde
+138	Copier la sauvegarde
+139	Restaurer la sauvegarde
+140	Rapport Excel
+141	Enregistrer le rapport Excel
+142	Données
+143	Réinitialiser
+144	Annuler l'action
+145	Enregistrement
+146	⌨ Corriger le texte
+147	Vos paroles s'affichent ici
+148	Annuler
+149	Pause
+150	Reprendre
+151	Enregistrer
+152	Recommencer
+153	Brouillon
+154	Changer le signal de fin
+155	Bientôt
+156	Préparation… un instant
+157	Allez-y
+158	Parlez maintenant 🎤
+159	J'écoute
+160	Dites ce que vous avez acheté et combien
+161	Vous pouvez en dire plusieurs à la fois
+162	Vérifiez les articles et les montants, puis enregistrez
+163	C'est prêt !
+164	Touchez Enregistrer
+165	Voici ce que j'ai compris
+166	Voici ce que j'ai compris · enregistrez si c'est bon
+167	Ajouter un article
+168	＋ Ajouter une ligne
+169	Montant
+170	Montant ($)
+171	Montant (€)
+172	Date
+173	Note
+174	Supprimer
+175	Ajouter
+176	Modifier
+177	OK
+178	Modifier
+179	Confirmer
+180	Tout confirmer
+181	Organiser
+182	Exemples
+183	Voir des exemples ▼
+184	Ne plus afficher
+185	Fermer ▲
+186	Moins ▲
+187	Par catégorie ▼
+188	L'IA vocale classe chaque article
+189	Le calcul des courses n'est pas enregistré comme dépense
+190	Montant ?
+191	Tri par IA…
+192	Note (ex. : moitié-moitié avec un ami)
+193	Article · quantité (ex. : 2 bouteilles)
+194	Dites le montant…
+195	Article terminé
+196	Dans le panier
+197	Ajouter à la voix
+198	Mettre au panier
+199	Vider
+200	Enregistrer comme dépense
+201	Total
+202	Où est passé l'argent ?
+203	Catégorie
+204	Par catégorie
+205	Par mois
+206	Dépenses
+207	Analyse des dépenses
+208	Moyenne par jour
+209	Mois dernier
+210	Dernier
+211	de plus
+212	de moins
+213	Pas encore de dépenses à comparer
+214	Mes mots
+215	Mes catégories
+216	+ Nouvelle catégorie
+217	Créer
+218	classés tout de suite
+219	jargon
+220	du travail
+221	Aujourd'hui
+222	Hier
+223	Cette semaine
+224	Cette année
+225	Ce mois-ci
+226	Rien ici.
+227	Confirmé · ajouté au calendrier
+228	Enregistré
+229	Supprimé
+230	Supprimé · redites-le
+231	Enregistrement annulé
+232	On recommence
+233	Rien à ajouter
+234	Aucun article trouvé
+235	Je n'ai pas bien compris. Pouvez-vous répéter ?
+236	Pas de connexion Internet
+237	Lecture du ticket…
+238	Rapport Excel enregistré
+239	Saisissez les montants en rouge ou retirez-les avec ✕
+240	Mis dans les brouillons · à confirmer plus tard
+241	Signal de fin désactivé
+242	Petit son + vibration
+243	Vibration
+244	Petit son
+245	Le français est activé
+246	Coréen + États-Unis ($)
+247	Réglé d'abord selon votre téléphone. Langue et pays se choisissent séparément, par ex.
+248	est possible aussi.
+249	Si Réglages du téléphone → Google → Sauvegarde est activé, vos données sont
+250	sauvegardées automatiquement
+251	sur votre compte Google (environ une fois par jour, en charge et en Wi-Fi). Sur un nouveau téléphone avec le même compte Google, elles reviennent. Aucune connexion requise.
+252	Pour sauvegarder vous-même, touchez
+253	et collez-la dans une appli de notes. Plus tard, copiez ce texte et touchez
+254	pour tout récupérer.
+255	Enregistre un fichier Excel (.xlsx) avec analyse, dépenses, par catégorie, par mois et notes du jour. Choisissez où l'enregistrer (ex. : Téléchargements).
+256	La réinitialisation efface toutes les dépenses, le calcul des courses, les brouillons, les notes et les mots appris. Les données juste avant sont conservées, vous pouvez les récupérer avec
+257	.
+258	Dans Thème,
+259	suit le mode sombre du téléphone.
+260	Dictionnaire intégré
+261	mots intégrés
+262	Comment s'est passée votre journée ?\nDépenses, humeur, événements… en quelques mots
+263	Comment s'est passée votre journée ?
+264	et dites par ex. « lait 1,20 euro, œufs 2,50 », ou prenez un
+265	en photo pour ajouter articles et prix d'un coup. Seul le total est compté tant que ce n'est pas enregistré comme dépense.
+266	Votre panier est vide.
+267	Dites chaque article en le mettant dans le panier.
+268	Ce que vous dites ou photographiez dehors arrive ici. Vérifiez à la maison puis
+269	pour l'ajouter au calendrier.
+270	Parlez ou photographiez un ticket, puis touchez
+271	et ça arrive ici.
+272	ou le nom de vos magasins habituels. Quand vous parlez, ils sont
+273	sans attendre l'IA.
+274	Pas encore de mots.
+275	Tapez un mot ci-dessus, la catégorie est choisie pour vous.
+276	ex. : ma pizzeria habituelle
+277	Nouvelle catégorie (ex. : pêche)
+278	Supprimer cette dépense ?
+279	Supprimer ce brouillon ?
+280	Effacer ce que vous avez dit ?
+281	Tout effacer et recommencer ?
+282	Effacer ces cartes et recommencer ?
+283	Vider le calcul des courses ?
+284	Supprimer la dépense ?
+285	🇯🇵 Japon (¥)
+286	Montant (¥)
+287	日本語
+288	Ajouter un widget
+289	Accueil
+290	C'est prêt ! Touchez Enregistrer
+291	C'est prêt ! Touchez Mettre au panier
+292	🌐 Anglophones
+293	🇰🇷 Corée
+294	🇯🇵 Japon
+295	Dans quel pays vivez-vous ?
+296	États-Unis
+297	Royaume-Uni
+298	Canada
+299	Australie
+300	Nouvelle-Zélande
+301	Singapour
+302	Hong Kong
+303	Irlande
+304	Pays
+305	🌐 Je vis dans un autre pays
+306	▲ Fermer
+307	Corée
+308	Japon
+309	₩
+310	Langue
+311	Agenda
+312	Anniversaires
+313	Mes rendez-vous
+314	＋ Ajouter un rendez-vous
+315	Vide
+316	Ajoutez anniversaires et fêtes : on vous le rappelle chaque année
+317	Touchez une date sur le calendrier d'accueil pour ajouter un rendez-vous
+318	Désactivé · dictionnaire du téléphone seulement
+319	Hors ligne · dictionnaire du téléphone
+320	Désactivé, le tri utilise seulement le dictionnaire intégré, même sans Internet.
+321	Tri par IA activé
+322	Tri par IA désactivé · dictionnaire intégré
+323	Si c'est bon, touchez Ajouter
+324	La saisie vocale n'est pas disponible sur cet appareil
+325	À la voix
+326	📖 5 000+ mots intégrés
+327	Activé
+328	Désactivé
+329	Partager
+330	Partage
+331	Aucun
+332	＋ Nouveau groupe
+333	🔑 Rejoindre avec un code
+334	Partagez agenda et anniversaires avec la famille, votre partenaire ou vos colocataires
+335	Créer un groupe : réservé aux abonnés · les invités rejoignent gratuitement
+336	Le partage ouvrira quand le serveur sera connecté
+337	Famille
+338	Couple
+339	Colocation
+340	Asso · club
+341	Voyez anniversaires et rendez-vous ensemble, chacun reçoit les rappels. Dépenses du foyer si vous voulez
+342	Partagez anniversaires, sorties et leurs dépenses
+343	Notez loyer, charges et courses communes ensemble, tout le monde voit tout
+344	Collectez les cotisations et voyez à quoi elles ont servi : qui a payé, où c'est allé, ce qui reste
+345	Groupes réservés aux abonnés · invités gratuits · 🔒 les notes privées ne sont jamais partagées
+346	Préparation de la lecture de texte (première fois seulement). Réessayez dans un instant
+347	jusqu'à 5
+348	2 personnes
+349	jusqu'à 20
+350	Santé
+351	Dites où vous êtes allé et combien, ce que vous avez acheté et le prix.
+352	Lieu
+353	Achat
+354	Prix
+355	Pas besoin de noter les trajets en carte de transport (notez la recharge)
+356	Aucune dépense ce jour-là.
+357	Avec
+358	dites par ex. « Carrefour 23 euros » ou prenez un
+359	en photo.
+360	Ajoutez anniversaires et fêtes : on vous le rappelle chaque année.
+361	Écrivez comme vous parlez
+362	Noter à la voix
+363	Photographier un ticket
+364	Heure
+365	Photographier un ticket
+366	Annuler (dites : annuler)
+367	ex. : anniversaire de maman, mariage
+368	Aujourd'hui 10 euros au café avec un ami, moitié-moitié donc 5
+369	Texte illisible. Étalez le ticket dans un endroit lumineux et reprenez la photo
+370	Saisissez un montant
+371	Aucune dépense avec tous les montants
+372	Des articles n'ont pas de montant. Corrigez puis confirmez
+373	Rien dedans
+374	Rien à ajouter
+375	Annulé · touchez encore pour revenir
+376	Rien à annuler
+377	Au moins 2 caractères
+378	Articles et prix introuvables. Reprenez la photo dans un endroit lumineux
+379	Sauvegarde restaurée
+380	Saisissez les prix en rouge ou retirez-les avec ✕
+381	Les tickets se photographient dans l'appli mobile
+382	Indisponible dans cette version
+383	Cette catégorie existe déjà
+384	Rendez-vous et anniversaires iront dans ce calendrier
+385	Je reprends l'écoute sur les cartes non enregistrées
+386	Échec de l'enregistrement. Choisissez un autre endroit
+387	Aucune dépense à enregistrer
+388	Effacer toutes les dépenses, le calcul des courses, les brouillons, les notes et les mots appris ?\n\nLes données d'avant sont conservées et récupérables avec Annuler l'action.
+389	Réinitialisé · récupérable avec Annuler l'action
+390	Total introuvable. Saisissez-le dans le montant
+391	Ceci
+392	Prix non compris. Dites par ex. « lait 1,20 euro »
+393	Montant non compris. Saisissez-le directement
+394	Touchez « Ajouter » pour le mettre sur l'écran d'accueil
+395	Carnet de dépenses vocal
+396	Ouvrir dans le Carnet vocal
+397	English
+398	✕ pour supprimer et redire

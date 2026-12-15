@@ -1,0 +1,399 @@
+0	Essen
+1	Café
+2	Alkohol
+3	Kiosk
+4	Verkehr
+5	Auto
+6	Shopping
+7	Haushalt
+8	Wohnen
+9	Handy
+10	Gesundheit
+11	Sport
+12	Beauty
+13	Bildung
+14	Kinder
+15	Tiere
+16	Freizeit
+17	Reisen
+18	Geschenke
+19	Vereine
+20	Steuern
+21	Bank
+22	Spenden
+23	Reparatur
+24	Post
+25	Beruf
+26	Sonstiges
+27	Essen gehen
+28	Café & Snacks
+29	Alkohol & Tabak
+30	Lebensmittel
+31	Haushalt
+32	Wohnen & Nebenkosten
+33	Handy & Abos
+34	Gesundheit
+35	Haustiere
+36	Freizeit & Kultur
+37	Reisen
+38	Geschenke & Anlässe
+39	Vereine & Beiträge
+40	Versicherung & Steuern
+41	Bank & Gebühren
+42	Reparaturen
+43	Post & Pakete
+44	Heutige Termine
+45	Kalender verbunden
+46	Erfassen
+47	✓ Erfasst
+48	Termin (z. B. Teamessen)
+49	Termine kommen auch in deinen Kalender · danach tippe
+50	Danach tippe
+51	um zu sagen, was du an dem Tag ausgegeben hast
+52	Termin hinzugefügt · auch im Kalender
+53	Termin hinzugefügt
+54	Termin löschen
+55	Ganztägig
+56	🎂 Jahrestage
+57	＋ Jahrestag hinzufügen
+58	Demnächst
+59	Jahrestag hinzufügen
+60	Jahrestag bearbeiten
+61	Name
+62	Gregorianisch
+63	Mondkalender
+64	🔔 Erinnerung · jedes Jahr
+65	Am Tag um 9 Uhr
+66	3 Tage vorher
+67	1 Woche vorher
+68	Jahrestage
+69	Jahrestag gespeichert
+70	jährlich
+71	📅 Kalender für Termine & Jahrestage
+72	Startbildschirm-Widget
+73	Kalender-Widget zum Startbildschirm hinzufügen
+74	Sieh den Monat und deine Ausgaben pro Tag direkt auf dem Startbildschirm. Tippe auf ein Datum, um es zu öffnen, oder auf 🎙, um gleich zu sprechen.
+75	Erinnerung
+76	Keine
+77	10 Min. vorher
+78	30 Min. vorher
+79	1 Std. vorher
+80	10 Min.
+81	30 Min.
+82	1 Std.
+83	3 Std.
+84	3 Std. vorher
+85	1 Tag vorher
+86	Am Vorabend um 21 Uhr
+87	Termine kommen in deinen Kalender, der dich erinnert · danach tippe
+88	Verbinde einen Kalender für Erinnerungen · danach tippe
+89	Kalender
+90	Ausgaben im Kalender zeigen
+91	Trägt die Tagessumme in deinen Kalender ein. Auch im Google Kalender sichtbar.
+92	Meine Termine bei den Ausgaben zeigen
+93	Zeigt die Termine des Tages über deinen Ausgaben. Termine bleiben auf deinem Handy.
+94	Kalender
+95	Sprach-Haushaltsbuch (nur dieses Handy)
+96	Ganztägig
+97	Bitte Kalenderzugriff erlauben
+98	Ausgaben aus dem Kalender entfernt
+99	Ausgaben in den Kalender eingetragen
+100	In diesen Kalender verschoben
+101	Erscheint im Google/Samsung Kalender dieses Handys als
+102	. Um es am Computer zu sehen, wähle oben einen
+103	Google-Konto-Kalender
+104	.
+105	Im Google-Konto gespeichert, daher auch auf
+106	Computern und anderen Handys
+107	sichtbar. Ausschalten entfernt nur, was die App eingetragen hat.
+108	Sprechen
+109	Kassenbon
+110	Weitersprechen
+111	Per Tastatur
+112	Notiz des Tages
+113	Kalender
+114	Einkaufsrechner
+115	Verlauf
+116	Entwürfe
+117	Favoriten
+118	Favoriten
+119	Ausgaben diesen Monat
+120	Noch keine Einträge
+121	Einstellungen
+122	Schließen
+123	Voriger Monat
+124	Nächster Monat
+125	Design
+126	Hell
+127	Dunkel
+128	Automatisch
+129	Sprache (Stimme & Anzeige)
+130	Land (Währung & Geschäfte)
+131	한국어
+132	🇰🇷 Korea (₩)
+133	🇺🇸 USA ($)
+134	KI-Sprachkategorien
+135	KI-Belegerkennung
+136	Aktiv
+137	Sicherung
+138	Sicherung kopieren
+139	Sicherung wiederherstellen
+140	Excel-Bericht
+141	Excel-Bericht speichern
+142	Daten
+143	Einträge zurücksetzen
+144	Rückgängig
+145	Aufnahme läuft
+146	⌨ Text korrigieren
+147	Beim Sprechen erscheint der Text hier
+148	Abbrechen
+149	Pause
+150	Weiter
+151	Speichern
+152	Neu anfangen
+153	Als Entwurf
+154	Fertig-Signal ändern
+155	Bald
+156	Wird vorbereitet… einen Moment
+157	Bitte sprechen
+158	Jetzt sprechen 🎤
+159	Hört zu
+160	Sag, was du gekauft hast und wie viel
+161	Du kannst mehrere auf einmal sagen
+162	Posten und Beträge prüfen, dann speichern
+163	Fertig!
+164	Tippe auf Speichern
+165	Das habe ich verstanden
+166	Das habe ich verstanden · speichern, wenn's passt
+167	Posten hinzufügen
+168	＋ Zeile hinzufügen
+169	Betrag
+170	Betrag ($)
+171	Betrag (€)
+172	Datum
+173	Notiz
+174	Löschen
+175	Hinzufügen
+176	Bearbeiten
+177	Fertig
+178	Bearbeiten
+179	Bestätigen
+180	Alle bestätigen
+181	Ordnen
+182	Beispiele
+183	Beispiele zeigen ▼
+184	Nicht mehr zeigen
+185	Schließen ▲
+186	Weniger ▲
+187	Nach Kategorie ▼
+188	Die Sprach-KI ordnet alles einer Kategorie zu
+189	Der Einkaufsrechner wird nicht als Ausgabe gespeichert
+190	Betrag?
+191	KI ordnet zu…
+192	Notiz (z. B. halbe-halbe mit Freund)
+193	Artikel · Menge (z. B. 2 Flaschen)
+194	Sag den Betrag…
+195	Dieser Posten fertig
+196	Im Wagen
+197	Per Stimme hinzufügen
+198	In den Wagen
+199	Leeren
+200	Als Ausgabe speichern
+201	Summe
+202	Wofür ging das Geld?
+203	Kategorie
+204	Nach Kategorie
+205	Nach Monat
+206	Ausgaben
+207	Ausgabenanalyse
+208	Tagesdurchschnitt
+209	Letzter Monat
+210	Letzte
+211	mehr
+212	weniger
+213	Noch keine früheren Einträge zum Vergleich
+214	Meine Wörter
+215	Meine Kategorien
+216	+ Neue Kategorie
+217	Erstellen
+218	sofort zugeordnet
+219	Fachbegriffe
+220	Wörter aus deinem Beruf
+221	Heute
+222	Gestern
+223	Diese Woche
+224	Dieses Jahr
+225	Diesen Monat
+226	Hier ist nichts.
+227	Bestätigt · im Kalender
+228	Gespeichert
+229	Gelöscht
+230	Gelöscht · bitte nochmal sagen
+231	Aufnahme abgebrochen
+232	Neu anfangen
+233	Nichts hinzuzufügen
+234	Keine Posten gefunden
+235	Nicht verstanden. Bitte nochmal sagen.
+236	Keine Internetverbindung
+237	Kassenbon wird gelesen…
+238	Excel-Bericht gespeichert
+239	Trag die roten Beträge ein oder entferne sie mit ✕
+240	In Entwürfen gespeichert · später bestätigen
+241	Fertig-Signal aus
+242	Leiser Ton + Vibration
+243	Vibration
+244	Leiser Ton
+245	Deutsch ist an
+246	Koreanisch + USA ($)
+247	Zuerst automatisch nach deinem Handy. Sprache und Land kannst du getrennt wählen, z. B.
+248	geht auch.
+249	Wenn Handy-Einstellungen → Google → Sicherung an ist, werden deine Einträge
+250	automatisch gesichert
+251	im Google-Konto (etwa einmal am Tag, beim Laden im WLAN). Auf einem neuen Handy mit demselben Google-Konto kommen sie zurück. Keine Anmeldung nötig.
+252	Selbst sichern: tippe auf
+253	und füge es in eine Notiz-App ein. Später den Text kopieren und auf
+254	tippen, um alles zurückzuholen.
+255	Speichert eine Excel-Datei (.xlsx) mit Analyse, Ausgaben, nach Kategorie, nach Monat und Tagesnotizen. Wähle den Speicherort (z. B. Downloads).
+256	Zurücksetzen löscht alle Ausgaben, Einkaufsrechner, Entwürfe, Notizen und gelernten Wörter. Die Einträge direkt davor werden aufbewahrt, du kannst sie mit
+257	zurückholen.
+258	Unter Design
+259	folgt dem Dunkelmodus des Handys.
+260	Eingebautes Wörterbuch
+261	Wörter eingebaut
+262	Wie war dein Tag?\nKurz zu Ausgaben, Stimmung, Erlebtem…
+263	Wie war dein Tag?
+264	und sag z. B. „Milch 1,20 Euro, Eier 2,50“ oder fotografiere einen
+265	, um Artikel und Preise auf einmal hinzuzufügen. Bis zum Speichern als Ausgabe wird nur die Summe gezählt.
+266	Dein Wagen ist leer.
+267	Sag jeden Artikel, wenn du ihn in den Wagen legst.
+268	Was du unterwegs gesagt oder fotografiert hast, landet hier. Prüfe es zu Hause und
+269	um es in den Kalender zu übernehmen.
+270	Sprich oder fotografiere einen Beleg und tippe auf
+271	dann landet es hier.
+272	oder Namen deiner Stammgeschäfte hinzu. Beim Sprechen werden sie
+273	ohne auf die KI zu warten.
+274	Noch keine Wörter.
+275	Gib oben ein Wort ein, die Kategorie wird automatisch gewählt.
+276	z. B. Stammitaliener
+277	Neue Kategorie (z. B. Angeln)
+278	Diesen Eintrag löschen?
+279	Diesen Entwurf löschen?
+280	Bisher Gesagtes löschen?
+281	Alles löschen und neu anfangen?
+282	Diese Karten löschen und neu anfangen?
+283	Einkaufsrechner leeren?
+284	Eintrag löschen?
+285	🇯🇵 Japan (¥)
+286	Betrag (¥)
+287	日本語
+288	Widget hinzufügen
+289	Start
+290	Fertig! Tippe auf Speichern
+291	Fertig! Tippe auf „In den Wagen“
+292	🌐 Englischsprachig
+293	🇰🇷 Korea
+294	🇯🇵 Japan
+295	In welchem Land lebst du?
+296	USA
+297	Großbritannien
+298	Kanada
+299	Australien
+300	Neuseeland
+301	Singapur
+302	Hongkong
+303	Irland
+304	Land
+305	🌐 Ich lebe in einem anderen Land
+306	▲ Schließen
+307	Korea
+308	Japan
+309	₩
+310	Sprache
+311	Termine
+312	Jahrestage
+313	Meine Termine
+314	＋ Termin hinzufügen
+315	Leer
+316	Trag Geburtstage und Jahrestage ein – wir erinnern dich jedes Jahr
+317	Tippe im Start-Kalender auf ein Datum, um einen Termin hinzuzufügen
+318	Aus · nur Handy-Wörterbuch
+319	Offline · Handy-Wörterbuch
+320	Wenn aus, wird nur mit dem eingebauten Wörterbuch sortiert – geht auch ohne Internet.
+321	KI-Sortierung an
+322	KI-Sortierung aus · eingebautes Wörterbuch
+323	Wenn es passt, tippe auf Hinzufügen
+324	Spracheingabe ist auf diesem Gerät nicht verfügbar
+325	Per Stimme
+326	📖 5.000+ Wörter eingebaut
+327	An
+328	Aus
+329	Teilen
+330	Teilen
+331	Noch keine
+332	＋ Neue Gruppe
+333	🔑 Mit Code beitreten
+334	Termine und Jahrestage mit Familie, Partner oder Mitbewohnern teilen
+335	Gruppen erstellen nur mit Abo · Eingeladene sind kostenlos dabei
+336	Teilen ist verfügbar, sobald der Server verbunden ist
+337	Familie
+338	Paar
+339	WG · Mitbewohner
+340	Verein · Gruppe
+341	Geburtstage und Termine gemeinsam sehen, jeder bekommt Erinnerungen. Auf Wunsch auch Haushaltskosten
+342	Jahrestage, Dates und Date-Kosten teilen
+343	Miete, Nebenkosten und gemeinsame Einkäufe zusammen erfassen und sehen
+344	Beiträge einsammeln und sehen, wofür sie ausgegeben wurden: wer gezahlt hat, wohin es ging und was übrig ist
+345	Gruppen nur mit Abo · Eingeladene kostenlos · 🔒 private Einträge werden nie geteilt
+346	Texterkennung wird vorbereitet (nur beim ersten Mal). Bitte gleich nochmal fotografieren
+347	bis 5
+348	2 Personen
+349	bis 20
+350	Gesundheit
+351	Sag, wo du warst und was es kostete, was du gekauft hast und den Preis.
+352	Geschäft
+353	Gekauftes
+354	Preis
+355	Fahrten mit der Verkehrskarte musst du nicht erfassen (beim Aufladen erfassen)
+356	An diesem Tag gibt es keine Einträge.
+357	Oben
+358	sag z. B. „Rewe 23 Euro“ oder
+359	fotografiere es.
+360	Trag Geburtstage und Jahrestage ein – wir erinnern dich jedes Jahr.
+361	Schreib so, wie du sprichst
+362	Per Stimme erfassen
+363	Kassenbon fotografieren
+364	Uhrzeit
+365	Kassenbon fotografieren
+366	Abbrechen (sag: Abbrechen)
+367	z. B. Mamas Geburtstag, Hochzeitstag
+368	Heute mit einem Freund 10 Euro im Café, halbe-halbe also 5 Euro
+369	Text nicht lesbar. Bitte den Bon im Hellen glatt hinlegen und nochmal fotografieren
+370	Bitte Betrag eingeben
+371	Keine Einträge mit vollständigen Beträgen
+372	Einige Posten haben keinen Betrag. Bitte korrigieren und bestätigen
+373	Nichts drin
+374	Nichts hinzuzufügen
+375	Rückgängig gemacht · nochmal tippen zum Zurückwechseln
+376	Nichts zum Rückgängigmachen
+377	Bitte mindestens 2 Zeichen
+378	Keine Artikel und Preise gefunden. Bitte im Hellen nochmal fotografieren
+379	Sicherung wiederhergestellt
+380	Trag die roten Preise ein oder entferne sie mit ✕
+381	Kassenbons kannst du in der Handy-App fotografieren
+382	In dieser Version nicht verfügbar
+383	Diese Kategorie gibt es schon
+384	Termine und Jahrestage kommen in diesen Kalender
+385	Ich höre bei den ungespeicherten Karten weiter zu
+386	Speichern fehlgeschlagen. Bitte einen anderen Ort wählen
+387	Keine Ausgaben zum Speichern
+388	Alle Ausgaben, Einkaufsrechner, Entwürfe, Notizen und gelernten Wörter löschen?\n\nDie Einträge davor werden aufbewahrt, du kannst sie mit Rückgängig zurückholen.
+389	Zurückgesetzt · mit Rückgängig wiederherstellbar
+390	Keine Summe gefunden. Bitte ins Betragsfeld eintragen
+391	Das
+392	Preis nicht verstanden. Sag z. B. „Milch 1,20 Euro“
+393	Betrag nicht verstanden. Bitte direkt eintragen
+394	Tippe auf „Hinzufügen“, um es auf den Startbildschirm zu legen
+395	Sprach-Haushaltsbuch
+396	Im Sprach-Haushaltsbuch öffnen
+397	English
+398	Mit ✕ löschen und nochmal sagen

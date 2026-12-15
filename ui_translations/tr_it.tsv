@@ -1,0 +1,399 @@
+0	Ristoranti
+1	Bar
+2	Alcol
+3	Minimarket
+4	Trasporti
+5	Auto
+6	Shopping
+7	Casa
+8	Abitazione
+9	Telefono
+10	Salute
+11	Sport
+12	Bellezza
+13	Studio
+14	Bambini
+15	Animali
+16	Svago
+17	Viaggi
+18	Regali
+19	Gruppi
+20	Tasse
+21	Banca
+22	Donazioni
+23	Riparaz.
+24	Posta
+25	Lavoro
+26	Altro
+27	Ristoranti
+28	Bar & snack
+29	Alcol & tabacchi
+30	Spesa
+31	Casa & pulizia
+32	Casa & bollette
+33	Telefono & abbonamenti
+34	Salute
+35	Animali
+36	Tempo libero & cultura
+37	Viaggi
+38	Regali & ricorrenze
+39	Associazioni & quote
+40	Assicurazioni & tasse
+41	Banca & commissioni
+42	Riparazioni
+43	Posta & pacchi
+44	Impegni di oggi
+45	Calendario collegato
+46	Registra
+47	✓ Registrato
+48	Impegno (es. cena aziendale)
+49	Gli impegni vanno anche nel calendario · dopo tocca
+50	Dopo tocca
+51	per dire quanto hai speso quel giorno
+52	Impegno aggiunto · visibile anche nel calendario
+53	Impegno aggiunto
+54	Elimina impegno
+55	Tutto il giorno
+56	🎂 Ricorrenze
+57	＋ Aggiungi ricorrenza
+58	In arrivo
+59	Aggiungi ricorrenza
+60	Modifica ricorrenza
+61	Nome
+62	Solare
+63	Lunare
+64	🔔 Promemoria · ogni anno
+65	Il giorno stesso alle 9
+66	3 giorni prima
+67	1 settimana prima
+68	Ricorrenze
+69	Ricorrenza salvata
+70	ogni anno
+71	📅 Calendario per impegni e ricorrenze
+72	Widget della schermata Home
+73	Aggiungi il widget calendario alla Home
+74	Vedi il mese e quanto hai speso ogni giorno direttamente nella Home. Tocca una data per aprirla, o 🎙 per parlare subito.
+75	Promemoria
+76	Nessuno
+77	10 min prima
+78	30 min prima
+79	1 ora prima
+80	10 min
+81	30 min
+82	1 ora
+83	3 ore
+84	3 ore prima
+85	1 giorno prima
+86	La sera prima alle 21
+87	Gli impegni vanno nel calendario, che manda i promemoria · dopo tocca
+88	Collega un calendario per i promemoria · dopo tocca
+89	Calendario
+90	Mostra le spese nel calendario
+91	Aggiunge il totale di ogni giorno al calendario. Si vede anche in Google Calendar.
+92	Mostra i miei impegni con le spese
+93	Mostra gli impegni del giorno sopra le spese. Restano sul telefono.
+94	Calendario
+95	Diario spese vocale (solo questo telefono)
+96	Tutto il giorno
+97	Consenti l'accesso al calendario per usarlo
+98	Spese rimosse dal calendario
+99	Spese aggiunte al calendario
+100	Spostato in questo calendario
+101	Compare in Google Calendar / Samsung Calendar di questo telefono come
+102	. Per vederlo sul computer, scegli sopra un
+103	calendario dell'account Google
+104	.
+105	Salvato nell'account Google, quindi visibile su
+106	computer e altri telefoni
+107	. Disattivando, si toglie solo ciò che ha aggiunto l'app.
+108	Parla
+109	Scontrino
+110	Continua a parlare
+111	Aggiungi da tastiera
+112	Nota del giorno
+113	Calendario
+114	Calcolo spesa
+115	Cronologia
+116	Bozze
+117	Preferiti
+118	Preferiti
+119	Speso questo mese
+120	Ancora nessuna spesa
+121	Impostazioni
+122	Chiudi
+123	Mese precedente
+124	Mese successivo
+125	Tema
+126	Chiaro
+127	Scuro
+128	Automatico
+129	Lingua (voce e schermo)
+130	Paese (valuta e negozi)
+131	한국어
+132	🇰🇷 Corea (₩)
+133	🇺🇸 USA ($)
+134	Categorie vocali con IA
+135	Lettura scontrini con IA
+136	Attivo
+137	Backup
+138	Copia backup
+139	Ripristina backup
+140	Report Excel
+141	Salva report Excel
+142	Dati
+143	Azzera i dati
+144	Annulla
+145	Registrazione in corso
+146	⌨ Correggi il testo
+147	Mentre parli, il testo compare qui
+148	Annulla
+149	Pausa
+150	Riprendi
+151	Salva
+152	Ricomincia
+153	Salva in bozze
+154	Cambia segnale di fine
+155	Presto
+156	Preparazione… un attimo
+157	Prego, parla
+158	Parla ora 🎤
+159	In ascolto
+160	Di' cosa hai comprato e quanto
+161	Puoi dirne più di una alla volta
+162	Controlla voci e importi, poi salva
+163	Fatto!
+164	Tocca Salva
+165	Ecco cosa ho capito
+166	Ecco cosa ho capito · salva se va bene
+167	Aggiungi voce
+168	＋ Aggiungi riga
+169	Importo
+170	Importo ($)
+171	Importo (€)
+172	Data
+173	Nota
+174	Elimina
+175	Aggiungi
+176	Modifica
+177	Fatto
+178	Modifica
+179	Conferma
+180	Conferma tutto
+181	Riordina
+182	Esempi
+183	Mostra esempi ▼
+184	Non mostrare più
+185	Chiudi ▲
+186	Meno ▲
+187	Per categoria ▼
+188	L'IA vocale assegna ogni voce a una categoria
+189	Il calcolo spesa non viene salvato come spesa
+190	Importo?
+191	L'IA sta classificando…
+192	Nota (es. alla romana con un amico)
+193	Articolo · quantità (es. 2 bottiglie)
+194	Di' l'importo…
+195	Voce completata
+196	Nel carrello
+197	Aggiungi a voce
+198	Metti nel carrello
+199	Svuota
+200	Salva come spesa
+201	Totale
+202	Dove sono finiti i soldi?
+203	Categoria
+204	Per categoria
+205	Per mese
+206	Spese
+207	Analisi delle spese
+208	Media al giorno
+209	Mese scorso
+210	Scorso
+211	in più
+212	in meno
+213	Ancora nessun dato da confrontare
+214	Le mie parole
+215	Le mie categorie
+216	+ Nuova categoria
+217	Crea
+218	classificate subito
+219	termini tecnici
+220	del lavoro
+221	Oggi
+222	Ieri
+223	Questa settimana
+224	Quest'anno
+225	Questo mese
+226	Qui non c'è niente.
+227	Confermato · aggiunto al calendario
+228	Salvato
+229	Eliminato
+230	Eliminato · ripetilo
+231	Registrazione annullata
+232	Ricominciamo
+233	Niente da aggiungere
+234	Nessuna voce trovata
+235	Non ho capito bene. Puoi ripetere?
+236	Nessuna connessione Internet
+237	Lettura dello scontrino…
+238	Report Excel salvato
+239	Inserisci gli importi in rosso o toglili con ✕
+240	Messo in bozze · confermalo più tardi
+241	Segnale di fine disattivato
+242	Suono leggero + vibrazione
+243	Vibrazione
+244	Suono leggero
+245	L'italiano è attivo
+246	Coreano + USA ($)
+247	All'inizio segue il telefono. Lingua e paese si scelgono separatamente, ad es.
+248	va bene lo stesso.
+249	Se Impostazioni telefono → Google → Backup è attivo, i tuoi dati sono
+250	salvati automaticamente
+251	nell'account Google (circa una volta al giorno, in carica e con Wi-Fi). Su un nuovo telefono con lo stesso account Google tornano. Nessun accesso richiesto.
+252	Per fare un backup tu, tocca
+253	e incollalo in un'app di note. Più tardi copia quel testo e tocca
+254	per riavere tutto.
+255	Salva un file Excel (.xlsx) con analisi, spese, per categoria, per mese e note del giorno. Scegli dove salvarlo (es. Download).
+256	L'azzeramento cancella spese, calcolo spesa, bozze, note e parole imparate. I dati subito prima vengono conservati, puoi recuperarli con
+257	.
+258	In Tema,
+259	segue la modalità scura del telefono.
+260	Dizionario integrato
+261	parole integrate
+262	Com'è andata oggi?\nSpese, umore, cose successe… in poche parole
+263	Com'è andata oggi?
+264	e di' per es. «latte 1,20 euro, uova 2,50», oppure fotografa uno
+265	per aggiungere articoli e prezzi in un colpo. Finché non lo salvi come spesa conta solo il totale.
+266	Il carrello è vuoto.
+267	Di' ogni articolo quando lo metti nel carrello.
+268	Quello che dici o fotografi fuori arriva qui. Controlla a casa e
+269	per metterlo nel calendario.
+270	Parla o fotografa uno scontrino, poi tocca
+271	e arriva qui.
+272	o i nomi dei tuoi negozi abituali. Quando parli sono
+273	senza aspettare l'IA.
+274	Ancora nessuna parola.
+275	Scrivi una parola qui sopra, la categoria viene scelta da sola.
+276	es. la mia pizzeria
+277	Nuova categoria (es. pesca)
+278	Eliminare questa spesa?
+279	Eliminare questa bozza?
+280	Cancellare quello che hai detto?
+281	Cancellare tutto e ricominciare?
+282	Cancellare queste schede e ricominciare?
+283	Svuotare il calcolo spesa?
+284	Eliminare la spesa?
+285	🇯🇵 Giappone (¥)
+286	Importo (¥)
+287	日本語
+288	Aggiungi widget
+289	Home
+290	Fatto! Tocca Salva
+291	Fatto! Tocca Metti nel carrello
+292	🌐 Paesi anglofoni
+293	🇰🇷 Corea
+294	🇯🇵 Giappone
+295	In che paese vivi?
+296	USA
+297	Regno Unito
+298	Canada
+299	Australia
+300	Nuova Zelanda
+301	Singapore
+302	Hong Kong
+303	Irlanda
+304	Paese
+305	🌐 Vivo in un altro paese
+306	▲ Chiudi
+307	Corea
+308	Giappone
+309	₩
+310	Lingua
+311	Agenda
+312	Ricorrenze
+313	I miei impegni
+314	＋ Aggiungi impegno
+315	Vuoto
+316	Aggiungi compleanni e anniversari: te li ricordiamo ogni anno
+317	Tocca una data nel calendario Home per aggiungere un impegno
+318	Disattivo · solo dizionario del telefono
+319	Offline · dizionario del telefono
+320	Se disattivo, classifica solo con il dizionario integrato, anche senza Internet.
+321	Classificazione IA attiva
+322	Classificazione IA disattivata · dizionario integrato
+323	Se va bene, tocca Aggiungi
+324	L'input vocale non è disponibile su questo dispositivo
+325	A voce
+326	📖 5.000+ parole integrate
+327	Attivo
+328	Disattivo
+329	Condividi
+330	Condivisione
+331	Nessuno
+332	＋ Nuovo gruppo
+333	🔑 Entra con un codice
+334	Condividi impegni e ricorrenze con famiglia, partner o coinquilini
+335	Creare gruppi è per gli abbonati · gli invitati entrano gratis
+336	La condivisione si apre quando il server è collegato
+337	Famiglia
+338	Coppia
+339	Coinquilini
+340	Associazione · gruppo
+341	Vedete insieme compleanni e impegni, ognuno riceve i promemoria. Se volete anche le spese di casa
+342	Condividete anniversari, appuntamenti e le loro spese
+343	Registrate insieme affitto, bollette e spesa comune, tutti vedono tutto
+344	Raccogliete le quote e vedete come sono state spese: chi ha pagato, dove sono andate, quanto resta
+345	Gruppi solo per abbonati · invitati gratis · 🔒 le spese private non si condividono mai
+346	Preparazione del riconoscimento testo (solo la prima volta). Riprova tra un attimo
+347	fino a 5
+348	2 persone
+349	fino a 20
+350	Salute
+351	Di' dove sei stato e quanto, cosa hai comprato e il prezzo.
+352	Posto
+353	Acquisto
+354	Prezzo
+355	Non serve registrare i viaggi con la tessera (registra la ricarica)
+356	Nessuna spesa in questo giorno.
+357	Con
+358	di' per es. «Esselunga 23 euro» oppure fotografa uno
+359	.
+360	Aggiungi compleanni e anniversari: te li ricordiamo ogni anno.
+361	Scrivi come parli
+362	Registra a voce
+363	Fotografa uno scontrino
+364	Ora
+365	Fotografa uno scontrino
+366	Annulla (di': annulla)
+367	es. compleanno della mamma, anniversario
+368	Oggi al bar con un amico 10 euro, alla romana quindi 5
+369	Testo illeggibile. Stendi lo scontrino in un posto luminoso e rifai la foto
+370	Inserisci un importo
+371	Nessuna spesa con tutti gli importi
+372	Alcune voci non hanno importo. Correggi e conferma
+373	Non c'è niente
+374	Niente da aggiungere
+375	Annullato · tocca ancora per tornare indietro
+376	Niente da annullare
+377	Almeno 2 caratteri
+378	Articoli e prezzi non trovati. Rifai la foto in un posto luminoso
+379	Backup ripristinato
+380	Inserisci i prezzi in rosso o toglili con ✕
+381	Gli scontrini si fotografano nell'app del telefono
+382	Non disponibile in questa versione
+383	Questa categoria esiste già
+384	Impegni e ricorrenze andranno in questo calendario
+385	Continuo ad ascoltare dalle schede non salvate
+386	Salvataggio non riuscito. Scegli un altro posto
+387	Nessuna spesa da salvare
+388	Cancellare tutte le spese, il calcolo spesa, le bozze, le note e le parole imparate?\n\nI dati di prima vengono conservati e si recuperano con Annulla.
+389	Azzerato · recuperabile con Annulla
+390	Totale non trovato. Inseriscilo nell'importo
+391	Questo
+392	Prezzo non capito. Di' per es. «latte 1,20 euro»
+393	Importo non capito. Inseriscilo direttamente
+394	Tocca «Aggiungi» per metterlo nella Home
+395	Diario spese vocale
+396	Apri nel Diario spese vocale
+397	English
+398	Tocca ✕ per eliminare e ripetere

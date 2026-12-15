@@ -1,0 +1,399 @@
+0	Comida
+1	Café
+2	Bebidas
+3	Conveniência
+4	Transporte
+5	Carro
+6	Compras
+7	Casa
+8	Moradia
+9	Celular
+10	Saúde
+11	Esporte
+12	Beleza
+13	Estudos
+14	Filhos
+15	Pets
+16	Lazer
+17	Viagem
+18	Presentes
+19	Grupos
+20	Impostos
+21	Banco
+22	Doações
+23	Reparos
+24	Correio
+25	Trabalho
+26	Outros
+27	Restaurantes
+28	Café e lanches
+29	Bebidas e tabaco
+30	Supermercado
+31	Casa e limpeza
+32	Moradia e contas
+33	Celular e assinaturas
+34	Saúde
+35	Pets
+36	Lazer e cultura
+37	Viagens
+38	Presentes e eventos
+39	Grupos e cotas
+40	Seguros e impostos
+41	Banco e taxas
+42	Reparos
+43	Correio e encomendas
+44	Agenda de hoje
+45	Calendário conectado
+46	Anotar
+47	✓ Anotado
+48	Compromisso (ex.: jantar da empresa)
+49	Os compromissos também vão para o seu calendário · depois toque
+50	Depois toque
+51	para dizer o que gastou nesse dia
+52	Compromisso adicionado · também no calendário
+53	Compromisso adicionado
+54	Apagar compromisso
+55	Dia inteiro
+56	🎂 Datas especiais
+57	＋ Adicionar data especial
+58	Próximas
+59	Adicionar data especial
+60	Editar data especial
+61	Nome
+62	Solar
+63	Lunar
+64	🔔 Lembrete · todo ano
+65	No dia às 9h
+66	3 dias antes
+67	1 semana antes
+68	Datas especiais
+69	Data especial salva
+70	todo ano
+71	📅 Calendário para compromissos e datas
+72	Widget da tela inicial
+73	Adicionar o widget de calendário à tela inicial
+74	Veja o mês e quanto gastou em cada dia direto na tela inicial. Toque numa data para abrir, ou em 🎙 para falar na hora.
+75	Lembrete
+76	Nenhum
+77	10 min antes
+78	30 min antes
+79	1 h antes
+80	10 min
+81	30 min
+82	1 h
+83	3 h
+84	3 h antes
+85	1 dia antes
+86	Na véspera às 21h
+87	Os compromissos vão para o calendário, que envia os lembretes · depois toque
+88	Conecte um calendário para receber lembretes · depois toque
+89	Calendário
+90	Mostrar gastos no calendário
+91	Coloca o total de cada dia no calendário. Aparece também no Google Agenda.
+92	Ver meus compromissos junto aos gastos
+93	Mostra os compromissos do dia acima dos gastos. Ficam só no seu celular.
+94	Calendário
+95	Caderno de gastos por voz (só este celular)
+96	Dia inteiro
+97	Permita o acesso ao calendário para usar
+98	Gastos removidos do calendário
+99	Gastos adicionados ao calendário
+100	Movido para este calendário
+101	Aparece no Google Agenda / Calendário Samsung deste celular como
+102	. Para ver no computador, escolha acima um
+103	calendário da conta Google
+104	.
+105	Fica salvo na sua conta Google, então aparece em
+106	computadores e outros celulares
+107	também. Ao desligar, só sai o que o app colocou.
+108	Falar
+109	Nota fiscal
+110	Continuar falando
+111	Adicionar pelo teclado
+112	Nota do dia
+113	Calendário
+114	Conta do mercado
+115	Histórico
+116	Rascunhos
+117	Favoritos
+118	Favoritos
+119	Gasto este mês
+120	Ainda não há gastos
+121	Configurações
+122	Fechar
+123	Mês anterior
+124	Próximo mês
+125	Tema
+126	Claro
+127	Escuro
+128	Automático
+129	Idioma (voz e tela)
+130	País (moeda e lojas)
+131	한국어
+132	🇰🇷 Coreia (₩)
+133	🇺🇸 EUA ($)
+134	IA por voz
+135	IA de notas fiscais
+136	Ativada
+137	Backup
+138	Copiar backup
+139	Restaurar backup
+140	Relatório Excel
+141	Salvar relatório Excel
+142	Dados
+143	Apagar tudo
+144	Desfazer
+145	Gravando
+146	⌨ Corrigir texto
+147	O que você fala aparece aqui
+148	Cancelar
+149	Pausar
+150	Continuar
+151	Salvar
+152	Recomeçar
+153	Salvar rascunho
+154	Mudar aviso de conclusão
+155	Em breve
+156	Preparando… um momento
+157	Pode falar
+158	Fale agora 🎤
+159	Ouvindo
+160	Diga o que comprou e quanto custou
+161	Pode dizer vários de uma vez
+162	Confira itens e valores e salve
+163	Pronto!
+164	Toque em Salvar
+165	Entendi assim
+166	Entendi assim · salve se estiver certo
+167	Adicionar item
+168	＋ Adicionar linha
+169	Valor
+170	Valor ($)
+171	Valor (R$)
+172	Data
+173	Nota
+174	Apagar
+175	Adicionar
+176	Editar
+177	Pronto
+178	Editar
+179	Confirmar
+180	Confirmar tudo
+181	Organizar
+182	Exemplos
+183	Ver exemplos ▼
+184	Não mostrar mais
+185	Fechar ▲
+186	Menos ▲
+187	Por categoria ▼
+188	A IA de voz classifica cada item
+189	A conta do mercado não é salva como gasto
+190	Valor?
+191	A IA está classificando…
+192	Nota (ex.: rachei com um amigo)
+193	Item · quantidade (ex.: 2 garrafas)
+194	Diga o valor…
+195	Item pronto
+196	No carrinho
+197	Adicionar por voz
+198	No carrinho
+199	Esvaziar
+200	Salvar como gasto
+201	Total
+202	Para onde foi o dinheiro?
+203	Categoria
+204	Por categoria
+205	Por mês
+206	Gastos
+207	Análise de gastos
+208	Média por dia
+209	Mês passado
+210	Anterior
+211	a mais
+212	a menos
+213	Ainda não há dados para comparar
+214	Minhas palavras
+215	Minhas categorias
+216	+ Nova categoria
+217	Criar
+218	classificadas na hora
+219	termos do trabalho
+220	do trabalho
+221	Hoje
+222	Ontem
+223	Esta semana
+224	Este ano
+225	Este mês
+226	Não há nada aqui.
+227	Confirmado · no calendário
+228	Salvo
+229	Apagado
+230	Apagado · diga de novo
+231	Gravação cancelada
+232	Recomeçando
+233	Nada para adicionar
+234	Nenhum item encontrado
+235	Não entendi bem. Pode repetir?
+236	Sem conexão com a internet
+237	Lendo a nota…
+238	Relatório Excel salvo
+239	Preencha os valores em vermelho ou tire com ✕
+240	Salvo em rascunhos · confirme depois
+241	Aviso de conclusão desligado
+242	Som baixo + vibração
+243	Vibração
+244	Som baixo
+245	Português ativado
+246	Coreano + EUA ($)
+247	No início segue o celular. Idioma e país se escolhem separados, por ex.
+248	também dá.
+249	Se Configurações do celular → Google → Backup estiver ligado, seus dados são
+250	salvos automaticamente
+251	na sua conta Google (cerca de uma vez por dia, carregando e no Wi-Fi). Num celular novo com a mesma conta Google eles voltam. Não precisa fazer login.
+252	Para fazer backup você mesmo, toque em
+253	e cole num app de notas. Depois copie esse texto e toque em
+254	para recuperar tudo.
+255	Salva um arquivo Excel (.xlsx) com análise, gastos, por categoria, por mês e notas do dia. Escolha onde salvar (ex.: Downloads).
+256	Apagar tudo remove gastos, conta do mercado, rascunhos, notas e palavras aprendidas. Os dados de logo antes ficam guardados e você recupera com
+257	.
+258	Em Tema,
+259	segue o modo escuro do celular.
+260	Dicionário embutido
+261	palavras embutidas
+262	Como foi o seu dia?\nGastos, humor, o que aconteceu… em poucas palavras
+263	Como foi o seu dia?
+264	e diga por ex. «leite 5 reais, ovos 12», ou fotografe uma
+265	para adicionar itens e preços de uma vez. Até salvar como gasto, só conta o total.
+266	Seu carrinho está vazio.
+267	Diga cada item ao colocar no carrinho.
+268	O que você fala ou fotografa na rua chega aqui. Confira em casa e
+269	para passar para o calendário.
+270	Fale ou fotografe uma nota e toque em
+271	e chega aqui.
+272	ou nomes das lojas de sempre. Ao falar, elas são
+273	sem esperar a IA.
+274	Ainda não há palavras.
+275	Digite uma palavra acima e a categoria é escolhida sozinha.
+276	ex.: a padaria de sempre
+277	Nova categoria (ex.: pesca)
+278	Apagar este gasto?
+279	Apagar este rascunho?
+280	Apagar o que você disse?
+281	Apagar tudo e recomeçar?
+282	Apagar estes cartões e recomeçar?
+283	Esvaziar a conta do mercado?
+284	Apagar o gasto?
+285	🇯🇵 Japão (¥)
+286	Valor (¥)
+287	日本語
+288	Adicionar widget
+289	Início
+290	Pronto! Toque em Salvar
+291	Pronto! Toque em No carrinho
+292	🌐 Países de língua inglesa
+293	🇰🇷 Coreia
+294	🇯🇵 Japão
+295	Em que país você mora?
+296	EUA
+297	Reino Unido
+298	Canadá
+299	Austrália
+300	Nova Zelândia
+301	Singapura
+302	Hong Kong
+303	Irlanda
+304	País
+305	🌐 Moro em outro país
+306	▲ Fechar
+307	Coreia
+308	Japão
+309	₩
+310	Idioma
+311	Agenda
+312	Datas especiais
+313	Meus compromissos
+314	＋ Adicionar compromisso
+315	Vazio
+316	Adicione aniversários e datas: lembramos você todo ano
+317	Toque numa data no calendário do Início para adicionar um compromisso
+318	Desligada · só dicionário do celular
+319	Sem internet · dicionário do celular
+320	Desligada, classifica só com o dicionário embutido, mesmo sem internet.
+321	Classificação por IA ligada
+322	Classificação por IA desligada · dicionário embutido
+323	Se estiver certo, toque em Adicionar
+324	A entrada por voz não está disponível neste aparelho
+325	Por voz
+326	📖 5.000+ palavras embutidas
+327	Ligado
+328	Desligado
+329	Compartilhar
+330	Compartilhamento
+331	Ainda não
+332	＋ Novo grupo
+333	🔑 Entrar com código
+334	Compartilhe agenda e datas com família, parceiro ou colegas de casa
+335	Criar grupos é para assinantes · convidados entram grátis
+336	O compartilhamento abre quando o servidor estiver conectado
+337	Família
+338	Casal
+339	República · colegas de casa
+340	Clube · grupo
+341	Vejam juntos aniversários e compromissos, cada um recebe lembretes. Se quiserem, também os gastos da casa
+342	Compartilhem datas, encontros e os gastos deles
+343	Anotem juntos aluguel, contas e compras em comum, todos veem
+344	Juntem as cotas e vejam em que foram gastas: quem pagou, para onde foi e quanto sobra
+345	Grupos para assinantes · convidados grátis · 🔒 gastos privados nunca são compartilhados
+346	Preparando o reconhecimento de texto (só na primeira vez). Tente de novo daqui a pouco
+347	até 5
+348	2 pessoas
+349	até 20
+350	Saúde
+351	Diga onde foi e quanto, o que comprou e o preço.
+352	Lugar
+353	Compra
+354	Preço
+355	Viagens com cartão de transporte não precisam ser anotadas (anote a recarga)
+356	Não há gastos neste dia.
+357	Com
+358	diga por ex. «padaria 18 reais» ou fotografe uma
+359	.
+360	Adicione aniversários e datas: lembramos você todo ano.
+361	Escreva como fala
+362	Anotar por voz
+363	Fotografar nota
+364	Hora
+365	Fotografar nota
+366	Cancelar (diga: cancelar)
+367	ex.: aniversário da mãe, aniversário de casamento
+368	Hoje com um amigo no café 40, rachamos então 20
+369	Não deu para ler. Estique a nota num lugar claro e fotografe de novo
+370	Digite um valor
+371	Não há gastos com todos os valores
+372	Há itens sem valor. Corrija e confirme
+373	Não há nada
+374	Nada para adicionar
+375	Desfeito · toque de novo para voltar
+376	Nada para desfazer
+377	Pelo menos 2 caracteres
+378	Itens e preços não encontrados. Fotografe de novo num lugar claro
+379	Backup restaurado
+380	Preencha os preços em vermelho ou tire com ✕
+381	As notas são fotografadas no app do celular
+382	Não disponível nesta versão
+383	Essa categoria já existe
+384	Compromissos e datas irão para este calendário
+385	Continuo ouvindo a partir dos cartões não salvos
+386	Não foi possível salvar. Escolha outro lugar
+387	Não há gastos para salvar
+388	Apagar todos os gastos, a conta do mercado, os rascunhos, as notas e as palavras aprendidas?\n\nOs dados de antes ficam guardados e você recupera com Desfazer.
+389	Tudo apagado · dá para recuperar com Desfazer
+390	Total não encontrado. Digite no valor
+391	Isto
+392	Não entendi o preço. Diga por ex. «leite 5 reais»
+393	Não entendi o valor. Digite direto
+394	Toque em «Adicionar» para colocar na tela inicial
+395	Caderno de gastos por voz
+396	Abrir no Caderno de gastos
+397	English
+398	Toque em ✕ para apagar e repetir
