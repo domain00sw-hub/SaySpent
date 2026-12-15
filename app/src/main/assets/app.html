@@ -340,7 +340,7 @@ html[lang=ja] #wgTop{font-size:13px!important;padding:8px 10px!important}
 .gOpt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);padding:11px 12px;font:inherit;margin-top:6px}.gOpt.on{border-color:#F2683A;background:rgba(242,104,58,.08)}.gOpt b{font-size:14px}.gOpt small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
 .gHint{display:block;width:100%;font-size:11.5px;color:var(--mut)}
 .it.gx{cursor:default}
-.day .gd{position:absolute;top:4px;left:4px;display:flex;gap:2px;align-items:center}.day .gd .gg{display:block;margin-left:1px;background:var(--card);border-radius:6px}.day .gd i{width:8px;height:8px;line-height:8px;border-radius:4px;display:block;border:0;font-size:0;box-shadow:0 0 0 1.5px var(--card)}
+.day .gd{position:absolute;top:4px;left:4px;display:flex;gap:2px;align-items:center}.day .gd .gg{display:block;margin-left:1px;background:var(--card);border-radius:7px;width:13px;height:13px}.day .gd i{width:8px;height:8px;line-height:8px;border-radius:4px;display:block;border:0;font-size:0;box-shadow:0 0 0 1.5px var(--card)}
 .gList{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .gRow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:14px;background:var(--soft,#F4F5F8);color:var(--fg);padding:10px 12px;font:inherit}.gRow>span{font-size:24px;flex:none}.gRow>div{flex:1;min-width:0}.gRow b{display:block;font-size:15px;font-weight:800}.gRow small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gRow>em{font-style:normal;color:var(--mut2);font-size:20px}
 #gCard{gap:8px}.gTop{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse}.gTop b{font-size:19px;font-weight:800}.gTop .nav{width:40px;height:40px;font-size:20px}
@@ -1112,7 +1112,8 @@ function gDayMap(y, m){ const M = {}, k = y + '-' + String(m + 1).padStart(2, '0
     (g.ev || []).forEach(e => { if (e.by === g.me || !C[e.by]) return; let ds = e.d;
       if (e.k === 'a'){ try { ds = anOccur(e, y); } catch (x) { ds = ''; } }
       if (!ds || ds.slice(0, 7) !== k) return; const o = M[ds] = M[ds] || { c: [] };
-      if (!o.c.includes(C[e.by])) o.c.push(C[e.by]); if (e.k === 'a' && !o.an) o.an = { ic: e.ic, n: e.n }; if (e.k === 'x' && g.type === 'room') o.gear = 1; });
+      if (e.k === 'x' && g.type === 'room'){ o.gear = 1; return; }   // 셰어하우스 지출 = 공용요금 → 동그라미 말고 톱니바퀴만
+      if (!o.c.includes(C[e.by])) o.c.push(C[e.by]); if (e.k === 'a' && !o.an) o.an = { ic: e.ic, n: e.n }; });
     if (g.type === 'room') E.forEach(e => { if ((e.date || '').slice(0, 7) === k && gWants(G, e)){ const o = M[e.date] = M[e.date] || { c: [] }; o.gear = 1; } }); });
   return M; }
 function gHasDay(d){ for (const G of GRP){ const g = G.g; if (g) for (const e of (g.ev || [])) if (e.by !== g.me && e.k === 'p' && e.d === d) return true; } return false; }
