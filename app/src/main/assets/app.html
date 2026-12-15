@@ -240,7 +240,18 @@ small.vl{display:flex;align-items:center;justify-content:center;gap:3px}em.vc{wh
 .pl.done i{background:var(--mut2)}.pl.done span{color:var(--mut2);text-decoration:line-through}.pl .ok{flex:none;font-size:12.5px;font-weight:700;color:#1F9D55}
 .pl .rec{flex:none;display:flex;align-items:center;gap:4px;border:1px solid #F2683A;color:#F2683A;background:none;border-radius:16px;padding:6px 11px;font:inherit;font-size:13px;font-weight:700}
 .pl .px{flex:none;border:0;background:none;color:var(--mut2);font-size:15px;padding:4px 2px}
-.padd{display:flex;gap:8px;margin-top:10px}.padd input{min-width:0;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:14px}.padd #pTm{width:92px;flex:none}.padd #pTx{flex:1}.padd button{flex:none;border:0;border-radius:12px;background:#F2683A;color:#fff;font:inherit;font-weight:700;padding:0 14px}
+.padd{display:flex;gap:8px;margin-top:10px}.padd input{min-width:0;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:14px}.padd #pTmB{width:96px;flex:none;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:14px;font-weight:700}.padd #pTmB.ph{color:var(--mut);font-weight:500}
+#tpk{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}#tpk.on{display:flex}
+#tpk .tpC{padding:0;width:100%;max-width:360px;background:#F2F2F7;color:#1C1C1E;border-radius:28px;overflow:hidden}
+#tpk .tpV{background:#4A5E8E;display:flex;align-items:center;justify-content:center;gap:18px;padding:22px 16px}
+#tpk #tpAp{border:0;border-radius:14px;background:#F2683A;color:#fff;font:inherit;font-size:20px;font-weight:800;padding:10px 16px;min-width:76px}
+#tpk .tpT{display:flex;align-items:center;color:#fff;font-size:60px;font-weight:800;letter-spacing:-1px;line-height:1}#tpk .tpT i{font-style:normal;opacity:.55;margin:0 2px}
+#tpk .tpT button{border:0;background:none;color:rgba(255,255,255,.55);font:inherit;padding:0}#tpk .tpT button.on{color:#fff}
+#tpk .tpDl{position:relative;width:260px;height:260px;margin:22px auto 6px;border-radius:50%;background:#E5E5EA;touch-action:none}
+#tpk .tpCn{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#3B82F6}
+#tpk .tpHd{box-sizing:content-box;padding:0;border:0;position:absolute;left:50%;top:50%;width:2px;height:104px;margin-left:-1px;background:#3B82F6;transform-origin:50% 0}#tpk .tpHd b{position:absolute;left:50%;bottom:-20px;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#3B82F6}
+#tpk #tpN span{position:absolute;width:40px;height:40px;margin:-20px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:#1C1C1E;pointer-events:none}#tpk #tpN span.on{color:#fff}
+#tpk .tpBt{display:flex;justify-content:flex-end;gap:6px;padding:8px 14px 14px}#tpk .tpBt button{border:0;background:none;font:inherit;font-size:17px;font-weight:800;color:#4A5E8E;padding:12px 14px}.padd #pTx{flex:1}.padd button{flex:none;border:0;border-radius:12px;background:#F2683A;color:#fff;font:inherit;font-weight:700;padding:0 14px}
 .pal{display:flex;align-items:center;gap:4px;margin-top:8px;flex-wrap:nowrap}.pal>span{flex:none;white-space:nowrap;font-size:12.5px;color:var(--mut2);display:flex;align-items:center;gap:3px;margin-right:2px}.pal button{flex:none;height:30px;padding:0 7px;border-radius:15px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:12.5px}.pal button.on{border-color:#F2683A;background:#F2683A;color:#fff;font-weight:700}.pl em{display:flex;font-style:normal;font-size:11.5px;color:#F2683A;align-items:center;gap:2px;margin-top:1px}.pl span.tw{white-space:normal;display:flex;flex-direction:column}.pl span.tw>u{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .anb{border:0;background:#FFE6F2;color:#C2287A;font:inherit;font-size:12.5px;font-weight:700;border-radius:14px;padding:5px 10px;margin-left:6px;flex:none}
 .anl{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow-y:auto}.ani{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:10px 10px 10px 12px;border:0;text-align:left;color:inherit;font:inherit;width:100%}
@@ -430,6 +441,7 @@ html[lang=ja] #wgTop{font-size:13px!important;padding:8px 10px!important}
   <div class="btns" id="lBtnsB" style="display:none"><button class="btn" id="lRetry" style="background:transparent;color:#fff;border-color:#3A3F4A;white-space:nowrap">처음부터</button><button class="btn" id="lMore" style="background:transparent;color:#fff;border-color:#3A3F4A;white-space:nowrap">임시저장</button><button class="btn pri" id="lOk">저장</button></div>
 </div></div>
 
+<div id="tpk"><div class="tpC"><div class="tpV"><button type="button" id="tpAp"></button><span class="tpT"><button type="button" id="tpVh"></button><i>:</i><button type="button" id="tpVm"></button></span></div><div class="tpDl" id="tpD"><div class="tpHd" id="tpHand"><b></b></div><div class="tpCn"></div><div id="tpN"></div></div><div class="tpBt"><button type="button" id="tpClr">삭제</button><button type="button" id="tpCan">취소</button><button type="button" class="ok" id="tpOk">설정</button></div></div></div>
 <!-- 설정 -->
 <div class="sheet" id="setSheet"><div class="card">
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">설정</b><button class="nav" id="setClose" aria-label="닫기" style="width:40px;height:40px;font-size:20px">✕</button></div>
@@ -887,9 +899,41 @@ function planRows(d){ const mine = (PLANS[d] || []).map(p => ({ k: 'p:' + p.id, 
 function paintPlans(){ const R = planRows(sel);
   $('dSaved').textContent = calHas() ? '구글 캘린더 연결됨' : '';
   $('plans').innerHTML = R.map(p => `<div class="pl${p.done ? ' done' : ''}" data-k="${esc(p.k)}"><i${p.color && !p.done ? ` style="background:${esc(p.color)}"` : ''}></i><b>${p.tm ? esc(p.tm) : '종일'}</b>${p.al && !p.done ? `<span class="tw"><u>${esc(p.t)}</u><em>${BELL12}${esc(alLb(p.al, p.tm))}</em></span>` : `<span>${esc(p.t)}${p.loc ? ' <small>· ' + esc(p.loc) + '</small>' : ''}</span>`}${p.done ? '<small class="ok">✓ 기록함</small>' : `<button class="rec">${MIC14}기록</button>`}${p.own ? '<button class="px" aria-label="일정 지우기">✕</button>' : ''}</div>`).join('')
-    + `<div class="padd"><input id="pTm" type="time" aria-label="시간"><input id="pTx" maxlength="60" placeholder="약속·일정 (예: 회사 회식)" enterkeyhint="done"><button id="pAdd">추가</button></div>`
+    + `<div class="padd"><input id="pTm" type="hidden"><button type="button" id="pTmB" class="ph" aria-label="시간">${tpLabel('')}</button><input id="pTx" maxlength="60" placeholder="약속·일정 (예: 회사 회식)" enterkeyhint="done"><button id="pAdd">추가</button></div>`
     + (calHas() ? `<div class="pal" id="pAl"><span>${BELL12}알림</span>${ALS.map(m => `<button data-m="${m}" class="${m === PAL ? 'on' : ''}">${m ? alLb(m, 'x').replace(' 전', m >= 1440 ? ' 전' : '') : '없음'}</button>`).join('')}</div>` : '')
     + `<div class="pnote">${calHas() ? '추가한 일정은 구글 캘린더에도 들어가요 · 알림은 캘린더가 울려줘요 · ' : '캘린더를 연결하면 약속 알림도 받을 수 있어요 · '}끝나고 <b>기록</b>을 누르면 그날로 바로 말하기가 열려요</div>`; }
+
+// ── 시간 고르기: 오전/오후를 큰 버튼으로 (안드로이드 기본 시계 대신)
+const TP = { a: 0, h: 9, m: 0, md: 'h' };
+function tpWords(){ return LNG === 'ko' ? ['오전', '오후', '삭제', '취소', '설정', '시간'] : LNG === 'ja' ? ['午前', '午後', '削除', 'キャンセル', '設定', '時間'] : LNG === 'zh' ? ['上午', '下午', '刪除', '取消', '設定', '時間'] : LNG === 'de' ? ['vorm.', 'nachm.', 'Löschen', 'Abbrechen', 'OK', 'Zeit'] : LNG === 'fr' ? ['matin', 'aprem', 'Effacer', 'Annuler', 'OK', 'Heure'] : LNG === 'it' ? ['matt.', 'pom.', 'Cancella', 'Annulla', 'OK', 'Ora'] : LNG === 'es' ? ['a. m.', 'p. m.', 'Borrar', 'Cancelar', 'OK', 'Hora'] : LNG === 'pt' ? ['manhã', 'tarde', 'Limpar', 'Cancelar', 'OK', 'Hora'] : ['AM', 'PM', 'Clear', 'Cancel', 'OK', 'Time']; }
+function tpLabel(v){ const w = tpWords(); if (!v) return '🕘 ' + w[5]; const [H, M] = v.split(':').map(Number); return w[H >= 12 ? 1 : 0] + ' ' + ((H % 12) || 12) + ':' + String(M).padStart(2, '0'); }
+function tpPaint(){ const w = tpWords(), hm = TP.md === 'h';
+  $('tpAp').textContent = w[TP.a]; $('tpVh').textContent = TP.h; $('tpVm').textContent = String(TP.m).padStart(2, '0');
+  $('tpVh').classList.toggle('on', hm); $('tpVm').classList.toggle('on', !hm);
+  $('tpClr').textContent = w[2]; $('tpCan').textContent = w[3]; $('tpOk').textContent = w[4];
+  const vals = hm ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55], cur = hm ? TP.h % 12 : TP.m / 5;
+  $('tpN').innerHTML = vals.map((v, k) => { const a = k * Math.PI / 6; return `<span style="left:${130 + 104 * Math.sin(a)}px;top:${130 - 104 * Math.cos(a)}px" class="${Math.round(cur) % 12 === k ? 'on' : ''}">${hm ? v : String(v).padStart(2, '0')}</span>`; }).join('');
+  $('tpHand').style.transform = `rotate(${180 + cur * 30}deg)`; }
+function tpOpen(){ const v = $('pTm').value; let H, M; if (v){ [H, M] = v.split(':').map(Number); } else { const d = new Date(); d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0); H = d.getHours(); M = d.getMinutes(); }
+  TP.a = H >= 12 ? 1 : 0; TP.h = (H % 12) || 12; TP.m = M; TP.md = 'h'; tpPaint(); $('tpk').classList.add('on'); }
+function tpClose(){ $('tpk').classList.remove('on'); }
+function tpSet(v){ $('pTm').value = v; const b = $('pTmB'); if (b){ b.textContent = tpLabel(v); b.classList.toggle('ph', !v); } }
+function tpAt(e){ const r = $('tpD').getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; let a = Math.atan2(x, -y) * 180 / Math.PI; if (a < 0) a += 360;
+  if (TP.md === 'h'){ const k = Math.round(a / 30) % 12; TP.h = k || 12; } else { TP.m = Math.round(a / 6) % 60; } tpPaint(); }
+let tpDrag = false;
+$('tpD').addEventListener('pointerdown', e => { tpDrag = true; try { $('tpD').setPointerCapture(e.pointerId); } catch (x) {} tpAt(e); });
+$('tpD').addEventListener('pointermove', e => { if (tpDrag) tpAt(e); });
+$('tpD').addEventListener('pointerup', e => { if (!tpDrag) return; tpDrag = false; tpAt(e); if (TP.md === 'h'){ TP.md = 'm'; setTimeout(tpPaint, 180); } });
+document.addEventListener('click', e => {
+  if (e.target.closest('#pTmB')){ tpOpen(); return; }
+  if (!e.target.closest('#tpk')) return;
+  const t = e.target;
+  if (t.id === 'tpk' || t.id === 'tpCan'){ tpClose(); return; }
+  if (t.id === 'tpClr'){ tpSet(''); tpClose(); return; }
+  if (t.id === 'tpOk'){ const H = (TP.h % 12) + (TP.a ? 12 : 0); tpSet(String(H).padStart(2, '0') + ':' + String(TP.m).padStart(2, '0')); tpClose(); return; }
+  if (t.id === 'tpAp'){ TP.a = TP.a ? 0 : 1; tpPaint(); return; }
+  if (t.id === 'tpVh'){ TP.md = 'h'; tpPaint(); return; }
+  if (t.id === 'tpVm'){ TP.md = 'm'; tpPaint(); return; } });
 function planAdd(){ const t = ($('pTx').value || '').trim(), tm = $('pTm').value || ''; if (!t){ $('pTx').focus(); return; }
   const p = { id: Date.now().toString(36), tm, t, done: false }, al = calHas() ? PAL : 0;
   if (calHas()) try { const id = +(al && typeof Android.calAdd2 === 'function' ? Android.calAdd2(planCal(), p.id, sel, tm, t, String(tm ? al : 180)) : Android.calAdd(planCal(), p.id, sel, tm, t)); if (id > 0){ p.ev = id; if (al) p.al = al; } } catch (e) {}
@@ -1620,7 +1664,7 @@ window.onVoice = t => { if (Date.now() - CMDT < 1500) { const x = cmdOf(t); if (
       $('lText').value = a.text + (nt ? ' / ' + nt : ''); LR = a.rows.concat(lParse(nt).filter(keep)); LD = LD || a.date; lMode(true); lPaint(); aiFix(); setTimeout(() => nextMiss(0, false), 60); return; }
     review(v, true); }
   else if (t) handle(t); };
-window.onBack = () => { if ($('lSheet').classList.contains('on') && (APP || amtIdx >= 0 || memoIdx >= 0)){ $('lCancel').onclick(); return true; } if ($('lSheet').classList.contains('on')){ recOn(false); if (window.Android && Android.cancel) Android.cancel(); } for (const id of ['setSheet', 'lSheet', 'tSheet', 'sheet']) if ($(id).classList.contains('on')){ $(id).classList.remove('on'); return true; } if (cur !== 'sCal'){ go('sCal'); return true; } return false; };
+window.onBack = () => { if ($('lSheet').classList.contains('on') && (APP || amtIdx >= 0 || memoIdx >= 0)){ $('lCancel').onclick(); return true; } if ($('lSheet').classList.contains('on')){ recOn(false); if (window.Android && Android.cancel) Android.cancel(); } if ($('tpk').classList.contains('on')){ tpClose(); return true; } for (const id of ['setSheet', 'lSheet', 'tSheet', 'sheet']) if ($(id).classList.contains('on')){ $(id).classList.remove('on'); return true; } if (cur !== 'sCal'){ go('sCal'); return true; } return false; };
 function say(m){}   // 앱 목소리는 뺐어요 (화면으로만 알려 줘요)
 // ── 자주 쓰는 항목 (LEARN에 같이 저장: 단어 → 대항목)
 let SUBW = null;   // 사전 단어 (긴 것부터) — 붙여 쓴 말(구두수리)도 안쪽 단어로 대항목 찾기
@@ -2038,5 +2082,6 @@ enUI();
 try { if (sessionStorage.getItem('ss.reSet')){ sessionStorage.removeItem('ss.reSet'); setTimeout(() => { const g = document.querySelector('.gear'); if (g) g.click(); setTimeout(() => { const l = document.getElementById('lgSeg'); if (l) l.scrollIntoView({ block: 'center' }); }, 200); }, 60); } } catch (e) {}
 })();
 </script>
+
 </body>
 </html>
