@@ -332,7 +332,21 @@ html[lang=ja] #wgTop{font-size:13px!important;padding:8px 10px!important}
 .shB{display:flex;gap:8px;margin-top:10px}.shB button{flex:1;height:42px;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);color:var(--fg);font-family:inherit;font-size:14px;font-weight:800}.shB button.pri{background:#F2683A;border-color:#F2683A;color:#fff}#shF .tfH svg{color:#6D7CF2}
 .subB,.proT{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.3px;border-radius:6px;padding:1px 5px;vertical-align:1px}.subB{background:#F2683A;color:#fff}.proT{background:rgba(255,255,255,.25);color:#fff;margin-left:3px}
 .shK{display:flex;flex-direction:column;gap:6px;margin-top:8px}.shI{display:flex;gap:10px;align-items:flex-start;background:var(--soft,#F4F5F8);border-radius:12px;padding:10px 11px}.shI>span{font-size:22px;line-height:1.1;flex:none;width:28px;text-align:center}.shI b{display:block;font-size:14px;font-weight:800;margin-bottom:2px}.shI small{display:block;font-size:12px;color:var(--mut);line-height:1.45}
-.shI b .lim{font-style:normal;font-size:11px;font-weight:800;color:#6D7CF2;background:rgba(109,124,242,.12);border-radius:7px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.shI b .gDot{display:inline-block;width:7px;height:7px;border-radius:4px;margin:0 3px 1px 0;font-style:normal}
+.gList{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.gRow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:14px;background:var(--soft,#F4F5F8);color:var(--fg);padding:10px 12px;font:inherit}.gRow>span{font-size:24px;flex:none}.gRow>div{flex:1;min-width:0}.gRow b{display:block;font-size:15px;font-weight:800}.gRow small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gRow>em{font-style:normal;color:var(--mut2);font-size:20px}
+#gCard{gap:8px}.gTop{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse}.gTop b{font-size:19px;font-weight:800}.gTop .nav{width:40px;height:40px;font-size:20px}
+.gH{font-size:13.5px;font-weight:800;color:var(--mut2);margin-top:6px}
+#gCard input{width:100%;padding:13px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:16px}#gCard input:focus{border-color:#F2683A;outline:0}
+#gCard .gCd{font-size:28px;font-weight:900;letter-spacing:6px;text-align:center;text-transform:uppercase}
+.gTp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gTp button{border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);padding:10px 6px;font:inherit;font-size:14px;font-weight:800}.gTp button span{display:block;font-size:26px;margin-bottom:2px}.gTp button small{display:block;font-size:11.5px;font-weight:600;color:var(--mut)}.gTp button.on{border-color:#F2683A;background:rgba(242,104,58,.1);color:#E2541F}
+.gBtn{width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-size:16px;font-weight:800;background:#F2683A;color:#fff;margin-top:6px}.gBtn.g{background:var(--card);color:var(--fg);border:1.5px solid var(--line)}.gBtn:disabled{opacity:.5}
+.gNote{font-size:12px;color:var(--mut);line-height:1.55;margin-top:4px}
+.gCode{text-align:center;background:var(--soft,#F4F5F8);border-radius:16px;padding:14px 12px}.gCode small{display:block;font-size:12.5px;color:var(--mut)}.gCode>b{display:block;font-size:40px;font-weight:900;letter-spacing:6px;color:#E2541F;margin:4px 0}
+.gMem>div{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px}.gMem i{width:12px;height:12px;border-radius:6px;flex:none}.gMem em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut)}.gTag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:8px;background:rgba(242,104,58,.14);color:#E2541F}.gKick{border:0;background:none;color:var(--mut2);font-size:15px;padding:2px 4px}
+.gLeave{border:0;background:none;color:#E5484D;font:inherit;font-size:14px;font-weight:700;padding:10px;margin-top:4px}
+.psh{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}.psh button{height:32px;padding:0 11px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:12.5px;font-weight:700}.psh button.on{border-color:#F2683A;background:rgba(242,104,58,.1);color:#E2541F}
+.lim{font-style:normal;font-size:11px;font-weight:800;color:#6D7CF2;background:rgba(109,124,242,.12);border-radius:7px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -368,7 +382,7 @@ html[lang=ja] #wgTop{font-size:13px!important;padding:8px 10px!important}
   <section class="scr" id="sPlan">
     <div class="top"><b>일정</b><button class="nav gear" aria-label="설정" style="width:44px;height:44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     <!-- 2026-12-15 공유: 일정 탭 맨 위 (그룹·초대 코드는 서버 연결 후) -->
-    <div class="tmpF pF open" id="shF"><button class="tfH"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.6"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5M14.5 15.2c.8-.5 1.6-.7 2.5-.7 2.3 0 4 1.4 4.5 4"/></svg><b>공유</b><em id="shC">아직 없음</em><span class="ar" aria-hidden="true">›</span></button><div class="tfB"><div class="list" id="shQ"><div class="shK"><div class="shI"><span>👨‍👩‍👧</span><div><b>가족 <i class="lim">최대 5명</i></b><small>생일·제사·약속을 같이 보고 알림도 각자 받아요. 원하면 생활비·가계부까지</small></div></div><div class="shI"><span>💑</span><div><b>커플 <i class="lim">2명</i></b><small>기념일·데이트 약속 같이 보기, 데이트비 같이 보기</small></div></div><div class="shI"><span>🏠</span><div><b>셰어하우스 · 룸메이트 <i class="lim">최대 5명</i></b><small>월세·관리비·공과금·공동 장보기를 같이 기록하고 다 같이 확인해요</small></div></div><div class="shI"><span>👥</span><div><b>모임 · 동호회 <i class="lim">최대 20명</i></b><small>회비 걷기와 회비 지출을 다 같이 확인해요. 누가 냈는지 · 어디에 썼는지 · 남은 회비까지 한눈에</small></div></div></div><div class="qx" style="padding-top:8px"><b class="subB">PRO</b> 그룹 만들기는 구독자 전용 · 초대받으면 무료 · 🔒 나만 보기 기록은 공유 안 돼요</div></div><div class="shB"><button class="pri" id="shNew">＋ 그룹 만들기 <small class="proT">PRO</small></button><button id="shJoin">🔑 코드로 참여</button></div></div></div>
+    <div class="tmpF pF open" id="shF"><button class="tfH"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.6"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5M14.5 15.2c.8-.5 1.6-.7 2.5-.7 2.3 0 4 1.4 4.5 4"/></svg><b>공유</b><em id="shC">아직 없음</em><span class="ar" aria-hidden="true">›</span></button><div class="tfB"><div id="shG" class="gList"></div><div class="list" id="shQ"><div class="shK"><div class="shI"><span>👨‍👩‍👧</span><div><b>가족 <i class="lim">최대 5명</i></b><small>생일·제사·약속을 같이 보고 알림도 각자 받아요. 원하면 생활비·가계부까지</small></div></div><div class="shI"><span>💑</span><div><b>커플 <i class="lim">2명</i></b><small>기념일·데이트 약속 같이 보기, 데이트비 같이 보기</small></div></div><div class="shI"><span>🏠</span><div><b>셰어하우스 · 룸메이트 <i class="lim">최대 5명</i></b><small>월세·관리비·공과금·공동 장보기를 같이 기록하고 다 같이 확인해요</small></div></div><div class="shI"><span>👥</span><div><b>모임 · 동호회 <i class="lim">최대 20명</i></b><small>회비 걷기와 회비 지출을 다 같이 확인해요. 누가 냈는지 · 어디에 썼는지 · 남은 회비까지 한눈에</small></div></div></div><div class="qx" style="padding-top:8px"><b class="subB">PRO</b> 그룹 만들기는 구독자 전용 · 초대받으면 무료 · 🔒 나만 보기 기록은 공유 안 돼요</div></div><div class="shB"><button class="pri" id="shNew">＋ 그룹 만들기 <small class="proT">PRO</small></button><button id="shJoin">🔑 코드로 참여</button></div></div></div>
     <div class="tmpF pF" id="calF"><button class="tfH"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>캘린더 연동</b><em id="calC"></em><span class="ar" aria-hidden="true">›</span></button><div class="tfB"><div class="calBox">
     <button class="csw" id="cOut"><span class="t"><b>지출을 캘린더에 표시</b><small>그날 쓴 돈 합계를 캘린더에 올려요. 구글 캘린더에서도 보여요.</small></span><i class="tg"></i></button>
     <div class="csub" id="cOutSub" style="display:none"><span>올릴 캘린더</span><select id="cOutCal"></select></div>
@@ -442,6 +456,7 @@ html[lang=ja] #wgTop{font-size:13px!important;padding:8px 10px!important}
 </div></div>
 
 <div id="tpk"><div class="tpC"><div class="tpV"><button type="button" id="tpAp"></button><span class="tpT"><button type="button" id="tpVh"></button><i>:</i><button type="button" id="tpVm"></button></span></div><div class="tpDl" id="tpD"><div class="tpHd" id="tpHand"><b></b></div><div class="tpCn"></div><div id="tpN"></div></div><div class="tpBt"><button type="button" id="tpClr">삭제</button><button type="button" id="tpCan">취소</button><button type="button" class="ok" id="tpOk">설정</button></div></div></div>
+<div class="sheet" id="gSheet"><div class="card" id="gCard"></div></div>
 <!-- 설정 -->
 <div class="sheet" id="setSheet"><div class="card">
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">설정</b><button class="nav" id="setClose" aria-label="닫기" style="width:40px;height:40px;font-size:20px">✕</button></div>
@@ -481,6 +496,7 @@ html[lang=ja] #wgTop{font-size:13px!important;padding:8px 10px!important}
     <div class="f"><label>날짜</label><div class="seg" id="anCal" style="margin:0;grid-template-columns:repeat(2,minmax(0,1fr))"><button data-v="0">양력</button><button data-v="1">음력</button></div>
       <div class="rw" style="display:flex;gap:8px;margin-top:6px"><select id="anM"></select><select id="anD"></select></div></div>
     <div class="f"><label>🔔 알림 · 매년 반복</label><div class="chs2" id="anAl"></div></div>
+    <div class="psh" id="anSh"></div>
     <div class="anpv" id="anPv"></div>
     <div class="btns"><button class="btn" id="anCancel">취소</button><button class="btn pri" id="anSave">저장</button></div>
   </div>
@@ -891,7 +907,8 @@ const MIC14 = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
 const BELL12 = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
 const ALS = [0, 30, 60, 180, 1440]; let PAL = 0;
 function alLb(m, tm){ if (!tm) return '전날 밤 9시'; return m >= 1440 ? '하루 전' : m >= 60 ? (m / 60) + '시간 전' : m + '분 전'; }
-function planRows(d){ const mine = (PLANS[d] || []).map(p => ({ k: 'p:' + p.id, tm: p.tm || '', t: p.t, loc: '', done: !!p.done, own: true, ev: p.ev, al: p.al }));
+function planRows(d){ const mine = (PLANS[d] || []).map(p => ({ k: 'p:' + p.id, tm: p.tm || '', t: p.t, loc: p.g ? gName(p.g) : '', done: !!p.done, own: true, ev: p.ev, al: p.al }));
+  try { gEvOn(d).forEach(r => { r.done = !!PDONE[r.k.slice(2)]; r.own = false; mine.push(r); }); } catch (e) {}
   const dd = new Date(d + 'T00:00:00'), cal = (calMonth(dd.getFullYear(), dd.getMonth())[d] || []);
   cal.forEach(v => { const tm = v.a ? '' : hm(v.s), key = d + ':' + v.t + ':' + tm; mine.push({ k: 'c:' + key, tm, t: v.t, loc: '', done: !!PDONE[key], own: false }); });
   anOn(d).forEach(a => { const key = 'a' + a.id + ':' + d; mine.push({ k: 'c:' + key, tm: '', t: a.ic + ' ' + a.n, loc: '', done: !!PDONE[key], own: false, color: '#E64A9B' }); });
@@ -900,6 +917,7 @@ function paintPlans(){ const R = planRows(sel);
   $('dSaved').textContent = calHas() ? '구글 캘린더 연결됨' : '';
   $('plans').innerHTML = R.map(p => `<div class="pl${p.done ? ' done' : ''}" data-k="${esc(p.k)}"><i${p.color && !p.done ? ` style="background:${esc(p.color)}"` : ''}></i><b>${p.tm ? esc(p.tm) : '종일'}</b>${p.al && !p.done ? `<span class="tw"><u>${esc(p.t)}</u><em>${BELL12}${esc(alLb(p.al, p.tm))}</em></span>` : `<span>${esc(p.t)}${p.loc ? ' <small>· ' + esc(p.loc) + '</small>' : ''}</span>`}${p.done ? '<small class="ok">✓ 기록함</small>' : `<button class="rec">${MIC14}기록</button>`}${p.own ? '<button class="px" aria-label="일정 지우기">✕</button>' : ''}</div>`).join('')
     + `<div class="padd"><input id="pTm" type="hidden"><button type="button" id="pTmB" class="ph" aria-label="시간">${tpLabel('')}</button><input id="pTx" maxlength="60" placeholder="약속·일정 (예: 회사 회식)" enterkeyhint="done"><button id="pAdd">추가</button></div>`
+    + (GRP.length ? `<div class="psh" id="pSh">${GRP.map(G => `<button data-g="${esc(G.g.id)}" class="${gTarget() === G.g.id ? 'on' : ''}">${esc(gShLb(G.g.id))}</button>`).join('')}<button data-g="" class="${gTarget() === '' ? 'on' : ''}">🔒 ${gT('나만 보기')}</button></div>` : '')
     + (calHas() ? `<div class="pal" id="pAl"><span>${BELL12}알림</span>${ALS.map(m => `<button data-m="${m}" class="${m === PAL ? 'on' : ''}">${m ? alLb(m, 'x').replace(' 전', m >= 1440 ? ' 전' : '') : '없음'}</button>`).join('')}</div>` : '')
     + `<div class="pnote">${calHas() ? '추가한 일정은 구글 캘린더에도 들어가요 · 알림은 캘린더가 울려줘요 · ' : '캘린더를 연결하면 약속 알림도 받을 수 있어요 · '}끝나고 <b>기록</b>을 누르면 그날로 바로 말하기가 열려요</div>`; }
 
@@ -937,13 +955,15 @@ document.addEventListener('click', e => {
 function planAdd(){ const t = ($('pTx').value || '').trim(), tm = $('pTm').value || ''; if (!t){ $('pTx').focus(); return; }
   const p = { id: Date.now().toString(36), tm, t, done: false }, al = calHas() ? PAL : 0;
   if (calHas()) try { const id = +(al && typeof Android.calAdd2 === 'function' ? Android.calAdd2(planCal(), p.id, sel, tm, t, String(tm ? al : 180)) : Android.calAdd(planCal(), p.id, sel, tm, t)); if (id > 0){ p.ev = id; if (al) p.al = al; } } catch (e) {}
-  PAL = 0;
+  PAL = 0; { const gt = gTarget(); if (gt){ p.g = gt; gPush(gt, { id: p.id, k: 'p', d: sel, tm, t }); } }
   (PLANS[sel] = PLANS[sel] || []).push(p); save('ss.plans', PLANS); paintPlans(); paintCal(); toast(p.al ? '일정을 넣었어요 · ' + alLb(p.al, p.tm) + '에 알려드려요' : p.ev ? '일정을 넣었어요 · 구글 캘린더에도 보여요' : '일정을 넣었어요'); }
 function planDone(k){ if (!k) return; if (k.startsWith('p:')){ for (const d in PLANS){ const p = (PLANS[d] || []).find(x => 'p:' + x.id === k); if (p){ p.done = true; save('ss.plans', PLANS); } } } else { PDONE[k.slice(2)] = true; save('ss.pdone', PDONE); } }
 $('plans').addEventListener('click', e => { if (e.target.closest('#pAdd')){ planAdd(); return; }
+  const gb = e.target.closest('#pSh button'); if (gb){ PSH = gb.dataset.g; save('ss.psh', PSH); $('pSh').querySelectorAll('button').forEach(b => b.classList.toggle('on', b === gb)); return; }
   const ab = e.target.closest('#pAl button'); if (ab){ PAL = +ab.dataset.m; $('pAl').querySelectorAll('button').forEach(b => b.classList.toggle('on', b === ab)); return; }
   const row = e.target.closest('.pl'); if (!row) return; const k = row.dataset.k;
   if (e.target.closest('.px')){ const id = k.slice(2), arr = PLANS[sel] || [], p = arr.find(x => x.id === id); if (!p || !confirm('"' + p.t + '" 일정을 지울까요?')) return;
+    if (p.g) gPush(p.g, { id: p.id, del: 1 });
     if (p.ev && calHas()) try { Android.calDel(String(p.ev)); } catch (x) {} PLANS[sel] = arr.filter(x => x.id !== id); if (!PLANS[sel].length) delete PLANS[sel]; save('ss.plans', PLANS); paintPlans(); paintCal(); return; }
   if (e.target.closest('.rec')){ const t = row.querySelector('span').firstChild.textContent; PPLAN = k; TDATE = sel; try { localStorage.removeItem('ss.draft2'); } catch (x) {} listen('spend'); toast('"' + t + '" — 쓴 돈을 말해 주세요'); } });
 $('plans').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'pTx'){ e.preventDefault(); planAdd(); } });
@@ -971,7 +991,7 @@ function paintAnniv(){ const today = ymd(new Date());
     return `<button class="ani" data-id="${esc(a.id)}"><span class="ic">${esc(a.ic)}</span><span class="m"><b>${esc(a.n)}</b><small><span class="tg2 ${a.lun ? 'lu' : 'so'}">${a.lun ? '음력' : '양력'}</span>${a.lun ? a.m + '.' + a.d + ' → ' : ''}${dsLabel(nx)}${a.al ? ' · 🔔 ' + al : ''}</small></span><span class="dd"><b class="${n <= 30 ? 'near' : ''}">${dday(nx)}</b><small>매년</small></span><span class="x" data-x="1" aria-label="지우기">✕</span></button>`; }).join('')
     : '<div class="empty">아직 기념일이 없어요<br>생일·결혼기념일·제사를 넣어 보세요</div>'; }
 let AF = null;
-function anForm(a){ AF = a ? Object.assign({}, a) : { id: Date.now().toString(36), ic: '🎂', n: '', lun: false, m: new Date().getMonth() + 1, d: new Date().getDate(), al: 2, isNew: true };
+function anForm(a){ AF = a ? Object.assign({}, a) : { id: Date.now().toString(36), ic: '🎂', n: '', lun: false, m: new Date().getMonth() + 1, d: new Date().getDate(), al: 2, isNew: true }; if (AF.isNew) AF.g = gTarget(); AF.g0 = AF.g || '';
   $('anFT').textContent = AF.isNew ? '기념일 추가' : '기념일 고치기'; $('anName').value = AF.n;
   $('anListV').style.display = 'none'; $('anFormV').style.display = 'flex'; anFormPaint(); }
 function anFormPaint(){ $('anIc').innerHTML = AN_IC.map(i => `<button class="${i === AF.ic ? 'on' : ''}" data-i="${i}">${i}</button>`).join('');
@@ -979,6 +999,7 @@ function anFormPaint(){ $('anIc').innerHTML = AN_IC.map(i => `<button class="${i
   $('anM').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}월</option>`).join(''); $('anM').value = AF.m;
   const maxD = AF.lun ? 30 : new Date(2024, AF.m, 0).getDate(); if (AF.d > maxD) AF.d = maxD;
   $('anD').innerHTML = Array.from({ length: maxD }, (_, i) => `<option value="${i + 1}">${i + 1}일</option>`).join(''); $('anD').value = AF.d;
+  $('anSh').innerHTML = GRP.length ? GRP.map(G => `<button data-g="${esc(G.g.id)}" class="${(AF.g || '') === G.g.id ? 'on' : ''}">${esc(gShLb(G.g.id))}</button>`).join('') + `<button data-g="" class="${!AF.g ? 'on' : ''}">🔒 ${gT('나만 보기')}</button>` : '';
   $('anAl').innerHTML = AN_AL.map(([v, l]) => `<button class="${v === (AF.al || 0) ? 'on' : ''}" data-a="${v}">${l}</button>`).join('');
   const today = ymd(new Date()), n1 = anNext(AF, today), n2 = n1 ? anNext(AF, dsOf(dnOf(n1) + 1)) : null;
   $('anPv').innerHTML = n1 ? `${esc(AF.ic)} ${n1.slice(0, 4) === today.slice(0, 4) ? '올해' : n1.slice(0, 4) + '년'} <b>${dsLabel(n1).replace(/^\d+년 /, '')}</b>${n2 ? ` · 다음 <b>${dsLabel(n2)}</b>` : ''}<br>${calHas() ? '2050년까지 매년 캘린더에 넣어 둘게요' + (AF.al ? ' · 알림은 캘린더가 울려요' : '') : '캘린더를 연결하면 매년 알림도 받을 수 있어요'}` : '날짜를 확인해 주세요'; }
@@ -992,20 +1013,145 @@ $('anCal').onclick = e => { const b = e.target.closest('button'); if (b){ AF.lun
 $('anM').onchange = () => { AF.m = +$('anM').value; anFormPaint(); }; $('anD').onchange = () => { AF.d = +$('anD').value; anFormPaint(); };
 $('anAl').onclick = e => { const b = e.target.closest('button'); if (b){ AF.al = +b.dataset.a; anFormPaint(); } };
 $('anName').oninput = () => { AF.n = $('anName').value; };
+$('anSh').onclick = e => { const b = e.target.closest('button[data-g]'); if (!b) return; AF.g = b.dataset.g; $('anSh').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
 $('anSave').onclick = () => { const n = ($('anName').value || '').trim(); if (!n){ $('anName').focus(); return; } AF.n = n;
-  const a = { id: AF.id, ic: AF.ic, n: AF.n, lun: AF.lun, m: AF.m, d: AF.d, al: AF.al || 0 };
+  const a = { id: AF.id, ic: AF.ic, n: AF.n, lun: AF.lun, m: AF.m, d: AF.d, al: AF.al || 0 }; if (AF.g && gFind(AF.g)) a.g = AF.g;
+  if (AF.g0 && AF.g0 !== a.g) gPush(AF.g0, { id: a.id, del: 1 }); if (a.g) gPush(a.g, { id: a.id, k: 'a', n: a.n, ic: a.ic, lun: a.lun, m: a.m, d: a.d });
   const i = ANNIV.findIndex(x => x.id === a.id); if (i >= 0) ANNIV[i] = a; else ANNIV.push(a);
   anSave(); anSync(a); paintAnniv(); $('anFormV').style.display = 'none'; $('anListV').style.display = ''; try { paintCal(); } catch (e) {} toast('기념일을 넣었어요'); };
+// ── 일정 공유 (2026-12-15): 그룹 만들기 · 초대 코드 · 코드로 참여 · 약속/기념일 같이 보기 (서버: moneybook-ai, KV SHARE)
+let GRP = load('ss.grps', []), PSH = load('ss.psh', null);   // PSH: 마지막에 고른 공유 대상 (그룹 id · '' = 나만 보기 · null = 첫 그룹)
+const GT = { family: ['👨‍👩‍👧', '가족', 5], couple: ['💑', '커플', 2], room: ['🏠', '셰어하우스 · 룸메이트', 5], club: ['👥', '모임 · 동호회', 20] };
+const gT = k => { try { return trS(k); } catch (e) { return k; } };
+const gSaveL = () => save('ss.grps', GRP);
+const gAuth = G => ({ gid: G.g.id, mid: G.g.me, tok: G.tok });
+const gFind = id => GRP.find(G => G.g && G.g.id === id);
+async function gCall(b){ const ac = new AbortController(), t = setTimeout(() => ac.abort(), 12000);
+  try { const r = await fetch(AI_URL, { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', 'X-App-Token': AI_TOKEN, 'X-User': AI_UID }, body: JSON.stringify(b) }); return await r.json().catch(() => ({ error: 'x' })); }
+  catch (e) { return { error: 'net' }; } finally { clearTimeout(t); } }
+function gErr(j){ toast(gT(j.error === 'net' ? '인터넷 연결을 확인해 주세요' : j.error === 'code' ? '코드가 맞지 않거나 48시간이 지났어요' : j.error === 'full' ? '그룹 인원이 다 찼어요' : j.error === 'noshare' ? '공유 서버를 준비하고 있어요' : '잠시 후 다시 해 주세요')); }
+function gTarget(){ if (!GRP.length) return ''; if (PSH === null || PSH === undefined) return GRP[0].g.id; return PSH && gFind(PSH) ? PSH : ''; }
+// 올릴 것: 그룹마다 대기열(q)에 넣고 바로 보내 봄 — 인터넷이 없으면 다음에 다시
+function gPush(gid, ev){ const G = gFind(gid); if (!G) return; (G.q = G.q || []).push(ev); gSaveL(); gFlush(G); }
+async function gFlush(G){ if (!G.q || !G.q.length || G.busy) return; G.busy = 1; const L = G.q.slice(0, 50);
+  const j = await gCall({ kind: 'g.put', ...gAuth(G), ev: L }); G.busy = 0;
+  if (j.ok){ G.q = G.q.slice(L.length); G.g = j.g; gSaveL(); gPaintAll(); if (G.q.length) gFlush(G); } else if (j.error === 'gone') gGone(G); }
+function gGone(G){ GRP = GRP.filter(x => x !== G); gSaveL(); toast(gT('공유 그룹에서 나가졌어요') + ' · ' + G.g.name); gPaintAll(); }
+let gLast = 0;
+async function gSync(force){ if (!GRP.length) return; if (!force && Date.now() - gLast < 20000) return; gLast = Date.now();
+  let ch = false;
+  for (const G of [...GRP]){ if (G.q && G.q.length) await gFlush(G);
+    const j = await gCall({ kind: 'g.get', ...gAuth(G) });
+    if (j.ok){ if (!G.g || j.g.v !== G.g.v || j.g.code !== G.g.code){ G.g = j.g; ch = true; } } else if (j.error === 'gone'){ gGone(G); } }
+  if (ch){ gSaveL(); gPaintAll(); } }
+function gPaintAll(){ try { paintPlanTab(); } catch (e) {} try { paintCal(); } catch (e) {} try { if ($('gSheet').classList.contains('on') && GV.m === 'det') gRender(); } catch (e) {} }
+// 다른 사람이 올린 약속·기념일 (그 날짜)
+function gEvOn(d){ const R = [], many = GRP.length > 1;
+  GRP.forEach(G => { const g = G.g; if (!g) return; const M = {}; g.members.forEach(m => M[m.id] = m);
+    (g.ev || []).forEach(e => { if (e.by === g.me) return; const m = M[e.by]; if (!m) return; const loc = m.name + (many ? ' · ' + g.name : '');
+      if (e.k === 'p' && e.d === d) R.push({ k: 's:' + g.id + ':' + e.key, tm: e.tm || '', t: e.t, loc, color: m.color, who: m.name });
+      else if (e.k === 'a'){ try { if (anOccur(e, +d.slice(0, 4)) === d) R.push({ k: 's:' + g.id + ':' + e.key + ':' + d, tm: '', t: e.ic + ' ' + e.n, loc, color: m.color, who: m.name }); } catch (x) {} } }); });
+  return R; }
+function gHasDay(d){ for (const G of GRP){ const g = G.g; if (g) for (const e of (g.ev || [])) if (e.by !== g.me && e.k === 'p' && e.d === d) return true; } return false; }
+const gShLb = gid => LNG === 'ko' ? gName(gid) + '에 공유' : gT('공유') + ': ' + gName(gid);
+const gName = gid => { const G = gFind(gid); return G ? GT[G.g.type][0] + ' ' + G.g.name : ''; };
+// 나라별 메신저 (2026-12-15): 한국 카톡 · 일본·대만 라인 · 유럽·중남미 왓츠앱 · 나머지는 공유 창
+function gMsgr(){ const c = CTRY;
+  if (c === 'KR') return ['💬 ' + gT('카카오톡으로 보내기'), 'com.kakao.talk', '#FEE500', '#3C1E1E'];
+  if (c === 'JP' || c === 'TW') return ['💬 ' + gT('LINE으로 보내기'), 'jp.naver.line.android', '#06C755', '#fff'];
+  if (['GB', 'IE', 'DE', 'AT', 'CH', 'IT', 'ES', 'PT', 'BR', 'MX', 'AR', 'CO', 'CL', 'SG', 'HK', 'BE'].includes(c)) return ['💬 ' + gT('WhatsApp으로 보내기'), 'com.whatsapp', '#25D366', '#fff'];
+  return ['📨 ' + gT('초대 보내기'), '', '#F2683A', '#fff']; }
+const GINV = { ko: (n, c, u) => `[음성 머니북] '${n}' 일정 공유에 초대해요 🙌\n초대 코드: ${c}\n👉 ${u}\n(앱 → 일정 → 코드로 참여 · 48시간 안에)`,
+  en: (n, c, u) => `[Voice Moneybook] Join '${n}' to share plans 🙌\nInvite code: ${c}\n👉 ${u}\n(App → Schedule → Join with code · within 48 hours)`,
+  ja: (n, c, u) => `[音声家計簿]「${n}」の予定共有に招待します 🙌\n招待コード: ${c}\n👉 ${u}\n(アプリ → 予定 → コードで参加 · 48時間以内)`,
+  zh: (n, c, u) => `[語音記帳本] 邀請你加入「${n}」一起看行程 🙌\n邀請碼：${c}\n👉 ${u}\n（App → 行程 → 用代碼加入 · 48 小時內）`,
+  de: (n, c, u) => `[Voice Moneybook] Tritt „${n}“ bei und teile Termine 🙌\nEinladungscode: ${c}\n👉 ${u}\n(App → Termine → Mit Code beitreten · innerhalb von 48 Std.)`,
+  fr: (n, c, u) => `[Voice Moneybook] Rejoins « ${n} » pour partager l’agenda 🙌\nCode d’invitation : ${c}\n👉 ${u}\n(App → Agenda → Rejoindre avec un code · sous 48 h)`,
+  it: (n, c, u) => `[Voice Moneybook] Unisciti a “${n}” per condividere gli impegni 🙌\nCodice invito: ${c}\n👉 ${u}\n(App → Agenda → Unisciti con codice · entro 48 ore)`,
+  es: (n, c, u) => `[Voice Moneybook] Únete a «${n}» para compartir la agenda 🙌\nCódigo de invitación: ${c}\n👉 ${u}\n(App → Agenda → Unirse con código · en 48 horas)`,
+  pt: (n, c, u) => `[Voice Moneybook] Entre em “${n}” para compartilhar a agenda 🙌\nCódigo de convite: ${c}\n👉 ${u}\n(App → Agenda → Entrar com código · em 48 horas)` };
+const gCodeFmt = c => c ? c.slice(0, 3) + ' ' + c.slice(3) : '';
+// ── 그룹 창 (만들기 · 자세히 · 코드로 참여)
+let GV = { m: 'new', type: 'family', gid: '', code: '', peek: null };
+function gOpen(m, o){ GV = Object.assign({ m, type: 'family', gid: '', code: '', peek: null }, o || {}); gRender(); $('gSheet').classList.add('on'); if (m === 'det') gSync(true); }
+function gClose(){ $('gSheet').classList.remove('on'); }
+function gRender(){ const C = $('gCard'), back = `<div class="gTop"><button class="nav" id="gX" aria-label="닫기">✕</button>`;
+  if (GV.m === 'new'){
+    C.innerHTML = back + `<b>${gT('그룹 만들기')}</b></div>
+      <div class="gH">${gT('어떤 그룹인가요?')}</div>
+      <div class="gTp">${Object.entries(GT).map(([k, v]) => `<button data-t="${k}" class="${GV.type === k ? 'on' : ''}"><span>${v[0]}</span>${gT(v[1])}<small>${v[2] === 2 ? gT('2명') : gT('최대 ' + v[2] + '명')}</small></button>`).join('')}</div>
+      <div class="gH">${gT('그룹 이름')}</div><input id="gNm" maxlength="24" placeholder="${esc(gT('예: 우리 가족'))}">
+      <div class="gH">${gT('그룹에서 쓸 내 이름')}</div><input id="gMe" maxlength="12" placeholder="${esc(gT('예: 아빠, 지민'))}" value="${esc(load('ss.gme', ''))}">
+      <div class="gNote">${gT('같이 보는 것: 📅 약속 · 🎂 기념일')}<br>${gT('지출 기록은 공유하지 않아요')}</div>
+      <button class="gBtn" id="gMake">${gT('그룹 만들기')}</button>`;
+    return; }
+  if (GV.m === 'join'){ const P = GV.peek;
+    C.innerHTML = back + `<b>${gT('코드로 참여')}</b></div>
+      <div class="gH">${gT('받은 초대 코드')}</div><input id="gCd" class="gCd" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="K7Q 29M" value="${esc(gCodeFmt(GV.code))}">
+      ${P ? `<div class="gRow"><span>${GT[P.type] ? GT[P.type][0] : '👥'}</span><div><b>${esc(P.name)}</b><small>${esc(P.by)} · ${gT('참여 중')} ${P.count}/${P.max}</small></div></div>
+      <div class="gH">${gT('그룹에서 쓸 내 이름')}</div><input id="gMe" maxlength="12" placeholder="${esc(gT('예: 엄마, 민수'))}" value="${esc(load('ss.gme', ''))}">
+      <button class="gBtn" id="gGo">${gT('참여하기')}</button>` : `<button class="gBtn" id="gPk">${gT('확인')}</button>`}
+      <div class="gNote">${gT('초대받으면 무료예요 · 약속·기념일만 같이 봐요')}<br>${gT('🔒 나만 보기로 넣은 약속은 공유 안 돼요')}</div>`;
+    return; }
+  const G = gFind(GV.gid); if (!G){ gClose(); return; } const g = G.g, own = g.owner === g.me, live = own && g.code && g.codeExp > Date.now(), M = gMsgr();
+  const hrs = live ? Math.max(1, Math.round((g.codeExp - Date.now()) / 3600e3)) : 0;
+  C.innerHTML = back + `<b>${GT[g.type][0]} ${esc(g.name)}</b></div>`
+    + (own ? (g.members.length >= g.max ? `<div class="gNote">${gT('그룹 인원이 다 찼어요')} (${g.members.length}/${g.max})</div>`
+      : live ? `<div class="gCode"><small>${gT('이 코드를 보내 주세요')}</small><b>${gCodeFmt(g.code)}</b><small>${gT('남은 시간')} ${hrs}${LNG === 'ko' ? '시간' : LNG === 'ja' ? '時間' : LNG === 'zh' ? ' 小時' : ' h'}</small>
+        <button class="gBtn" id="gSend" style="background:${M[2]};color:${M[3]}">${M[0]}</button><button class="gBtn g" id="gCopy">${gT('코드 복사')}</button></div>`
+      : `<div class="gCode"><small>${gT('초대 코드 시간이 지났어요')}</small><button class="gBtn" id="gNewCode">${gT('새 초대 코드 만들기')}</button></div>`) : '')
+    + `<div class="gH">${gT('멤버')} ${g.members.length}/${g.max}</div><div class="gMem">${g.members.map(m => `<div><i style="background:${esc(m.color)}"></i><b>${esc(m.name)}</b>${m.id === g.owner ? `<span class="gTag">${gT('만든 사람')}</span>` : ''}<em>${m.id === g.me ? gT('나') : ''}</em>${own && m.id !== g.me ? `<button class="gKick" data-w="${esc(m.id)}" aria-label="내보내기">✕</button>` : ''}</div>`).join('')}</div>`
+    + `<div class="gNote">${gT('약속을 넣을 때 이 그룹을 고르면 멤버 모두에게 보여요')}</div>`
+    + `<button class="gLeave" id="gLeave">${gT('그룹 나가기')}</button>`; }
+$('gSheet').addEventListener('click', async e => { const t = e.target;
+  if (t === $('gSheet') || t.closest('#gX')){ gClose(); return; }
+  const tp = t.closest('.gTp button'); if (tp){ GV.type = tp.dataset.t; $('gCard').querySelectorAll('.gTp button').forEach(b => b.classList.toggle('on', b === tp)); return; }
+  if (t.closest('#gMake')){ const name = $('gNm').value.trim(), me = $('gMe').value.trim(); if (!name){ $('gNm').focus(); return; } if (!me){ $('gMe').focus(); return; }
+    t.disabled = true; const j = await gCall({ kind: 'g.create', type: GV.type, name, me }); t.disabled = false; if (!j.ok){ gErr(j); return; }
+    save('ss.gme', me); GRP.push({ tok: j.tok, g: j.g, q: [] }); if (PSH === null) PSH = null; gSaveL(); gOpen('det', { gid: j.g.id }); gPaintAll(); toast(gT('그룹을 만들었어요')); return; }
+  if (t.closest('#gPk')){ gPeek(); return; }
+  if (t.closest('#gGo')){ const me = $('gMe').value.trim(); if (!me){ $('gMe').focus(); return; } if (GRP.some(G => G.g.name === GV.peek.name && G.g.id && GV.peek.gid === G.g.id)) return;
+    t.disabled = true; const j = await gCall({ kind: 'g.join', code: GV.code, me }); t.disabled = false; if (!j.ok){ gErr(j); return; }
+    save('ss.gme', me); GRP.push({ tok: j.tok, g: j.g, q: [] }); gSaveL(); gOpen('det', { gid: j.g.id }); gPaintAll(); toast(gT('그룹에 참여했어요')); return; }
+  const G = gFind(GV.gid); if (!G) return; const g = G.g;
+  if (t.closest('#gSend')){ const M = gMsgr(), u = AI_URL + '/j/' + g.code, txt = (GINV[LNG] || GINV.en)(g.name, gCodeFmt(g.code), u);
+    if (window.Android && Android.shareText) Android.shareText(txt, M[1]); else { try { navigator.clipboard.writeText(txt); } catch (x) {} toast(gT('초대 글을 복사했어요')); } return; }
+  if (t.closest('#gCopy')){ try { if (window.Android && Android.copy) Android.copy(g.code); else navigator.clipboard.writeText(g.code); } catch (x) {} toast(gT('코드를 복사했어요')); return; }
+  if (t.closest('#gNewCode')){ const j = await gCall({ kind: 'g.code', ...gAuth(G) }); if (!j.ok){ gErr(j); return; } G.g = j.g; gSaveL(); gRender(); return; }
+  const kb = t.closest('.gKick'); if (kb){ const m = g.members.find(x => x.id === kb.dataset.w); if (!m || !confirm(m.name + ' — ' + gT('그룹에서 내보낼까요?'))) return;
+    const j = await gCall({ kind: 'g.kick', ...gAuth(G), who: m.id }); if (!j.ok){ gErr(j); return; } G.g = j.g; gSaveL(); gRender(); gPaintAll(); return; }
+  if (t.closest('#gLeave')){ if (!confirm(g.name + ' — ' + gT('그룹에서 나갈까요?') + '\n' + gT('내가 올린 약속·기념일도 그룹에서 빠져요'))) return;
+    const j = await gCall({ kind: 'g.leave', ...gAuth(G) }); if (!j.ok && j.error !== 'gone'){ gErr(j); return; }
+    GRP = GRP.filter(x => x !== G); if (PSH === g.id) PSH = null; save('ss.psh', PSH); gSaveL();
+    for (const d in PLANS) (PLANS[d] || []).forEach(p => { if (p.g === g.id) delete p.g; }); save('ss.plans', PLANS); ANNIV.forEach(a => { if (a.g === g.id) delete a.g; }); anSave();
+    gClose(); gPaintAll(); toast(gT('그룹에서 나왔어요')); } });
+$('gSheet').addEventListener('input', e => { if (e.target.id !== 'gCd') return; const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); GV.code = v; const f = gCodeFmt(v); if (e.target.value !== f) e.target.value = f; if (v.length === 6 && !GV.peek) gPeek(); });
+async function gPeek(){ if ((GV.code || '').length !== 6){ toast(gT('코드 6자리를 넣어 주세요')); return; } const j = await gCall({ kind: 'g.peek', code: GV.code }); if (!j.ok){ gErr(j); return; } GV.peek = j; gRender(); try { $('gMe').focus(); } catch (e) {} }
+// 일정 탭 맨 위 공유 폴더: 내 그룹 목록
+function gPaintFolder(){ if (!$('shG')) return; $('shC').textContent = GRP.length ? (LNG === 'ko' ? GRP.length + '개 그룹' : '👥 ' + GRP.length) : gT('아직 없음'); $('shF').classList.toggle('has', !!GRP.length);
+  $('shG').innerHTML = GRP.map(G => { const g = G.g; return `<button class="gRow" data-g="${esc(g.id)}"><span>${GT[g.type][0]}</span><div><b>${esc(g.name)}</b><small>${g.members.map(m => esc(m.name)).join(' · ')}</small></div><em>›</em></button>`; }).join('');
+  $('shQ').style.display = GRP.length ? 'none' : ''; }
+$('shG').onclick = e => { const b = e.target.closest('[data-g]'); if (b) gOpen('det', { gid: b.dataset.g }); };
+$('shNew').onclick = () => gOpen('new');
+$('shJoin').onclick = () => gOpen('join');
+window.onJoin = () => { let c = ''; try { c = (window.Android && Android.takeJoin && Android.takeJoin()) || ''; } catch (e) {} if (!/^[A-Z0-9]{6}$/.test(c)) return;
+  for (const id of ['setSheet', 'tSheet', 'sheet', 'aSheet']) try { $(id).classList.remove('on'); } catch (e) {}
+  go('sPlan'); gOpen('join', { code: c }); gPeek(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) gSync(); });
+setTimeout(() => { gSync(true); try { window.onJoin(); } catch (e) {} }, 1200);
+
 // ── 일정 탭 (2026-12-15): 기념일 · 내 약속 폴더, 간략히 한 줄
 function paintPlanTab(){ const today = ymd(new Date());
   const A = ANNIV.map(a => ({ a, nx: anNext(a, today) })).filter(x => x.nx).sort((x, y) => x.nx < y.nx ? -1 : 1);
   $('anC').textContent = A.length ? A.length + '개' : '비어 있음'; $('anF').classList.toggle('has', !!A.length);
   $('anQ').innerHTML = A.length ? A.map(({ a, nx }) => { const n = dnOf(nx) - dnOf(today); return `<div class="tc tq" data-an="${esc(a.id)}"><span class="qe">${esc(a.ic)}</span><span class="qn"><b>${esc(a.n)}</b><small>${a.lun ? '음력 ' + a.m + '.' + a.d + ' · ' : ''}${dsLabel(nx)}</small></span><b class="qy${n <= 7 ? ' near' : ''}">${dday(nx)}</b></div>`; }).join('') : '<div class="qx">생일·결혼기념일·제사를 넣어 두면 해마다 알려 드려요</div>';
   const P = []; Object.keys(PLANS).filter(d => d >= today).sort().forEach(d => (PLANS[d] || []).filter(p => !p.done).sort((x, y) => (x.tm || '') < (y.tm || '') ? -1 : 1).forEach(p => P.push({ d, p })));
+  GRP.forEach(G => { const g = G.g; if (!g) return; (g.ev || []).forEach(e => { if (e.k !== 'p' || e.by === g.me || !e.d || e.d < today) return; const m = g.members.find(x => x.id === e.by); if (m) P.push({ d: e.d, p: { tm: e.tm, t: e.t, who: m.name, color: m.color } }); }); });
+  P.sort((a, b) => (a.d + (a.p.tm || '')) < (b.d + (b.p.tm || '')) ? -1 : 1); try { gPaintFolder(); } catch (e) {}
   $('plC').textContent = P.length ? P.length + '개' : '비어 있음'; $('plF').classList.toggle('has', !!P.length);
-  $('plQ').innerHTML = P.length ? P.slice(0, 30).map(({ d, p }) => `<div class="tc tq" data-pd="${d}"><span class="qt">${p.tm ? esc(p.tm) : '종일'}</span><span class="qn"><b>${esc(p.t)}</b><small>${dsLabel(d)}${p.al ? ' · 🔔' : ''}</small></span><b class="qy${d === today ? ' near' : ''}">${dday(d)}</b></div>`).join('') : '<div class="qx">홈 달력에서 날짜를 누르고 약속을 넣어 보세요</div>'; }
+  $('plQ').innerHTML = P.length ? P.slice(0, 30).map(({ d, p }) => `<div class="tc tq" data-pd="${d}"><span class="qt">${p.tm ? esc(p.tm) : '종일'}</span><span class="qn"><b>${esc(p.t)}</b><small>${dsLabel(d)}${p.al ? ' · 🔔' : ''}${p.who ? ` · <i class="gDot" style="background:${esc(p.color)}"></i>${esc(p.who)}` : p.g ? ' · ' + esc(gName(p.g)) : ''}</small></span><b class="qy${d === today ? ' near' : ''}">${dday(d)}</b></div>`).join('') : '<div class="qx">홈 달력에서 날짜를 누르고 약속을 넣어 보세요</div>'; }
 $('shBtn').onclick = () => { go('sPlan'); $('shF').classList.add('open'); $('sPlan').scrollTop = 0; };   // 홈 '일정 공유' → 일정 탭 맨 위 공유 폴더
-$('shNew').onclick = $('shJoin').onclick = () => toast('공유는 서버 연결 후 열려요');   // TODO 1단계: 그룹 만들기·코드로 참여 · 인원 한도(2026-12-15): 가족 5명, 커플 2명, 셰어하우스 5명, 모임 20명 (만든 사람 포함)
+//   // TODO 1단계: 그룹 만들기·코드로 참여 · 인원 한도(2026-12-15): 가족 5명, 커플 2명, 셰어하우스 5명, 모임 20명 (만든 사람 포함)
 document.querySelectorAll('#sPlan .tfH').forEach(b => b.onclick = () => b.parentNode.classList.toggle('open'));
 $('anQ').onclick = e => { const r = e.target.closest('[data-an]'); if (!r) return; const a = ANNIV.find(x => x.id === r.dataset.an); if (a){ anForm(a); $('aSheet').classList.add('on'); } };
 $('anQAdd').onclick = () => { anForm(null); $('aSheet').classList.add('on'); };
@@ -1016,7 +1162,7 @@ $('anClose').addEventListener('click', () => { if (cur === 'sPlan') paintPlanTab
 $('anSave').addEventListener('click', () => { if (cur === 'sPlan') setTimeout(paintPlanTab, 0); });
 $('anList').onclick = e => { const b = e.target.closest('.ani'); if (!b) return; const a = ANNIV.find(x => x.id === b.dataset.id); if (!a) return;
   if (e.target.closest('[data-x]')){ if (!confirm('"' + a.n + '" 기념일을 지울까요?\n캘린더에 넣어 둔 해마다의 일정도 같이 지워져요.')) return;
-    ANNIV = ANNIV.filter(x => x.id !== a.id); anSave(); try { Android.annDel(a.id); } catch (x) {} paintAnniv(); try { paintCal(); } catch (x) {} return; }
+    if (a.g) gPush(a.g, { id: a.id, del: 1 }); ANNIV = ANNIV.filter(x => x.id !== a.id); anSave(); try { Android.annDel(a.id); } catch (x) {} paintAnniv(); try { paintCal(); } catch (x) {} return; }
   anForm(a); };
 function paintDiary(){ const dd = new Date(sel + 'T00:00:00'), today = ymd(new Date());
   $('dTitle').textContent = sel === today ? '오늘 일정' : (dd.getMonth() + 1) + '월 ' + dd.getDate() + '일 일정'; paintPlans();
@@ -1127,7 +1273,7 @@ function paintCal(){
   for (let d = 1; d <= days; d++){
     const ds = key + '-' + String(d).padStart(2, '0'), sum = mon.filter(e => e.date === ds).reduce((s, e) => s + e.amt, 0), w = (first + d - 1) % 7;
     const hn = holOf(ds), LL = (CTRY === 'JP' || (CTRY !== 'KR' && !['TW', 'HK', 'SG'].includes(CTRY) && LNG !== 'ko')) ? null : lunarOf(ds), lu = LL && (w === 0 || LL.d === 1 || LL.d === 15) ? (LL.leap ? '윤' : '') + LL.m + '.' + LL.d : '', an = anOn(ds)[0];
-    h += `<button class="day${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${hn ? ' hol' : ''}${ds === today ? ' today' : ''}${ds === sel ? ' sel' : ''}${(PLANS[ds] || []).some(p => !p.done) || EVD[ds] ? ' hp' : ''}" data-d="${ds}"><i>${d}</i>${hn ? `<em class="hn">${esc(hn)}</em>` : an ? `<em class="an">${esc(an.ic + an.n)}</em>` : lu ? `<u class="lu">${lu}</u>` : ''}<small>${sum ? short(sum) : ''}</small>${DIARY[ds] ? '<b class="dm"></b>' : ''}</button>`;
+    h += `<button class="day${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${hn ? ' hol' : ''}${ds === today ? ' today' : ''}${ds === sel ? ' sel' : ''}${(PLANS[ds] || []).some(p => !p.done) || EVD[ds] || gHasDay(ds) ? ' hp' : ''}" data-d="${ds}"><i>${d}</i>${hn ? `<em class="hn">${esc(hn)}</em>` : an ? `<em class="an">${esc(an.ic + an.n)}</em>` : lu ? `<u class="lu">${lu}</u>` : ''}<small>${sum ? short(sum) : ''}</small>${DIARY[ds] ? '<b class="dm"></b>' : ''}</button>`;
   }
   $('grid').innerHTML = h;
   const it = E.filter(e => e.date === sel).sort((a, b) => b.t - a.t), dd = new Date(sel + 'T00:00:00');
@@ -1664,7 +1810,7 @@ window.onVoice = t => { if (Date.now() - CMDT < 1500) { const x = cmdOf(t); if (
       $('lText').value = a.text + (nt ? ' / ' + nt : ''); LR = a.rows.concat(lParse(nt).filter(keep)); LD = LD || a.date; lMode(true); lPaint(); aiFix(); setTimeout(() => nextMiss(0, false), 60); return; }
     review(v, true); }
   else if (t) handle(t); };
-window.onBack = () => { if ($('lSheet').classList.contains('on') && (APP || amtIdx >= 0 || memoIdx >= 0)){ $('lCancel').onclick(); return true; } if ($('lSheet').classList.contains('on')){ recOn(false); if (window.Android && Android.cancel) Android.cancel(); } if ($('tpk').classList.contains('on')){ tpClose(); return true; } for (const id of ['setSheet', 'lSheet', 'tSheet', 'sheet']) if ($(id).classList.contains('on')){ $(id).classList.remove('on'); return true; } if (cur !== 'sCal'){ go('sCal'); return true; } return false; };
+window.onBack = () => { if ($('lSheet').classList.contains('on') && (APP || amtIdx >= 0 || memoIdx >= 0)){ $('lCancel').onclick(); return true; } if ($('lSheet').classList.contains('on')){ recOn(false); if (window.Android && Android.cancel) Android.cancel(); } if ($('tpk').classList.contains('on')){ tpClose(); return true; } for (const id of ['gSheet', 'setSheet', 'lSheet', 'tSheet', 'sheet']) if ($(id).classList.contains('on')){ $(id).classList.remove('on'); return true; } if (cur !== 'sCal'){ go('sCal'); return true; } return false; };
 function say(m){}   // 앱 목소리는 뺐어요 (화면으로만 알려 줘요)
 // ── 자주 쓰는 항목 (LEARN에 같이 저장: 단어 → 대항목)
 let SUBW = null;   // 사전 단어 (긴 것부터) — 붙여 쓴 말(구두수리)도 안쪽 단어로 대항목 찾기
@@ -2078,6 +2224,8 @@ function enUI(){
   new MutationObserver(ms => { for (const m of ms){ if (m.type === 'characterData') walk(m.target); else m.addedNodes.forEach(walk); } }).observe(document.body, { subtree: true, childList: true, characterData: true });
   const oc = window.confirm.bind(window); window.confirm = m => oc(tr(String(m)));
 }
+const GTR = {"en": {"인터넷 연결을 확인해 주세요": "Check your internet connection", "코드가 맞지 않거나 48시간이 지났어요": "Wrong code, or it’s older than 48 hours", "그룹 인원이 다 찼어요": "This group is full", "공유 서버를 준비하고 있어요": "Sharing server is being set up", "잠시 후 다시 해 주세요": "Please try again in a moment", "공유 그룹에서 나가졌어요": "You’re no longer in the group", "카카오톡으로 보내기": "Send via KakaoTalk", "LINE으로 보내기": "Send via LINE", "WhatsApp으로 보내기": "Send via WhatsApp", "초대 보내기": "Send invite", "그룹 만들기": "Create group", "어떤 그룹인가요?": "What kind of group?", "그룹 이름": "Group name", "예: 우리 가족": "e.g. Our family", "그룹에서 쓸 내 이름": "My name in the group", "예: 아빠, 지민": "e.g. Dad, Alex", "예: 엄마, 민수": "e.g. Mom, Sam", "같이 보는 것: 📅 약속 · 🎂 기념일": "Shared: 📅 plans · 🎂 anniversaries", "지출 기록은 공유하지 않아요": "Spending is never shared", "코드로 참여": "Join with code", "받은 초대 코드": "Invite code you received", "참여 중": "joined", "참여하기": "Join", "확인": "Check", "초대받으면 무료예요 · 약속·기념일만 같이 봐요": "Free when invited · only plans and anniversaries are shared", "🔒 나만 보기로 넣은 약속은 공유 안 돼요": "🔒 “Only me” plans are never shared", "이 코드를 보내 주세요": "Send this code", "남은 시간": "Expires in", "코드 복사": "Copy code", "초대 코드 시간이 지났어요": "The invite code has expired", "새 초대 코드 만들기": "Make a new invite code", "멤버": "Members", "만든 사람": "Owner", "나": "me", "약속을 넣을 때 이 그룹을 고르면 멤버 모두에게 보여요": "Pick this group when adding a plan and everyone will see it", "그룹 나가기": "Leave group", "그룹을 만들었어요": "Group created", "그룹에 참여했어요": "You joined the group", "초대 글을 복사했어요": "Invite copied", "코드를 복사했어요": "Code copied", "그룹에서 내보낼까요?": "Remove from the group?", "그룹에서 나갈까요?": "Leave this group?", "내가 올린 약속·기념일도 그룹에서 빠져요": "Plans and anniversaries you shared will be removed from the group", "그룹에서 나왔어요": "You left the group", "코드 6자리를 넣어 주세요": "Enter the 6-character code", "나만 보기": "Only me", "공유": "Share"}, "ja": {"인터넷 연결을 확인해 주세요": "インターネット接続を確認してください", "코드가 맞지 않거나 48시간이 지났어요": "コードが違うか、48時間を過ぎています", "그룹 인원이 다 찼어요": "グループの人数がいっぱいです", "공유 서버를 준비하고 있어요": "共有サーバーを準備中です", "잠시 후 다시 해 주세요": "しばらくしてからもう一度お試しください", "공유 그룹에서 나가졌어요": "共有グループから外れました", "카카오톡으로 보내기": "カカオトークで送る", "LINE으로 보내기": "LINEで送る", "WhatsApp으로 보내기": "WhatsAppで送る", "초대 보내기": "招待を送る", "그룹 만들기": "グループを作る", "어떤 그룹인가요?": "どんなグループですか？", "그룹 이름": "グループ名", "예: 우리 가족": "例: わが家", "그룹에서 쓸 내 이름": "グループでの自分の名前", "예: 아빠, 지민": "例: パパ、ゆうと", "예: 엄마, 민수": "例: ママ、さくら", "같이 보는 것: 📅 약속 · 🎂 기념일": "共有するもの: 📅 予定 · 🎂 記念日", "지출 기록은 공유하지 않아요": "支出の記録は共有しません", "코드로 참여": "コードで参加", "받은 초대 코드": "受け取った招待コード", "참여 중": "参加中", "참여하기": "参加する", "확인": "確認", "초대받으면 무료예요 · 약속·기념일만 같이 봐요": "招待された人は無料 · 予定と記念日だけ共有します", "🔒 나만 보기로 넣은 약속은 공유 안 돼요": "🔒「自分だけ」の予定は共有されません", "이 코드를 보내 주세요": "このコードを送ってください", "남은 시간": "残り", "코드 복사": "コードをコピー", "초대 코드 시간이 지났어요": "招待コードの期限が切れました", "새 초대 코드 만들기": "新しい招待コードを作る", "멤버": "メンバー", "만든 사람": "作成者", "나": "自分", "약속을 넣을 때 이 그룹을 고르면 멤버 모두에게 보여요": "予定を入れるときにこのグループを選ぶと、全員に表示されます", "그룹 나가기": "グループを抜ける", "그룹을 만들었어요": "グループを作りました", "그룹에 참여했어요": "グループに参加しました", "초대 글을 복사했어요": "招待文をコピーしました", "코드를 복사했어요": "コードをコピーしました", "그룹에서 내보낼까요?": "グループから外しますか？", "그룹에서 나갈까요?": "グループを抜けますか？", "내가 올린 약속·기념일도 그룹에서 빠져요": "自分が共有した予定・記念日もグループから消えます", "그룹에서 나왔어요": "グループを抜けました", "코드 6자리를 넣어 주세요": "6文字のコードを入れてください", "나만 보기": "自分だけ", "공유": "共有"}, "zh": {"인터넷 연결을 확인해 주세요": "請確認網路連線", "코드가 맞지 않거나 48시간이 지났어요": "代碼錯誤或已超過 48 小時", "그룹 인원이 다 찼어요": "群組人數已滿", "공유 서버를 준비하고 있어요": "分享伺服器準備中", "잠시 후 다시 해 주세요": "請稍後再試", "공유 그룹에서 나가졌어요": "你已不在群組中", "카카오톡으로 보내기": "用 KakaoTalk 傳送", "LINE으로 보내기": "用 LINE 傳送", "WhatsApp으로 보내기": "用 WhatsApp 傳送", "초대 보내기": "傳送邀請", "그룹 만들기": "建立群組", "어떤 그룹인가요?": "是什麼群組？", "그룹 이름": "群組名稱", "예: 우리 가족": "例：我們家", "그룹에서 쓸 내 이름": "我在群組裡的名字", "예: 아빠, 지민": "例：爸爸、小明", "예: 엄마, 민수": "例：媽媽、小華", "같이 보는 것: 📅 약속 · 🎂 기념일": "一起看：📅 約會 · 🎂 紀念日", "지출 기록은 공유하지 않아요": "花費紀錄不會分享", "코드로 참여": "用代碼加入", "받은 초대 코드": "收到的邀請碼", "참여 중": "已加入", "참여하기": "加入", "확인": "確認", "초대받으면 무료예요 · 약속·기념일만 같이 봐요": "受邀加入免費 · 只一起看約會和紀念日", "🔒 나만 보기로 넣은 약속은 공유 안 돼요": "🔒「只有自己看」的約會不會分享", "이 코드를 보내 주세요": "請傳送這個代碼", "남은 시간": "剩餘", "코드 복사": "複製代碼", "초대 코드 시간이 지났어요": "邀請碼已過期", "새 초대 코드 만들기": "產生新的邀請碼", "멤버": "成員", "만든 사람": "建立者", "나": "我", "약속을 넣을 때 이 그룹을 고르면 멤버 모두에게 보여요": "新增約會時選這個群組，所有成員都看得到", "그룹 나가기": "離開群組", "그룹을 만들었어요": "已建立群組", "그룹에 참여했어요": "已加入群組", "초대 글을 복사했어요": "已複製邀請文字", "코드를 복사했어요": "已複製代碼", "그룹에서 내보낼까요?": "要把他移出群組嗎？", "그룹에서 나갈까요?": "要離開群組嗎？", "내가 올린 약속·기념일도 그룹에서 빠져요": "你分享的約會和紀念日也會從群組移除", "그룹에서 나왔어요": "已離開群組", "코드 6자리를 넣어 주세요": "請輸入 6 碼代碼", "나만 보기": "只有自己看", "공유": "分享"}, "de": {"인터넷 연결을 확인해 주세요": "Bitte Internetverbindung prüfen", "코드가 맞지 않거나 48시간이 지났어요": "Falscher Code oder älter als 48 Stunden", "그룹 인원이 다 찼어요": "Die Gruppe ist voll", "공유 서버를 준비하고 있어요": "Freigabe-Server wird eingerichtet", "잠시 후 다시 해 주세요": "Bitte gleich noch einmal versuchen", "공유 그룹에서 나가졌어요": "Du bist nicht mehr in der Gruppe", "카카오톡으로 보내기": "Per KakaoTalk senden", "LINE으로 보내기": "Per LINE senden", "WhatsApp으로 보내기": "Per WhatsApp senden", "초대 보내기": "Einladung senden", "그룹 만들기": "Gruppe erstellen", "어떤 그룹인가요?": "Was für eine Gruppe?", "그룹 이름": "Gruppenname", "예: 우리 가족": "z. B. Unsere Familie", "그룹에서 쓸 내 이름": "Mein Name in der Gruppe", "예: 아빠, 지민": "z. B. Papa, Max", "예: 엄마, 민수": "z. B. Mama, Anna", "같이 보는 것: 📅 약속 · 🎂 기념일": "Geteilt: 📅 Termine · 🎂 Jahrestage", "지출 기록은 공유하지 않아요": "Ausgaben werden nicht geteilt", "코드로 참여": "Mit Code beitreten", "받은 초대 코드": "Erhaltener Einladungscode", "참여 중": "dabei", "참여하기": "Beitreten", "확인": "Prüfen", "초대받으면 무료예요 · 약속·기념일만 같이 봐요": "Für Eingeladene kostenlos · nur Termine und Jahrestage", "🔒 나만 보기로 넣은 약속은 공유 안 돼요": "🔒 „Nur ich“-Termine werden nicht geteilt", "이 코드를 보내 주세요": "Sende diesen Code", "남은 시간": "Gültig noch", "코드 복사": "Code kopieren", "초대 코드 시간이 지났어요": "Der Einladungscode ist abgelaufen", "새 초대 코드 만들기": "Neuen Code erstellen", "멤버": "Mitglieder", "만든 사람": "Ersteller", "나": "ich", "약속을 넣을 때 이 그룹을 고르면 멤버 모두에게 보여요": "Wähle beim Eintragen diese Gruppe, dann sehen es alle", "그룹 나가기": "Gruppe verlassen", "그룹을 만들었어요": "Gruppe erstellt", "그룹에 참여했어요": "Du bist der Gruppe beigetreten", "초대 글을 복사했어요": "Einladung kopiert", "코드를 복사했어요": "Code kopiert", "그룹에서 내보낼까요?": "Aus der Gruppe entfernen?", "그룹에서 나갈까요?": "Gruppe verlassen?", "내가 올린 약속·기념일도 그룹에서 빠져요": "Deine geteilten Termine und Jahrestage werden entfernt", "그룹에서 나왔어요": "Du hast die Gruppe verlassen", "코드 6자리를 넣어 주세요": "Gib den 6-stelligen Code ein", "나만 보기": "Nur ich", "공유": "Teilen"}, "fr": {"인터넷 연결을 확인해 주세요": "Vérifie ta connexion Internet", "코드가 맞지 않거나 48시간이 지났어요": "Code incorrect ou expiré (48 h)", "그룹 인원이 다 찼어요": "Le groupe est complet", "공유 서버를 준비하고 있어요": "Serveur de partage en préparation", "잠시 후 다시 해 주세요": "Réessaie dans un instant", "공유 그룹에서 나가졌어요": "Tu ne fais plus partie du groupe", "카카오톡으로 보내기": "Envoyer par KakaoTalk", "LINE으로 보내기": "Envoyer par LINE", "WhatsApp으로 보내기": "Envoyer par WhatsApp", "초대 보내기": "Envoyer l’invitation", "그룹 만들기": "Créer un groupe", "어떤 그룹인가요?": "Quel type de groupe ?", "그룹 이름": "Nom du groupe", "예: 우리 가족": "ex. : Notre famille", "그룹에서 쓸 내 이름": "Mon nom dans le groupe", "예: 아빠, 지민": "ex. : Papa, Léo", "예: 엄마, 민수": "ex. : Maman, Emma", "같이 보는 것: 📅 약속 · 🎂 기념일": "Partagé : 📅 rendez-vous · 🎂 anniversaires", "지출 기록은 공유하지 않아요": "Les dépenses ne sont pas partagées", "코드로 참여": "Rejoindre avec un code", "받은 초대 코드": "Code d’invitation reçu", "참여 중": "membres", "참여하기": "Rejoindre", "확인": "Vérifier", "초대받으면 무료예요 · 약속·기념일만 같이 봐요": "Gratuit sur invitation · seuls les rendez-vous et anniversaires sont partagés", "🔒 나만 보기로 넣은 약속은 공유 안 돼요": "🔒 Les rendez-vous « Moi seul » ne sont pas partagés", "이 코드를 보내 주세요": "Envoie ce code", "남은 시간": "Expire dans", "코드 복사": "Copier le code", "초대 코드 시간이 지났어요": "Le code d’invitation a expiré", "새 초대 코드 만들기": "Nouveau code d’invitation", "멤버": "Membres", "만든 사람": "Créateur", "나": "moi", "약속을 넣을 때 이 그룹을 고르면 멤버 모두에게 보여요": "Choisis ce groupe en ajoutant un rendez-vous : tout le monde le verra", "그룹 나가기": "Quitter le groupe", "그룹을 만들었어요": "Groupe créé", "그룹에 참여했어요": "Tu as rejoint le groupe", "초대 글을 복사했어요": "Invitation copiée", "코드를 복사했어요": "Code copié", "그룹에서 내보낼까요?": "Retirer du groupe ?", "그룹에서 나갈까요?": "Quitter ce groupe ?", "내가 올린 약속·기념일도 그룹에서 빠져요": "Tes rendez-vous et anniversaires partagés seront retirés", "그룹에서 나왔어요": "Tu as quitté le groupe", "코드 6자리를 넣어 주세요": "Saisis le code à 6 caractères", "나만 보기": "Moi seul", "공유": "Partager"}, "it": {"인터넷 연결을 확인해 주세요": "Controlla la connessione a Internet", "코드가 맞지 않거나 48시간이 지났어요": "Codice errato o scaduto (48 ore)", "그룹 인원이 다 찼어요": "Il gruppo è al completo", "공유 서버를 준비하고 있어요": "Server di condivisione in preparazione", "잠시 후 다시 해 주세요": "Riprova tra poco", "공유 그룹에서 나가졌어요": "Non fai più parte del gruppo", "카카오톡으로 보내기": "Invia con KakaoTalk", "LINE으로 보내기": "Invia con LINE", "WhatsApp으로 보내기": "Invia con WhatsApp", "초대 보내기": "Invia invito", "그룹 만들기": "Crea gruppo", "어떤 그룹인가요?": "Che tipo di gruppo?", "그룹 이름": "Nome del gruppo", "예: 우리 가족": "es. La nostra famiglia", "그룹에서 쓸 내 이름": "Il mio nome nel gruppo", "예: 아빠, 지민": "es. Papà, Luca", "예: 엄마, 민수": "es. Mamma, Giulia", "같이 보는 것: 📅 약속 · 🎂 기념일": "Condivisi: 📅 impegni · 🎂 ricorrenze", "지출 기록은 공유하지 않아요": "Le spese non vengono condivise", "코드로 참여": "Unisciti con codice", "받은 초대 코드": "Codice invito ricevuto", "참여 중": "iscritti", "참여하기": "Unisciti", "확인": "Verifica", "초대받으면 무료예요 · 약속·기념일만 같이 봐요": "Gratis su invito · si condividono solo impegni e ricorrenze", "🔒 나만 보기로 넣은 약속은 공유 안 돼요": "🔒 Gli impegni “Solo io” non vengono condivisi", "이 코드를 보내 주세요": "Invia questo codice", "남은 시간": "Scade tra", "코드 복사": "Copia codice", "초대 코드 시간이 지났어요": "Il codice invito è scaduto", "새 초대 코드 만들기": "Nuovo codice invito", "멤버": "Membri", "만든 사람": "Creatore", "나": "io", "약속을 넣을 때 이 그룹을 고르면 멤버 모두에게 보여요": "Scegli questo gruppo quando aggiungi un impegno e lo vedranno tutti", "그룹 나가기": "Esci dal gruppo", "그룹을 만들었어요": "Gruppo creato", "그룹에 참여했어요": "Sei entrato nel gruppo", "초대 글을 복사했어요": "Invito copiato", "코드를 복사했어요": "Codice copiato", "그룹에서 내보낼까요?": "Rimuovere dal gruppo?", "그룹에서 나갈까요?": "Uscire da questo gruppo?", "내가 올린 약속·기념일도 그룹에서 빠져요": "Gli impegni e le ricorrenze che hai condiviso verranno rimossi", "그룹에서 나왔어요": "Sei uscito dal gruppo", "코드 6자리를 넣어 주세요": "Inserisci il codice di 6 caratteri", "나만 보기": "Solo io", "공유": "Condividi"}, "es": {"인터넷 연결을 확인해 주세요": "Revisa tu conexión a internet", "코드가 맞지 않거나 48시간이 지났어요": "Código incorrecto o vencido (48 h)", "그룹 인원이 다 찼어요": "El grupo está lleno", "공유 서버를 준비하고 있어요": "Servidor de uso compartido en preparación", "잠시 후 다시 해 주세요": "Inténtalo de nuevo en un momento", "공유 그룹에서 나가졌어요": "Ya no estás en el grupo", "카카오톡으로 보내기": "Enviar por KakaoTalk", "LINE으로 보내기": "Enviar por LINE", "WhatsApp으로 보내기": "Enviar por WhatsApp", "초대 보내기": "Enviar invitación", "그룹 만들기": "Crear grupo", "어떤 그룹인가요?": "¿Qué tipo de grupo?", "그룹 이름": "Nombre del grupo", "예: 우리 가족": "ej.: Nuestra familia", "그룹에서 쓸 내 이름": "Mi nombre en el grupo", "예: 아빠, 지민": "ej.: Papá, Pablo", "예: 엄마, 민수": "ej.: Mamá, Lucía", "같이 보는 것: 📅 약속 · 🎂 기념일": "Se comparte: 📅 citas · 🎂 aniversarios", "지출 기록은 공유하지 않아요": "Los gastos no se comparten", "코드로 참여": "Unirse con código", "받은 초대 코드": "Código de invitación recibido", "참여 중": "unidos", "참여하기": "Unirse", "확인": "Comprobar", "초대받으면 무료예요 · 약속·기념일만 같이 봐요": "Gratis si te invitan · solo se comparten citas y aniversarios", "🔒 나만 보기로 넣은 약속은 공유 안 돼요": "🔒 Las citas “Solo yo” no se comparten", "이 코드를 보내 주세요": "Envía este código", "남은 시간": "Vence en", "코드 복사": "Copiar código", "초대 코드 시간이 지났어요": "El código de invitación venció", "새 초대 코드 만들기": "Nuevo código de invitación", "멤버": "Miembros", "만든 사람": "Creador", "나": "yo", "약속을 넣을 때 이 그룹을 고르면 멤버 모두에게 보여요": "Elige este grupo al añadir una cita y todos la verán", "그룹 나가기": "Salir del grupo", "그룹을 만들었어요": "Grupo creado", "그룹에 참여했어요": "Te uniste al grupo", "초대 글을 복사했어요": "Invitación copiada", "코드를 복사했어요": "Código copiado", "그룹에서 내보낼까요?": "¿Quitar del grupo?", "그룹에서 나갈까요?": "¿Salir de este grupo?", "내가 올린 약속·기념일도 그룹에서 빠져요": "Tus citas y aniversarios compartidos se quitarán", "그룹에서 나왔어요": "Saliste del grupo", "코드 6자리를 넣어 주세요": "Escribe el código de 6 caracteres", "나만 보기": "Solo yo", "공유": "Compartir"}, "pt": {"인터넷 연결을 확인해 주세요": "Verifique sua conexão com a internet", "코드가 맞지 않거나 48시간이 지났어요": "Código errado ou expirado (48 h)", "그룹 인원이 다 찼어요": "O grupo está cheio", "공유 서버를 준비하고 있어요": "Servidor de compartilhamento em preparação", "잠시 후 다시 해 주세요": "Tente de novo daqui a pouco", "공유 그룹에서 나가졌어요": "Você não está mais no grupo", "카카오톡으로 보내기": "Enviar pelo KakaoTalk", "LINE으로 보내기": "Enviar pelo LINE", "WhatsApp으로 보내기": "Enviar pelo WhatsApp", "초대 보내기": "Enviar convite", "그룹 만들기": "Criar grupo", "어떤 그룹인가요?": "Que tipo de grupo?", "그룹 이름": "Nome do grupo", "예: 우리 가족": "ex.: Nossa família", "그룹에서 쓸 내 이름": "Meu nome no grupo", "예: 아빠, 지민": "ex.: Pai, João", "예: 엄마, 민수": "ex.: Mãe, Ana", "같이 보는 것: 📅 약속 · 🎂 기념일": "Compartilhado: 📅 compromissos · 🎂 datas especiais", "지출 기록은 공유하지 않아요": "Os gastos não são compartilhados", "코드로 참여": "Entrar com código", "받은 초대 코드": "Código de convite recebido", "참여 중": "no grupo", "참여하기": "Entrar", "확인": "Verificar", "초대받으면 무료예요 · 약속·기념일만 같이 봐요": "Grátis para convidados · só compromissos e datas especiais", "🔒 나만 보기로 넣은 약속은 공유 안 돼요": "🔒 Compromissos “Só eu” não são compartilhados", "이 코드를 보내 주세요": "Envie este código", "남은 시간": "Expira em", "코드 복사": "Copiar código", "초대 코드 시간이 지났어요": "O código de convite expirou", "새 초대 코드 만들기": "Novo código de convite", "멤버": "Membros", "만든 사람": "Criador", "나": "eu", "약속을 넣을 때 이 그룹을 고르면 멤버 모두에게 보여요": "Escolha este grupo ao adicionar um compromisso e todos verão", "그룹 나가기": "Sair do grupo", "그룹을 만들었어요": "Grupo criado", "그룹에 참여했어요": "Você entrou no grupo", "초대 글을 복사했어요": "Convite copiado", "코드를 복사했어요": "Código copiado", "그룹에서 내보낼까요?": "Remover do grupo?", "그룹에서 나갈까요?": "Sair deste grupo?", "내가 올린 약속·기념일도 그룹에서 빠져요": "Seus compromissos e datas compartilhados serão removidos", "그룹에서 나왔어요": "Você saiu do grupo", "코드 6자리를 넣어 주세요": "Digite o código de 6 caracteres", "나만 보기": "Só eu", "공유": "Compartilhar"}};
+(function(){ for (const l in GTR){ const D = l === 'en' ? EN_EX : l === 'ja' ? JA_EX : (XLANG[l] && XLANG[l].ex); if (!D) continue; for (const k in GTR[l]) if (!(k in D)) D[k] = GTR[l][k]; } })();   // 일정 공유 문구 번역
 enUI();
 try { lcPaint(); } catch (e) {}   // 사전 준비된 뒤 '지금: 나라' 다시 그리기
 // 언어·나라를 바꾼 뒤 새로 불러와도 설정 화면에 그대로 (2026-12-14)

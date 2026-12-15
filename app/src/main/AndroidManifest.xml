@@ -42,12 +42,14 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="moneybook-ai.domain00sw.workers.dev" android:pathPrefix="/m/" />
+                <data android:scheme="https" android:host="moneybook-ai.domain00sw.workers.dev" android:pathPrefix="/j/" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="moneybook" android:host="open" />
+                <data android:scheme="moneybook" android:host="join" />
             </intent-filter>
         </activity>
         <activity android:name=".WgDetail" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"

@@ -162,7 +162,7 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(), "Android");
         setContentView(web);
-        pendDay = dayOf(getIntent()); pendMic = micOf(getIntent());
+        pendDay = dayOf(getIntent()); pendMic = micOf(getIntent()); pendJoin = joinOf(getIntent());
         web.loadUrl("file:///android_asset/app.html");
         // 상냥한 여자 목소리: 구글 음성 엔진의 한국어 여성 음성(ism·kob)을 골라 씀
         String eng = null;
@@ -437,13 +437,18 @@ public class MainActivity extends Activity {
 
     // ── 캘린더 링크로 열기: https://moneybook-ai.domain00sw.workers.dev/m/2026-12-11 · moneybook://open/2026-12-11
     private volatile String pendDay = null;
+    // ── 초대 링크로 열기: https://moneybook-ai.domain00sw.workers.dev/j/K7Q29M · moneybook://join/K7Q29M
+    private volatile String pendJoin = null;
+    private static String joinOf(Intent i) {
+        try { if (i == null || i.getData() == null) return null; String t = i.getData().toString(); java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:/j/|join/)([A-Za-z0-9]{6})").matcher(t); return m.find() ? m.group(1).toUpperCase() : null; } catch (Exception e) { return null; }
+    }
     private volatile boolean pendMic = false;
     private static boolean micOf(Intent i) { try { return i != null && i.getData() != null && "1".equals(i.getData().getQueryParameter("mic")); } catch (Exception e) { return false; } }
     private static String dayOf(Intent i) {
         try { if (i == null || i.getData() == null) return null; String t = i.getData().toString(); java.util.regex.Matcher m = java.util.regex.Pattern.compile("(20\\d{2}-\\d{2}-\\d{2})").matcher(t); return m.find() ? m.group(1) : null; } catch (Exception e) { return null; }
     }
     @Override
-    protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); String d = dayOf(i); if (d != null) { pendDay = d; pendMic = micOf(i); js("window.onOpenDay && window.onOpenDay()"); } }
+    protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); String jn = joinOf(i); if (jn != null) { pendJoin = jn; js("window.onJoin && window.onJoin()"); return; } String d = dayOf(i); if (d != null) { pendDay = d; pendMic = micOf(i); js("window.onOpenDay && window.onOpenDay()"); } }
 
     private void js(String code) { ui.post(() -> web.evaluateJavascript(code, null)); }
     private static String q(String t) { return t == null ? "null" : "\"" + t.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ") + "\""; }
@@ -644,6 +649,18 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void cancel() { runOnUiThread(() -> { listenAfter = false; try { if (tts != null) tts.stop(); } catch (Exception ignored) {} stopListen(false); }); }   // '취소' 버튼
+
+        @JavascriptInterface
+        public String takeJoin() { String c = pendJoin; pendJoin = null; return c == null ? "" : c; }
+
+        @JavascriptInterface
+        public void shareText(final String text, final String pkg) {   // 초대 보내기: 나라별 메신저(카톡·라인·왓츠앱)가 있으면 바로, 없으면 공유 창
+            runOnUiThread(() -> {
+                Intent it = new Intent(Intent.ACTION_SEND); it.setType("text/plain"); it.putExtra(Intent.EXTRA_TEXT, text);
+                if (pkg != null && !pkg.isEmpty()) { try { Intent p = new Intent(it); p.setPackage(pkg); startActivity(p); return; } catch (Exception ignored) {} }
+                try { startActivity(Intent.createChooser(it, null)); } catch (Exception ignored) {}
+            });
+        }
 
         @JavascriptInterface
         public void copy(final String text) { runOnUiThread(() -> { try { ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("음성 머니북 백업", text)); } catch (Exception ignored) {} }); }

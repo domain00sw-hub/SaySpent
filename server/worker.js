@@ -1,7 +1,8 @@
 // 음성 머니북 AI 서버 (Cloudflare Worker)
 // 1) 말하기: 사전에 없어서 '기타'가 된 것만 보내면 Claude가 대항목·가게·품목을 정해 줘요
 // 2) 영수증: 폰이 읽은 영수증 글자를 보내면 가게·날짜·합계·품목·대항목을 뽑아 줘요
-// 필요한 설정: Secret ANTHROPIC_API_KEY, APP_TOKEN · (선택) MODEL · (선택) KV 바인딩 LIMIT = 1인당 한도
+// 3) 일정 공유: 그룹 만들기·초대 코드·참여·약속/기념일 같이 보기 (KV 바인딩 SHARE 필요)
+// 필요한 설정: Secret ANTHROPIC_API_KEY, APP_TOKEN · (선택) MODEL · (선택) KV 바인딩 LIMIT = 1인당 한도 · KV 바인딩 SHARE = 일정 공유
 // 한도를 넘으면 알림 없이 빈 결과를 돌려주고, 앱은 조용히 규칙(사전) 방식으로 처리해요
 const CATS = ['외식비','카페·간식','주류·담배','장보기','편의점','교통','자동차','쇼핑','생활용품','주거·관리비','통신·구독','의료·건강','운동','미용','교육','육아','반려동물','여가·문화','여행·숙박','경조사·선물','모임·회비','보험·세금','금융·수수료','기부','수리·AS','택배·우편','사업','기타'];
 const MAX = { voice: 600, receipt: 150 };   // 한 사람이 한 달에 쓸 수 있는 횟수
@@ -29,6 +30,83 @@ async function ask(env, prompt, maxTokens){
 }
 const pick = (s, a, b) => { try { return JSON.parse(s.slice(s.indexOf(a), s.lastIndexOf(b) + 1)); } catch (e) { return null; } };
 
+
+// ── 일정 공유 (2026-12-15) ─────────────────────────────
+// KV SHARE: 'g:<gid>' = 그룹 전체(멤버·약속·기념일), 'c:<CODE>' = 초대 코드 → gid (48시간)
+const GMAX = { family: 5, couple: 2, room: 5, club: 20 };
+const GCOLORS = ['#F2683A', '#3B82F6', '#10B981', '#A855F7', '#EAB308', '#EC4899', '#14B8A6', '#6366F1', '#F97316', '#84CC16', '#06B6D4', '#EF4444', '#8B5CF6', '#22C55E', '#F43F5E', '#0EA5E9', '#D946EF', '#65A30D', '#B45309', '#475569'];
+const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 헷갈리는 0·O·1·I 뺌
+const rnd = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return a; };
+const newCode = () => [...rnd(6)].map(x => CODE_CH[x % CODE_CH.length]).join('');
+const newId = n => [...rnd(n)].map(x => (x % 36).toString(36)).join('');
+const clip = (v, n) => String(v == null ? '' : v).slice(0, n);
+async function gLoad(env, gid){ const t = await env.SHARE.get('g:' + gid); return t ? JSON.parse(t) : null; }
+async function gSave(env, g){ g.v = (g.v || 0) + 1; g.up = Date.now(); await env.SHARE.put('g:' + g.id, JSON.stringify(g)); }
+function gView(g, mid){   // 앱에 돌려줄 모양 (토큰은 빼고)
+  const cut = new Date(Date.now() - 40 * 864e5).toISOString().slice(0, 10);
+  return { id: g.id, type: g.type, name: g.name, max: g.max, owner: g.owner, v: g.v, me: mid,
+    code: g.owner === mid && g.codeExp > Date.now() ? g.code : '', codeExp: g.owner === mid ? g.codeExp || 0 : 0,
+    members: g.members.map(m => ({ id: m.id, name: m.name, color: m.color, at: m.at })),
+    ev: Object.values(g.ev || {}).filter(e => e.k === 'a' || (e.d || '') >= cut) };
+}
+async function gCodeNew(env, g){
+  if (g.code) try { await env.SHARE.delete('c:' + g.code); } catch (e) {}
+  let c = newCode(); for (let i = 0; i < 5 && await env.SHARE.get('c:' + c); i++) c = newCode();
+  g.code = c; g.codeExp = Date.now() + 48 * 3600e3;
+  await env.SHARE.put('c:' + c, g.id, { expirationTtl: 48 * 3600 });
+}
+async function share(env, b){
+  if (!env.SHARE) return json({ error: 'noshare' }, 503);
+  const k = b.kind;
+  if (k === 'g.create'){
+    const type = GMAX[b.type] ? b.type : 'family', name = clip(b.name, 24).trim(), me = clip(b.me, 12).trim();
+    if (!name || !me) return json({ error: 'name' }, 400);
+    const mid = newId(8), tok = newId(24), g = { id: newId(12), type, name, max: GMAX[type], owner: mid, members: [{ id: mid, name: me, color: GCOLORS[0], tok, at: Date.now() }], ev: {}, at: Date.now() };
+    await gCodeNew(env, g); await gSave(env, g);
+    return json({ ok: 1, tok, g: gView(g, mid) });
+  }
+  if (k === 'g.peek' || k === 'g.join'){
+    const code = clip(b.code, 6).toUpperCase(), gid = await env.SHARE.get('c:' + code);
+    if (!gid) return json({ error: 'code' }, 404);
+    const g = await gLoad(env, gid); if (!g || g.code !== code || !(g.codeExp > Date.now())) return json({ error: 'code' }, 404);
+    const own = g.members.find(m => m.id === g.owner);
+    if (k === 'g.peek') return json({ ok: 1, name: g.name, type: g.type, count: g.members.length, max: g.max, by: own ? own.name : '' });
+    if (g.members.length >= g.max) return json({ error: 'full' }, 409);
+    const me = clip(b.me, 12).trim(); if (!me) return json({ error: 'name' }, 400);
+    const used = g.members.map(m => m.color), mid = newId(8), tok = newId(24);
+    g.members.push({ id: mid, name: me, color: GCOLORS.find(c => !used.includes(c)) || GCOLORS[g.members.length % GCOLORS.length], tok, at: Date.now() });
+    await gSave(env, g);
+    return json({ ok: 1, tok, g: gView(g, mid) });
+  }
+  // 아래는 멤버만: gid · mid · tok 확인
+  const g = await gLoad(env, clip(b.gid, 20)); if (!g) return json({ error: 'gone' }, 404);
+  const m = g.members.find(x => x.id === b.mid && x.tok === b.tok); if (!m) return json({ error: 'gone' }, 404);
+  if (k === 'g.get') return json({ ok: 1, g: gView(g, m.id) });
+  if (k === 'g.put'){   // 약속(k:'p') · 기념일(k:'a') 올리기·고치기·지우기 (올린 사람만)
+    const L = (Array.isArray(b.ev) ? b.ev : [b.ev]).filter(Boolean).slice(0, 50); g.ev = g.ev || {};
+    for (const e of L){
+      const id = clip(e.id, 24); if (!id) continue; const key = m.id + ':' + id, old = g.ev[key];
+      if (e.del){ delete g.ev[key]; continue; }
+      g.ev[key] = e.k === 'a'
+        ? { key, id, by: m.id, k: 'a', n: clip(e.n, 40), ic: clip(e.ic, 4), lun: !!e.lun, m: +e.m || 1, d: +e.d || 1 }
+        : { key, id, by: m.id, k: 'p', d: /^20\d\d-\d\d-\d\d$/.test(e.d) ? e.d : '', tm: /^\d\d:\d\d$/.test(e.tm || '') ? e.tm : '', t: clip(e.t, 60) };
+      if (old && old.by !== m.id) g.ev[key] = old;
+    }
+    if (Object.keys(g.ev).length > 3000) return json({ error: 'many' }, 413);
+    await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) });
+  }
+  if (k === 'g.code'){ if (g.owner !== m.id) return json({ error: 'owner' }, 403); await gCodeNew(env, g); await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
+  if (k === 'g.rename'){ if (g.owner !== m.id) return json({ error: 'owner' }, 403); const n = clip(b.name, 24).trim(); if (n) g.name = n; await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
+  if (k === 'g.kick'){ if (g.owner !== m.id || b.who === m.id) return json({ error: 'owner' }, 403); g.members = g.members.filter(x => x.id !== b.who); for (const key in g.ev) if (g.ev[key].by === b.who) delete g.ev[key]; await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
+  if (k === 'g.leave'){
+    g.members = g.members.filter(x => x.id !== m.id); for (const key in g.ev) if (g.ev[key].by === m.id) delete g.ev[key];
+    if (!g.members.length){ await env.SHARE.delete('g:' + g.id); if (g.code) try { await env.SHARE.delete('c:' + g.code); } catch (e) {} return json({ ok: 1 }); }
+    if (g.owner === m.id) g.owner = g.members[0].id;   // 만든 사람이 나가면 가장 먼저 들어온 사람이 이어받음
+    await gSave(env, g); return json({ ok: 1 });
+  }
+  return json({ error: 'kind' }, 400);
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
@@ -38,6 +116,14 @@ export default {
       if (path === '/.well-known/assetlinks.json'){
         const fps = ['59:F7:29:15:8F:B4:5D:18:2B:7A:66:D2:8B:AA:63:4A:F2:C4:63:91:CF:BA:44:38:E1:28:B0:45:57:B5:B8:F0'].concat(env.FP2 ? [env.FP2] : []);
         return new Response(JSON.stringify([{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: 'com.gigabill.sayspent', sha256_cert_fingerprints: fps } }]), { headers: { 'Content-Type': 'application/json' } });
+      }
+      // 초대 링크: 앱이 있으면 바로 '코드로 참여'가 열리고, 없으면 코드와 설치 안내
+      const j = path.match(/^\/j\/([A-Za-z0-9]{6})$/);
+      if (j){
+        const c = j[1].toUpperCase(), intent = `intent://join/${c}#Intent;scheme=moneybook;package=com.gigabill.sayspent;end`;
+        return new Response(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voice Moneybook</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#F5F6F8;display:flex;align-items:center;justify-content:center;min-height:100vh}div{text-align:center;padding:24px}b{font-size:20px}p{color:#5B6170}code{display:block;font-size:34px;font-weight:900;letter-spacing:5px;color:#E2541F;margin:14px 0}a{display:inline-block;margin-top:14px;background:#F2683A;color:#fff;text-decoration:none;font-weight:700;padding:14px 28px;border-radius:28px}</style></head>
+<body><div><b>음성 머니북 · Voice Moneybook</b><code>${c}</code><p>일정 → 코드로 참여<br>Schedule → Join with code</p><a href="${intent}">앱에서 열기 · Open app</a></div><script>location.href=${JSON.stringify(intent)};</script></body></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       }
       // 캘린더 링크: 앱이 있으면 앱이 바로 열리고, 브라우저로 열리면 '앱에서 열기' 버튼
       const m = path.match(/^\/m\/(20\d{2}-\d{2}-\d{2})$/);
@@ -52,6 +138,7 @@ export default {
     if (env.APP_TOKEN && req.headers.get('X-App-Token') !== env.APP_TOKEN) return json({ error: 'forbidden' }, 403);
     let body; try { body = await req.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
     const user = String(req.headers.get('X-User') || '').slice(0, 40);
+    if (String(body.kind || '').startsWith('g.')) return share(env, body);
 
     // ── 영수증
     if (body.kind === 'receipt'){
