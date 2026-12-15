@@ -119,11 +119,16 @@ export default {
       }
       // 초대 링크: 앱이 있으면 바로 '코드로 참여'가 열리고, 없으면 코드와 설치 안내
       const j = path.match(/^\/j\/([A-Za-z0-9]{6})$/);
-      if (j){
-        const c = j[1].toUpperCase(), intent = `intent://join/${c}#Intent;scheme=moneybook;package=com.gigabill.sayspent;end`;
+      if (j){   // 설치 버튼: 출시 전엔 최신 APK, 출시 후엔 변수 INSTALL_URL에 플레이스토어 주소를 넣으면 그쪽으로
+        const c = j[1].toUpperCase(), self = new URL(req.url).origin + '/j/' + c + '?n=1';
+        const inst = env.INSTALL_URL || 'https://github.com/domain00sw-hub/SaySpent/releases/latest/download/SaySpent.apk';
+        const intent = `intent://join/${c}#Intent;scheme=moneybook;package=com.gigabill.sayspent;S.browser_fallback_url=${encodeURIComponent(self)};end`;
+        const auto = new URL(req.url).searchParams.get('n') ? '' : `<script>location.href=${JSON.stringify(intent)};</script>`;
         return new Response(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voice Moneybook</title>
-<style>body{margin:0;font-family:system-ui,sans-serif;background:#F5F6F8;display:flex;align-items:center;justify-content:center;min-height:100vh}div{text-align:center;padding:24px}b{font-size:20px}p{color:#5B6170}code{display:block;font-size:34px;font-weight:900;letter-spacing:5px;color:#E2541F;margin:14px 0}a{display:inline-block;margin-top:14px;background:#F2683A;color:#fff;text-decoration:none;font-weight:700;padding:14px 28px;border-radius:28px}</style></head>
-<body><div><b>음성 머니북 · Voice Moneybook</b><code>${c}</code><p>일정 → 코드로 참여<br>Schedule → Join with code</p><a href="${intent}">앱에서 열기 · Open app</a></div><script>location.href=${JSON.stringify(intent)};</script></body></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#F5F6F8;display:flex;align-items:center;justify-content:center;min-height:100vh}div{text-align:center;padding:24px;max-width:360px}b{font-size:20px}p{color:#5B6170;line-height:1.6}code{display:block;font-size:34px;font-weight:900;letter-spacing:5px;color:#E2541F;margin:14px 0}a{display:block;margin-top:12px;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:28px}.o{background:#F2683A;color:#fff}.i{background:#fff;color:#1C1C1E;border:1.5px solid #DADDE3}small{display:block;color:#8A90A0;margin-top:14px;line-height:1.5}</style></head>
+<body><div><b>음성 머니북 · Voice Moneybook</b><code>${c}</code><p>일정 → 코드로 참여<br>Schedule → Join with code</p>
+<a class="o" href="${intent}">앱에서 열기 · Open app</a><a class="i" href="${inst}">앱 설치하기 · Install app</a>
+<small>앱이 없으면 먼저 설치하고, 이 링크를 다시 눌러 주세요<br>No app yet? Install it, then tap this link again</small></div>${auto}</body></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       }
       // 캘린더 링크: 앱이 있으면 앱이 바로 열리고, 브라우저로 열리면 '앱에서 열기' 버튼
       const m = path.match(/^\/m\/(20\d{2}-\d{2}-\d{2})$/);
