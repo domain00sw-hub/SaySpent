@@ -47,7 +47,7 @@ function gView(g, mid){   // 앱에 돌려줄 모양 (토큰은 빼고)
   return { id: g.id, type: g.type, name: g.name, max: g.max, owner: g.owner, v: g.v, me: mid,
     code: g.owner === mid && g.codeExp > Date.now() ? g.code : '', codeExp: g.owner === mid ? g.codeExp || 0 : 0,
     members: g.members.map(m => ({ id: m.id, name: m.name, color: m.color, at: m.at })),
-    ev: Object.values(g.ev || {}).filter(e => e.k === 'a' || (e.d || '') >= cut) };
+    ev: Object.values(g.ev || {}).filter(e => e.k === 'a' || (e.d || '') >= (e.k === 'x' ? new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 10) : cut)) };
 }
 async function gCodeNew(env, g){
   if (g.code) try { await env.SHARE.delete('c:' + g.code); } catch (e) {}
@@ -83,15 +83,19 @@ async function share(env, b){
   const m = g.members.find(x => x.id === b.mid && x.tok === b.tok); if (!m) return json({ error: 'gone' }, 404);
   if (k === 'g.get') return json({ ok: 1, g: gView(g, m.id) });
   if (k === 'g.put'){   // 약속(k:'p') · 기념일(k:'a') 올리기·고치기·지우기 (올린 사람만)
-    const L = (Array.isArray(b.ev) ? b.ev : [b.ev]).filter(Boolean).slice(0, 50); g.ev = g.ev || {};
+    const L = (Array.isArray(b.ev) ? b.ev : [b.ev]).filter(Boolean).slice(0, 100); g.ev = g.ev || {};
     for (const e of L){
       const id = clip(e.id, 24); if (!id) continue; const key = m.id + ':' + id, old = g.ev[key];
       if (e.del){ delete g.ev[key]; continue; }
-      g.ev[key] = e.k === 'a'
+      g.ev[key] = e.k === 'x'   // 지출 (최근 60일)
+        ? { key, id, by: m.id, k: 'x', d: /^20\d\d-\d\d-\d\d$/.test(e.d) ? e.d : '', amt: Math.round(+e.amt || 0), cat: clip(e.cat, 12), t: clip(e.t, 40), c: clip(e.c, 2) }
+        : e.k === 'a'
         ? { key, id, by: m.id, k: 'a', n: clip(e.n, 40), ic: clip(e.ic, 4), lun: !!e.lun, m: +e.m || 1, d: +e.d || 1 }
         : { key, id, by: m.id, k: 'p', d: /^20\d\d-\d\d-\d\d$/.test(e.d) ? e.d : '', tm: /^\d\d:\d\d$/.test(e.tm || '') ? e.tm : '', t: clip(e.t, 60) };
       if (old && old.by !== m.id) g.ev[key] = old;
     }
+    { const ox = new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 10), op = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);   // 오래된 지출·약속은 서버에서 정리
+      for (const key in g.ev){ const e = g.ev[key]; if ((e.k === 'x' && e.d < ox) || (e.k === 'p' && e.d && e.d < op)) delete g.ev[key]; } }
     if (Object.keys(g.ev).length > 3000) return json({ error: 'many' }, 413);
     await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) });
   }
