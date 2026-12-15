@@ -335,6 +335,7 @@ html[lang=ja] #wgTop{font-size:13px!important;padding:8px 10px!important}
 .shI b .gDot{display:inline-block;width:7px;height:7px;border-radius:4px;margin:0 3px 1px 0;font-style:normal}
 .gSw{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);padding:12px;font:inherit;margin-top:6px}.gSw span{flex:1}.gSw b{display:block;font-size:14.5px}.gSw small{display:block;font-size:12px;color:var(--mut);margin-top:2px}.gSw i{flex:none;width:44px;height:26px;border-radius:13px;background:var(--line2,#D5D8DE);position:relative}.gSw i:after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:left .15s}.gSw.on i{background:#F2683A}.gSw.on i:after{left:21px}
 .gxh{margin-top:10px}.it.gx{cursor:default}
+.day .gd{position:absolute;top:4px;left:4px;display:flex;gap:2px}.day .gd i{width:8px;height:8px;line-height:8px;border-radius:4px;display:block;border:0;font-size:0;box-shadow:0 0 0 1.5px var(--card)}
 .gList{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .gRow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:14px;background:var(--soft,#F4F5F8);color:var(--fg);padding:10px 12px;font:inherit}.gRow>span{font-size:24px;flex:none}.gRow>div{flex:1;min-width:0}.gRow b{display:block;font-size:15px;font-weight:800}.gRow small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gRow>em{font-style:normal;color:var(--mut2);font-size:20px}
 #gCard{gap:8px}.gTop{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse}.gTop b{font-size:19px;font-weight:800}.gTop .nav{width:40px;height:40px;font-size:20px}
@@ -1075,6 +1076,14 @@ function gEvOn(d){ const R = [], many = GRP.length > 1;
       if (e.k === 'p' && e.d === d) R.push({ k: 's:' + g.id + ':' + e.key, tm: e.tm || '', t: e.t, loc, color: m.color, who: m.name });
       else if (e.k === 'a'){ try { if (anOccur(e, +d.slice(0, 4)) === d) R.push({ k: 's:' + g.id + ':' + e.key + ':' + d, tm: '', t: e.ic + ' ' + e.n, loc, color: m.color, who: m.name }); } catch (x) {} } }); });
   return R; }
+// 달력 칸 표시: 가족이 올린 약속·지출·기념일이 있는 날 → 그 사람 색 점 (최대 3개), 가족 기념일 이름
+function gDayMap(y, m){ const M = {}, k = y + '-' + String(m + 1).padStart(2, '0');
+  GRP.forEach(G => { const g = G.g; if (!g) return; const C = {}; g.members.forEach(x => C[x.id] = x.color);
+    (g.ev || []).forEach(e => { if (e.by === g.me || !C[e.by]) return; let ds = e.d;
+      if (e.k === 'a'){ try { ds = anOccur(e, y); } catch (x) { ds = ''; } }
+      if (!ds || ds.slice(0, 7) !== k) return; const o = M[ds] = M[ds] || { c: [] };
+      if (!o.c.includes(C[e.by])) o.c.push(C[e.by]); if (e.k === 'a' && !o.an) o.an = { ic: e.ic, n: e.n }; }); });
+  return M; }
 function gHasDay(d){ for (const G of GRP){ const g = G.g; if (g) for (const e of (g.ev || [])) if (e.by !== g.me && e.k === 'p' && e.d === d) return true; } return false; }
 const gShLb = gid => LNG === 'ko' ? gName(gid) + '에 공유' : gT('공유') + ': ' + gName(gid);
 const gDefNm = t => LNG === 'ko' ? { family: '우리 가족', couple: '우리 둘', room: '우리 집', club: '우리 모임' }[t] : '';
@@ -1296,14 +1305,14 @@ function paintCal(){
   $('mBar').innerHTML = arr.map(([n, v]) => `<i style="width:${v / tot * 100}%;background:${barCol(catOf(n))}"></i>`).join('');
   $('mBar').style.display = $('mLeg').style.display = arr.length ? '' : 'none';
   $('mLeg').innerHTML = arr.slice(0, 3).map(([n, v]) => `<span><i style="background:${barCol(catOf(n))}"></i>${esc(n)} ${short(v)}</span>`).join('') + (arr.length > 3 ? `<span>외 ${arr.length - 3}개</span>` : '');
-  const EVD = calMonth(y, m);
+  const EVD = calMonth(y, m), GD = gDayMap(y, m);
   const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate(), today = ymd(new Date());
   let h = '';
   for (let i = 0; i < first; i++) h += '<span></span>';
   for (let d = 1; d <= days; d++){
     const ds = key + '-' + String(d).padStart(2, '0'), sum = mon.filter(e => e.date === ds).reduce((s, e) => s + e.amt, 0), w = (first + d - 1) % 7;
-    const hn = holOf(ds), LL = (CTRY === 'JP' || (CTRY !== 'KR' && !['TW', 'HK', 'SG'].includes(CTRY) && LNG !== 'ko')) ? null : lunarOf(ds), lu = LL && (w === 0 || LL.d === 1 || LL.d === 15) ? (LL.leap ? '윤' : '') + LL.m + '.' + LL.d : '', an = anOn(ds)[0];
-    h += `<button class="day${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${hn ? ' hol' : ''}${ds === today ? ' today' : ''}${ds === sel ? ' sel' : ''}${(PLANS[ds] || []).some(p => !p.done) || EVD[ds] || gHasDay(ds) ? ' hp' : ''}" data-d="${ds}"><i>${d}</i>${hn ? `<em class="hn">${esc(hn)}</em>` : an ? `<em class="an">${esc(an.ic + an.n)}</em>` : lu ? `<u class="lu">${lu}</u>` : ''}<small>${sum ? short(sum) : ''}</small>${DIARY[ds] ? '<b class="dm"></b>' : ''}</button>`;
+    const hn = holOf(ds), LL = (CTRY === 'JP' || (CTRY !== 'KR' && !['TW', 'HK', 'SG'].includes(CTRY) && LNG !== 'ko')) ? null : lunarOf(ds), lu = LL && (w === 0 || LL.d === 1 || LL.d === 15) ? (LL.leap ? '윤' : '') + LL.m + '.' + LL.d : '', an = anOn(ds)[0] || (GD[ds] && GD[ds].an), gd = GD[ds];
+    h += `<button class="day${w === 0 ? ' sun' : w === 6 ? ' sat' : ''}${hn ? ' hol' : ''}${ds === today ? ' today' : ''}${ds === sel ? ' sel' : ''}${(PLANS[ds] || []).some(p => !p.done) || EVD[ds] || gHasDay(ds) ? ' hp' : ''}" data-d="${ds}"><i>${d}</i>${hn ? `<em class="hn">${esc(hn)}</em>` : an ? `<em class="an">${esc(an.ic + an.n)}</em>` : lu ? `<u class="lu">${lu}</u>` : ''}<small>${sum ? short(sum) : ''}</small>${DIARY[ds] ? '<b class="dm"></b>' : ''}${gd && gd.c.length ? `<b class="gd">${gd.c.slice(0, 3).map(c => `<i style="background:${esc(c)}"></i>`).join('')}</b>` : ''}</button>`;
   }
   $('grid').innerHTML = h;
   const it = E.filter(e => e.date === sel).sort((a, b) => b.t - a.t), dd = new Date(sel + 'T00:00:00');
