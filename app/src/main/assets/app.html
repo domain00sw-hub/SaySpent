@@ -2544,8 +2544,8 @@ try { const rs = +localStorage.getItem('ss.reSet') || 0; localStorage.removeItem
 // ── 2026-12-16 초대 회원 7일 체험: 가족·연인 그룹이면 전부 무료 · 셰어하우스·모임 초대 회원은 그룹 화면은 무료, 내 머니북(기록)은 7일 체험 후 구독
 const GTR_DAY = 86400000;
 const GTR_TX = {
-  en: { '나도 내 지출 기록해 볼까?': 'Want to track your own spending?', '7일 무료로 써 보기': 'Try 7 days free', '무료 체험 중': 'Free trial', '일 남음': ' days left', '구독하기': 'Subscribe', '무료 체험이 끝났어요': 'Your free trial has ended', '구독하고 계속 쓰기': 'Subscribe to keep going', '내 머니북을 7일 동안 무료로 써 보세요': 'Try your own Moneybook free for 7 days', '그룹은 지금처럼 그대로 볼 수 있어요.': 'You can still see your group just like now.', '말로 기록하기': 'Record by voice', '영수증 찍어서 기록하기': 'Record from receipts', 'AI 자동 분류': 'AI auto-categorizing', '히스토리·보고서': 'History & reports', '7일 무료로 시작하기': 'Start 7-day free trial', '나중에 할게요': 'Maybe later', '7일 동안 기록한 지출': 'Spending you recorded in 7 days', '건': '', '기록은 그대로 남아 있어요.': 'Your records are kept.', '구독하면 바로 이어서 쓸 수 있어요.': 'Subscribe to pick up right where you left off.', '그룹만 볼게요': 'Just view my group', '무료 체험을 시작했어요 · 7일 동안 다 써 보세요': 'Free trial started · enjoy everything for 7 days', '공용요금만 넣을게요': 'Just add shared bills', '공용요금은 구독 없이도 계속 넣을 수 있어요.': 'You can keep adding shared bills without a subscription.', '공용요금만 넣을 수 있어요': 'Only shared bills can be added', '공용요금만 저장했어요 · 내 지출은 구독하면 기록돼요': 'Saved shared bills only · subscribe to record your own spending', '공용요금만 넣을 수 있어요 · 내 지출은 구독하면 기록돼요': 'Only shared bills can be added · subscribe to record your own spending' },
-  ja: { '나도 내 지출 기록해 볼까?': '自分の支出も記録してみる？', '7일 무료로 써 보기': '7日間無料で試す', '무료 체험 중': '無料体験中', '일 남음': '日', '구독하기': '登録する', '무료 체험이 끝났어요': '無料体験が終わりました', '구독하고 계속 쓰기': '登録して使い続ける', '내 머니북을 7일 동안 무료로 써 보세요': '自分の家計簿を7日間無料でお試しください', '그룹은 지금처럼 그대로 볼 수 있어요.': 'グループは今まで通り見られます。', '말로 기록하기': '話して記録', '영수증 찍어서 기록하기': 'レシートを撮って記録', 'AI 자동 분류': 'AI自動分類', '히스토리·보고서': '履歴・レポート', '7일 무료로 시작하기': '7日間無料で始める', '나중에 할게요': 'あとで', '7일 동안 기록한 지출': '7日間に記録した支出', '건': '件', '기록은 그대로 남아 있어요.': '記録はそのまま残っています。', '구독하면 바로 이어서 쓸 수 있어요.': '登録すればすぐ続きから使えます。', '그룹만 볼게요': 'グループだけ見る', '무료 체험을 시작했어요 · 7일 동안 다 써 보세요': '無料体験を始めました · 7日間すべて使えます', '공용요금만 넣을게요': '共用費だけ入れる', '공용요금은 구독 없이도 계속 넣을 수 있어요.': '共用費は登録しなくても入れられます。', '공용요금만 넣을 수 있어요': '共用費だけ入れられます', '공용요금만 저장했어요 · 내 지출은 구독하면 기록돼요': '共用費だけ保存しました · 自分の支出は登録すると記録できます', '공용요금만 넣을 수 있어요 · 내 지출은 구독하면 기록돼요': '共用費だけ入れられます · 自分の支出は登録すると記録できます' }
+  en: { '나도 내 지출 기록해 볼까?': 'Want to track your own spending?', '7일 무료로 써 보기': 'Try 7 days free', '무료 체험 중': 'Free trial', '일 남음': ' days left', '구독하기': 'Subscribe', '무료 체험이 끝났어요': 'Your free trial has ended', '구독하고 계속 쓰기': 'Subscribe to keep going', '내 머니북을 7일 동안 무료로 써 보세요': 'Try your own Moneybook free for 7 days', '그룹은 지금처럼 그대로 볼 수 있어요.': 'You can still see your group just like now.', '말로 기록하기': 'Record by voice', '영수증 찍어서 기록하기': 'Record from receipts', 'AI 자동 분류': 'AI auto-categorizing', '히스토리·보고서': 'History & reports', '7일 무료로 시작하기': 'Start 7-day free trial', '나중에 할게요': 'Maybe later', '7일 동안 기록한 지출': 'Spending you recorded in 7 days', '건': '', '기록은 그대로 남아 있어요.': 'Your records are kept.', '구독하면 바로 이어서 쓸 수 있어요.': 'Subscribe to pick up right where you left off.', '그룹만 볼게요': 'Just view my group', '무료 체험을 시작했어요 · 7일 동안 다 써 보세요': 'Free trial started · enjoy everything for 7 days', '공과금·공동생활비만 넣을게요': 'Just add bills & shared living costs', '공과금·공동생활비는 구독 없이도 계속 넣을 수 있어요.': 'You can keep adding bills & shared living costs without a subscription.', '공과금·공동생활비만 넣을 수 있어요': 'Only bills & shared living costs can be added', '공용요금만 저장했어요 · 내 지출은 구독하면 기록돼요': 'Saved shared bills only · subscribe to record your own spending', '공용요금만 넣을 수 있어요 · 내 지출은 구독하면 기록돼요': 'Only shared bills can be added · subscribe to record your own spending' },
+  ja: { '나도 내 지출 기록해 볼까?': '自分の支出も記録してみる？', '7일 무료로 써 보기': '7日間無料で試す', '무료 체험 중': '無料体験中', '일 남음': '日', '구독하기': '登録する', '무료 체험이 끝났어요': '無料体験が終わりました', '구독하고 계속 쓰기': '登録して使い続ける', '내 머니북을 7일 동안 무료로 써 보세요': '自分の家計簿を7日間無料でお試しください', '그룹은 지금처럼 그대로 볼 수 있어요.': 'グループは今まで通り見られます。', '말로 기록하기': '話して記録', '영수증 찍어서 기록하기': 'レシートを撮って記録', 'AI 자동 분류': 'AI自動分類', '히스토리·보고서': '履歴・レポート', '7일 무료로 시작하기': '7日間無料で始める', '나중에 할게요': 'あとで', '7일 동안 기록한 지출': '7日間に記録した支出', '건': '件', '기록은 그대로 남아 있어요.': '記録はそのまま残っています。', '구독하면 바로 이어서 쓸 수 있어요.': '登録すればすぐ続きから使えます。', '그룹만 볼게요': 'グループだけ見る', '무료 체험을 시작했어요 · 7일 동안 다 써 보세요': '無料体験を始めました · 7日間すべて使えます', '공과금·공동생활비만 넣을게요': '光熱費・共同生活費だけ入れる', '공과금·공동생활비는 구독 없이도 계속 넣을 수 있어요.': '光熱費・共同生活費は登録しなくても入れられます。', '공과금·공동생활비만 넣을 수 있어요': '光熱費・共同生活費だけ入れられます', '공용요금만 저장했어요 · 내 지출은 구독하면 기록돼요': '共用費だけ保存しました · 自分の支出は登録すると記録できます', '공용요금만 넣을 수 있어요 · 내 지출은 구독하면 기록돼요': '共用費だけ入れられます · 自分の支出は登録すると記録できます' }
 };
 function gtT(k){ try { const L = typeof LNG !== 'undefined' ? LNG : 'ko'; if (L === 'ko') return k; const m = GTR_TX[L === 'ja' ? 'ja' : 'en']; return (m && m[k] != null) ? m[k] : k; } catch (e) { return k; } }
 function gtPrice(){ try { if (typeof LNG !== 'undefined' && LNG === 'ko' && (typeof CTRY === 'undefined' || CTRY === 'KR')) return '월 1,900원'; } catch (e) {} return gtT('구독하기') === 'Subscribe' ? '$1.99 / month' : '$1.99'; }
@@ -2561,17 +2561,17 @@ function gtSheet(kind, then){ gtClose(); const S = document.createElement('div')
   if (kind === 'start'){
     S.innerHTML = `<div class="glBox"><div class="glIc">🎙️</div><b>${gtT('내 머니북을 7일 동안 무료로 써 보세요')}</b><p>${gtT('그룹은 지금처럼 그대로 볼 수 있어요.')}</p>
     <div class="gtL">✓ ${gtT('말로 기록하기')}<br>✓ ${gtT('영수증 찍어서 기록하기')}<br>✓ ${gtT('AI 자동 분류')}<br>✓ ${gtT('히스토리·보고서')}</div>
-    <button id="gtGo" class="glB">${gtT('7일 무료로 시작하기')}</button>${gtRoom() ? `<button id="gtSh" class="glB2">${gtT('공용요금만 넣을게요')}</button>` : ''}<button id="gtNo" class="glB2">${gtT('나중에 할게요')}</button></div>`;
+    <button id="gtGo" class="glB">${gtT('7일 무료로 시작하기')}</button>${gtRoom() ? `<button id="gtSh" class="glB2">${gtT('공과금·공동생활비만 넣을게요')}</button>` : ''}<button id="gtNo" class="glB2">${gtT('나중에 할게요')}</button></div>`;
     $('gtGo').onclick = () => { save('ss.gtr', Date.now()); gtClose(); gtPaint(); toast(gtT('무료 체험을 시작했어요 · 7일 동안 다 써 보세요')); if (then) setTimeout(then, 50); };
   } else {
     const st = load('ss.gtr', 0), n = (E || []).filter(e => (e.t || 0) >= st).length;
     S.innerHTML = `<div class="glBox"><div class="gtBd">${gtT('무료 체험이 끝났어요')}</div><p style="margin:0">${gtT('7일 동안 기록한 지출')}</p><div class="gtN">${n}${gtT('건')}</div>
-    <p>${gtT('기록은 그대로 남아 있어요.')}<br>${gtT('구독하면 바로 이어서 쓸 수 있어요.')}${gtRoom() ? '<br>' + gtT('공용요금은 구독 없이도 계속 넣을 수 있어요.') : ''}</p>
-    <button id="gtGo" class="glB">${gtT('구독하고 계속 쓰기')} · ${gtPrice()}</button>${gtRoom() ? `<button id="gtSh" class="glB2">${gtT('공용요금만 넣을게요')}</button>` : ''}<button id="gtNo" class="glB2">${gtT('그룹만 볼게요')}</button></div>`;
+    <p>${gtT('기록은 그대로 남아 있어요.')}<br>${gtT('구독하면 바로 이어서 쓸 수 있어요.')}${gtRoom() ? '<br>' + gtT('공과금·공동생활비는 구독 없이도 계속 넣을 수 있어요.') : ''}</p>
+    <button id="gtGo" class="glB">${gtT('구독하고 계속 쓰기')} · ${gtPrice()}</button>${gtRoom() ? `<button id="gtSh" class="glB2">${gtT('공과금·공동생활비만 넣을게요')}</button>` : ''}<button id="gtNo" class="glB2">${gtT('그룹만 볼게요')}</button></div>`;
     $('gtGo').onclick = gtBuy;
   }
   $('gtNo').onclick = gtClose;
-  if ($('gtSh')) $('gtSh').onclick = () => { window.__gtSO = true; gtClose(); toast(gtT('공용요금만 넣을 수 있어요')); if (then) setTimeout(then, 50); };
+  if ($('gtSh')) $('gtSh').onclick = () => { window.__gtSO = true; gtClose(); toast(gtT('공과금·공동생활비만 넣을 수 있어요')); if (then) setTimeout(then, 50); };
   S.addEventListener('click', e => { if (e.target === S) gtClose(); });
 }
 // 기록하려고 할 때 확인: 되면 true, 막히면 안내 창을 띄우고 false
@@ -2583,7 +2583,7 @@ function gtPaint(){ let B = $('gTrB'); const on = gtNeed();
   const left = gtLeft();
   if (left < 0){ B.className = 'gtB dk'; B.innerHTML = `<span>${gtT('나도 내 지출 기록해 볼까?')}<br><b>${gtT('7일 무료로 써 보기')}</b></span><i>→</i>`; B.onclick = () => gtSheet('start'); }
   else if (left > 0){ B.className = 'gtB lt'; B.innerHTML = `<span>${gtT('무료 체험 중')} · ${left}${gtT('일 남음')}</span><b>${gtT('구독하기')} ›</b>`; B.onclick = gtBuy; }
-  else { B.className = 'gtB lt'; B.innerHTML = `<span>${gtT('무료 체험이 끝났어요')}${gtRoom() ? '<br>' + gtT('공용요금만 넣을 수 있어요') : ''}</span><b>${gtT('구독하고 계속 쓰기')} ›</b>`; B.onclick = () => gtSheet('end'); }
+  else { B.className = 'gtB lt'; B.innerHTML = `<span>${gtT('무료 체험이 끝났어요')}${gtRoom() ? '<br>' + gtT('공과금·공동생활비만 넣을 수 있어요') : ''}</span><b>${gtT('구독하고 계속 쓰기')} ›</b>`; B.onclick = () => gtSheet('end'); }
 }
 (function gtWire(){
   ['micBtn', 'rcBtn', 'cRc', 'typeBtn'].forEach(id => { const b = $(id); if (!b || !b.onclick) return; const f = b.onclick;
@@ -2593,11 +2593,11 @@ function gtPaint(){ let B = $('gTrB'); const on = gtNeed();
   try { const _l = gLock; gLock = function (){ _l.apply(this, arguments); try { gtPaint(); } catch (e) {} }; } catch (e) {}
   try { const _s = saveRows; saveRows = function (Rw, date, text, eid){ if (!gtShareOnly() || eid) return _s.apply(this, arguments);
     const gid = gtRoom(), fg = window.__fgs || [];
-    const K = (Rw || []).filter(x => fg.includes(gid) || gAuto({ cat: x.cat, name: (x.sub || x.cat) + ' ' + (x.item || '') }));
-    if (!K.length){ toast(gtT('공용요금만 넣을 수 있어요 · 내 지출은 구독하면 기록돼요')); return; }
+    const K = (Rw || []).slice();   // 공과금·공동생활비: 넣는 건 전부 룸메이트와 같이 보는 지출로
+    if (!K.length) return;
     const keep = window.__fgs; window.__fgs = Array.from(new Set(fg.concat([gid])));
     try { _s.call(this, K, date, text, eid); } finally { window.__fgs = keep; }
-    if (K.length < Rw.length) setTimeout(() => toast(gtT('공용요금만 저장했어요 · 내 지출은 구독하면 기록돼요')), 900); }; } catch (e) {}
+    setTimeout(() => toast(gtT('룸메이트와 같이 보는 지출로 저장했어요')), 900); }; } catch (e) {}
   setTimeout(gtPaint, 500);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) gtPaint(); });
 })();
