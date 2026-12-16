@@ -156,14 +156,15 @@ public class CalWidget extends AppWidgetProvider {
         if (chs != null) for (int i = 0; i < chs.length(); i++) { JSONArray x = chs.optJSONArray(i); if (x != null && !"p".equals(x.optString(0))) plans.add(new String[]{"", x.optString(1)}); }
         JSONArray rows = obj(o, "dl").optJSONArray(selD);
         int nPlan0 = plans.size(), nPlan = nPlan0, nItem = rows == null ? 0 : rows.length(), n = nPlan + nItem;
-        int room = small ? Math.max(1, ((hDp > 0 ? hDp : 180) - 120) / 22) : Math.max(1, Math.min(8, (H0 - 92 - rowH * weeks - 86) / (nPlan0 > 0 ? 40 : 22)));
+        boolean sBtn = small && !tight;   // 작은 위젯도 자리가 되면 버튼 줄 (2026-12-17)
+        int room = small ? Math.max(1, ((hDp > 0 ? hDp : 180) - 120 - (sBtn ? 46 : 0)) / (sBtn && nPlan0 > 0 ? 44 : 22)) : Math.max(1, Math.min(8, (H0 - 92 - rowH * weeks - 86) / (nPlan0 > 0 ? 40 : 22)));
         if (!hol.isEmpty() && small) room = Math.max(1, room - 1);
         if (!small && n > 0) room = Math.max(1, room - (nPlan0 > 0 ? 1 : 2));   // 아래 버튼 줄 자리
         int show = n <= room ? n : room - 1;
         v.removeAllViews(R.id.wItems);
         for (int i = 0; i < show; i++) {
             if (i < nPlan) {
-                RemoteViews r = new RemoteViews(c.getPackageName(), small ? R.layout.wg_plan : R.layout.wg_plan_f);
+                RemoteViews r = new RemoteViews(c.getPackageName(), small && tight ? R.layout.wg_plan : R.layout.wg_plan_f);
                 String[] p = plans.get(i);
                 r.setTextViewText(R.id.pT, p[0]); r.setViewVisibility(R.id.pT, p[0].isEmpty() ? View.GONE : View.VISIBLE);
                 r.setTextViewText(R.id.pN, p[1]);
@@ -186,7 +187,15 @@ public class CalWidget extends AppWidgetProvider {
             r.setOnClickPendingIntent(R.id.eAdd, addPlan(c, selD, 9001));
             r.setOnClickPendingIntent(R.id.eMic, open(c, selD, true, 9002));
             v.addView(R.id.wItems, r);
-        } else if (n == 0) {   // 작은 위젯은 자리가 좁아 일정 추가 한 줄만
+        } else if (n == 0 && sBtn) {   // 작은 위젯: 짧은 글자로
+            RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.wg_empty);
+            r.setTextViewText(R.id.eT, en ? "Nothing yet" : ja ? "記録・予定なし" : "기록·일정이 없어요");
+            r.setTextViewText(R.id.eAdd, en ? "＋ Plan" : ja ? "＋ 予定" : "＋ 일정");
+            r.setTextViewText(R.id.eMic, en ? "🎙 Spend" : ja ? "🎙 支出" : "🎙 지출");
+            r.setOnClickPendingIntent(R.id.eAdd, addPlan(c, selD, 9001));
+            r.setOnClickPendingIntent(R.id.eMic, open(c, selD, true, 9002));
+            v.addView(R.id.wItems, r);
+        } else if (n == 0) {   // 아주 낮은 작은 위젯은 일정 추가 한 줄만
             RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.wg_item);
             r.setTextViewText(R.id.iN, en ? "＋ Add plan" : ja ? "＋ 予定を追加" : "＋ 일정 추가");
             r.setTextColor(R.id.iN, Color.parseColor("#2457C5")); r.setTextViewText(R.id.iA, "");
@@ -199,12 +208,12 @@ public class CalWidget extends AppWidgetProvider {
             r.setOnClickPendingIntent(R.id.iRow, det);
             v.addView(R.id.wItems, r);
         }
-        if (!small && n > 0) {   // 일정·지출이 있는 날도 아래에 같은 두 버튼 (2026-12-17)
+        if (n > 0 && (!small || sBtn)) {   // 일정·지출이 있는 날도 아래에 같은 두 버튼 (2026-12-17)
             RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.wg_empty);
             r.setViewVisibility(R.id.eT, View.GONE);
             r.setViewPadding(R.id.eRoot, 0, 0, 0, 0);
-            r.setTextViewText(R.id.eAdd, en ? "＋ Add plan" : ja ? "＋ 予定を追加" : "＋ 일정 추가");
-            r.setTextViewText(R.id.eMic, en ? "🎙 Log spending" : ja ? "🎙 この日の支出を話す" : "🎙 이날 지출 말하기");
+            r.setTextViewText(R.id.eAdd, small ? (en ? "＋ Plan" : ja ? "＋ 予定" : "＋ 일정") : en ? "＋ Add plan" : ja ? "＋ 予定を追加" : "＋ 일정 추가");
+            r.setTextViewText(R.id.eMic, small ? (en ? "🎙 Spend" : ja ? "🎙 支出" : "🎙 지출") : en ? "🎙 Log spending" : ja ? "🎙 この日の支出を話す" : "🎙 이날 지출 말하기");
             r.setOnClickPendingIntent(R.id.eAdd, addPlan(c, selD, 9001));
             r.setOnClickPendingIntent(R.id.eMic, open(c, selD, true, 9002));
             v.addView(R.id.wItems, r);
