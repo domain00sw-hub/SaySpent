@@ -48,10 +48,13 @@ function gView(g, mid){   // 앱에 돌려줄 모양 (토큰은 빼고)
     code: g.owner === mid && g.codeExp > Date.now() ? g.code : '', codeExp: g.owner === mid ? g.codeExp || 0 : 0,
     members: g.members.map(m => ({ id: m.id, name: m.name, color: m.color, at: m.at })),
     ev: Object.values(g.ev || {}).filter(e => e.k === 'a' || e.k === 's' || (e.d || '') >= (e.k === 'x' ? new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 10) : cut)),
-    dues: g.dues ? duesView(g) : null, subs: g.subs || [], mon: g.type === 'room' ? monView(g) : null };
+    dues: g.dues ? duesView(g) : null, subs: g.subs || [], mon: g.type === 'room' ? monView(g) : null, monK: g.type === 'room' ? monKView(g) : null };
 }
 // ── 모임 회비 (2026-12-16): 총무만 고침 · 잔액 = 시작 잔액 + 받은 회비 + 기타 수입 − 모임에서 쓴 돈(시작일부터)
 // 쉐어하우스 월별 공용요금: 오래된 지출은 달마다 사람별 합계로만 남김 + 최근 지출 더하기
+const roomU = e => e.cat === '주거·관리비' || /관리비|전기|가스|수도|인터넷|월세|공과금|공용|공공/.test(e.t || '');   // 공공요금(자동) · 나머지는 공동생활비
+function monKView(g){ const K = JSON.parse(JSON.stringify(g.monK || {}));
+  Object.values(g.ev || {}).forEach(e => { if (e.k === 'x' && e.d){ const y = e.d.slice(0, 7); K[y] = K[y] || { u: 0, c: 0 }; K[y][roomU(e) ? 'u' : 'c'] += +e.amt || 0; } }); return K; }
 function monView(g){ const M = JSON.parse(JSON.stringify(g.mon || {}));
   Object.values(g.ev || {}).forEach(e => { if (e.k === 'x' && e.d){ const y = e.d.slice(0, 7); M[y] = M[y] || {}; M[y][e.by] = (M[y][e.by] || 0) + (+e.amt || 0); } }); return M; }
 function duesView(g){ const D = g.dues; let paid = 0, inc = 0, out = D.spentOld || 0;
@@ -110,7 +113,7 @@ async function share(env, b){
     }
     { const ox = new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 10), op = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);   // 오래된 지출·약속은 서버에서 정리
       for (const key in g.ev){ const e = g.ev[key]; if (e.k === 's' && e.ym && e.ym < new Date(Date.now() - 730 * 864e5).toISOString().slice(0, 7)){ delete g.ev[key]; continue; }
-        if ((e.k === 'x' && e.d < ox) || (e.k === 'p' && e.d && e.d < op)){ if (e.k === 'x' && g.type === 'room'){ const y = e.d.slice(0, 7); g.mon = g.mon || {}; g.mon[y] = g.mon[y] || {}; g.mon[y][e.by] = (g.mon[y][e.by] || 0) + (+e.amt || 0); const ks = Object.keys(g.mon).sort(); while (ks.length > 24) delete g.mon[ks.shift()]; } if (e.k === 'x' && g.dues && e.d >= g.dues.start) { g.dues.spentOld = (g.dues.spentOld || 0) + (+e.amt || 0); const y = e.d.slice(0, 7); g.dues.spentM = g.dues.spentM || {}; g.dues.spentM[y] = (g.dues.spentM[y] || 0) + (+e.amt || 0); } delete g.ev[key]; } } }
+        if ((e.k === 'x' && e.d < ox) || (e.k === 'p' && e.d && e.d < op)){ if (e.k === 'x' && g.type === 'room'){ const y = e.d.slice(0, 7); g.mon = g.mon || {}; g.mon[y] = g.mon[y] || {}; g.mon[y][e.by] = (g.mon[y][e.by] || 0) + (+e.amt || 0); g.monK = g.monK || {}; g.monK[y] = g.monK[y] || { u: 0, c: 0 }; g.monK[y][roomU(e) ? 'u' : 'c'] += +e.amt || 0; const ks = Object.keys(g.mon).sort(); while (ks.length > 24){ const k0 = ks.shift(); delete g.mon[k0]; if (g.monK) delete g.monK[k0]; } } if (e.k === 'x' && g.dues && e.d >= g.dues.start) { g.dues.spentOld = (g.dues.spentOld || 0) + (+e.amt || 0); const y = e.d.slice(0, 7); g.dues.spentM = g.dues.spentM || {}; g.dues.spentM[y] = (g.dues.spentM[y] || 0) + (+e.amt || 0); } delete g.ev[key]; } } }
     if (Object.keys(g.ev).length > 3000) return json({ error: 'many' }, 413);
     await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) });
   }
