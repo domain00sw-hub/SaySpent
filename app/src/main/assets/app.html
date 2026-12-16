@@ -1265,8 +1265,17 @@ async function gSync(force){ if (!GRP.length) return; if (!force && Date.now() -
   let ch = false, okN = 0;
   for (const G of [...GRP]){ if (!G.full){ G.full = 1; gShareAll(G); } gSpendSync(G); if (G.q && G.q.length) await gFlush(G);
     const j = await gCall({ kind: 'g.get', ...gAuth(G) });
+    if (j.ok && !(G.q && G.q.length)) gHeal(G, j.g);
     if (j.ok){ okN++; G.at = Date.now(); if (!G.g || j.g.v !== G.g.v || j.g.code !== G.g.code || j.g.members.length !== G.g.members.length){ G.g = gFixColors(j.g); ch = true; } } else if (j.error === 'gone'){ gGone(G); } }
   gSaveL(); if (ch) gPaintAll(); else { try { gPaintFolder(); } catch (e) {} } return okN; }
+// 서버에 내 기록이 빠져 있으면(동시에 보내다 덮였거나 서버가 늦게 맞춰질 때) 다시 보내요
+function gHeal(G, sg){ const mine = new Set((sg.ev || []).filter(e => e.by === sg.me).map(e => e.id)), L = []; let lost = 0;
+  for (const id in (G.sent || {})) if (!mine.has('x' + id)){ delete G.sent[id]; lost++; }
+  const from = dsOf(dnOf(ymd(new Date())) - 1);
+  for (const d in PLANS) if (d >= from) (PLANS[d] || []).forEach(p => { if (!p.lock && !mine.has(p.id)) L.push({ id: p.id, k: 'p', d, tm: p.tm || '', t: p.t }); });
+  if (!G.noA) ANNIV.forEach(a => { if (!a.lock && !mine.has(a.id)) L.push({ id: a.id, k: 'a', n: a.n, ic: a.ic, lun: a.lun, m: a.m, d: a.d }); });
+  if (lost) gSpendSync(G); if (L.length) G.q = (G.q || []).concat(L);
+  if (lost || L.length){ gSaveL(); setTimeout(() => gFlush(G), 300); } }
 function gPaintAll(){ try { gDuesHome(); } catch (e) {} try { paintPlanTab(); } catch (e) {} try { paintCal(); } catch (e) {} try { if ($('gSheet').classList.contains('on') && GV.m === 'det') gRender(); } catch (e) {} }
 // 다른 사람이 올린 약속·기념일 (그 날짜)
 function gEvOn(d){ const R = [], many = GRP.length > 1;
