@@ -55,7 +55,7 @@ function duesView(g){ const D = g.dues; let paid = 0, inc = 0, out = D.spentOld 
   for (const ym in D.pays || {}) for (const id in D.pays[ym]) paid += +D.pays[ym][id].amt || 0;
   (D.inc || []).forEach(x => inc += +x.amt || 0);
   Object.values(g.ev || {}).forEach(e => { if (e.k === 'x' && e.d >= D.start) out += +e.amt || 0; });
-  const yms = Object.keys(D.pays || {}).sort().slice(-6), pays = {}; yms.forEach(y => pays[y] = D.pays[y]);
+  const yms = Object.keys(D.pays || {}).sort().slice(-30), pays = {}; yms.forEach(y => pays[y] = D.pays[y]);
   return { amt: D.amt || 0, startBal: D.startBal || 0, start: D.start, pays, inc: (D.inc || []).slice(-40), bal: (D.startBal || 0) + paid + inc - out, paid, incT: inc, out }; }
 async function gCodeNew(env, g){
   if (g.code) try { await env.SHARE.delete('c:' + g.code); } catch (e) {}
