@@ -845,7 +845,10 @@ function enPre(t){
   t = t.replace(/\s*,\s*/g, ', ').replace(/[ \t]{2,}/g, ' ').replace(/\u0001/g, '');
   return t;
 }
-function usNorm(t){ if (t == null) return t; if (LNG === 'ja' || CTRY === 'JP' || /[\u3040-\u30ff円]/.test(String(t))) t = jaPre(t); if (LNG === 'en') t = enPre(t); else if (LNG === 'zh') t = zhPre(t); else if (XDICT[LNG]) t = latPre(t); if (!US()) return t; t = String(t);
+// 말하기가 잘못 알아듣는 한국어 낱말 바로잡기 (예: 뷔페 → 부폐·부패·부페)
+const KO_FIX = [[/(?:부폐|부패|부페|뷔폐|뷔패)(?=$|[\s\d,.]|에서|에|을|를|이|가|로|값|비|집)/g, '뷔페']];
+function koFix(t){ KO_FIX.forEach(([r, v]) => { t = t.replace(r, v); }); return t; }
+function usNorm(t){ if (t == null) return t; if (/[가-힣]/.test(String(t))) t = koFix(String(t)); if (LNG === 'ja' || CTRY === 'JP' || /[\u3040-\u30ff円]/.test(String(t))) t = jaPre(t); if (LNG === 'en') t = enPre(t); else if (LNG === 'zh') t = zhPre(t); else if (XDICT[LNG]) t = latPre(t); if (!US()) return t; t = String(t);
   t = t.replace(/(?:[A-Z]{1,2}\$|\$|£|€)\s?(\d[\d,]*(?:\.\d{1,2})?)/g, (m, a) => Math.round(parseFloat(a.replace(/,/g, '')) * 100) + '원');
   t = t.replace(new RegExp(USN + '\\s*(?:불|달러|파운드|유로)(?:\\s*' + USN + '\\s*(?:센트|펜스))?', 'g'), (m, a, c) => Math.round(dvN(a) * 100 + (c ? dvN(c) : 0)) + '원');
   t = t.replace(new RegExp(USN + '\\s*(?:센트|펜스)', 'g'), (m, a) => Math.round(dvN(a)) + '원');
