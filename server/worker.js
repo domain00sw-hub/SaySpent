@@ -54,9 +54,10 @@ function gView(g, mid){   // 앱에 돌려줄 모양 (토큰은 빼고)
 function duesView(g){ const D = g.dues; let paid = 0, inc = 0, out = D.spentOld || 0;
   for (const ym in D.pays || {}) for (const id in D.pays[ym]) paid += +D.pays[ym][id].amt || 0;
   (D.inc || []).forEach(x => inc += +x.amt || 0);
-  Object.values(g.ev || {}).forEach(e => { if (e.k === 'x' && e.d >= D.start) out += +e.amt || 0; });
+  const outM = Object.assign({}, D.spentM || {});
+  Object.values(g.ev || {}).forEach(e => { if (e.k === 'x' && e.d >= D.start){ out += +e.amt || 0; const y = e.d.slice(0, 7); outM[y] = (outM[y] || 0) + (+e.amt || 0); } });
   const yms = Object.keys(D.pays || {}).sort().slice(-30), pays = {}; yms.forEach(y => pays[y] = D.pays[y]);
-  return { amt: D.amt || 0, per: D.per || {}, startBal: D.startBal || 0, start: D.start, pays, inc: (D.inc || []).slice(-40), bal: (D.startBal || 0) + paid + inc - out, paid, incT: inc, out }; }
+  return { amt: D.amt || 0, per: D.per || {}, outM, startBal: D.startBal || 0, start: D.start, pays, inc: (D.inc || []).slice(-300), bal: (D.startBal || 0) + paid + inc - out, paid, incT: inc, out }; }
 async function gCodeNew(env, g){
   if (g.code) try { await env.SHARE.delete('c:' + g.code); } catch (e) {}
   let c = newCode(); for (let i = 0; i < 5 && await env.SHARE.get('c:' + c); i++) c = newCode();
@@ -103,7 +104,7 @@ async function share(env, b){
       if (old && old.by !== m.id) g.ev[key] = old;
     }
     { const ox = new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 10), op = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);   // 오래된 지출·약속은 서버에서 정리
-      for (const key in g.ev){ const e = g.ev[key]; if ((e.k === 'x' && e.d < ox) || (e.k === 'p' && e.d && e.d < op)){ if (e.k === 'x' && g.dues && e.d >= g.dues.start) g.dues.spentOld = (g.dues.spentOld || 0) + (+e.amt || 0); delete g.ev[key]; } } }
+      for (const key in g.ev){ const e = g.ev[key]; if ((e.k === 'x' && e.d < ox) || (e.k === 'p' && e.d && e.d < op)){ if (e.k === 'x' && g.dues && e.d >= g.dues.start) { g.dues.spentOld = (g.dues.spentOld || 0) + (+e.amt || 0); const y = e.d.slice(0, 7); g.dues.spentM = g.dues.spentM || {}; g.dues.spentM[y] = (g.dues.spentM[y] || 0) + (+e.amt || 0); } delete g.ev[key]; } } }
     if (Object.keys(g.ev).length > 3000) return json({ error: 'many' }, 413);
     await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) });
   }
@@ -123,7 +124,7 @@ async function share(env, b){
     else if (b.op === 'per'){ if (!g.members.some(x => x.id === b.who)) return json({ error: 'bad' }, 400); D.per = D.per || {};   // 사람마다 회비 (0 = 면제, null = 기본)
       if (b.amt == null || b.amt === '') delete D.per[b.who]; else D.per[b.who] = Math.max(0, Math.round(+b.amt || 0)); }
     else if (b.op === 'inc'){ const id = clip(b.id, 20); D.inc = (D.inc || []).filter(x => x.id !== id);
-      if (!b.del) D.inc.push({ id, d: /^20\d\d-\d\d-\d\d$/.test(b.d) ? b.d : today, amt: Math.round(+b.amt || 0), t: clip(b.t, 30) }); D.inc = D.inc.slice(-200); }
+      if (!b.del) D.inc.push({ id, d: /^20\d\d-\d\d-\d\d$/.test(b.d) ? b.d : today, amt: Math.round(+b.amt || 0), t: clip(b.t, 30) }); D.inc = D.inc.slice(-300); }
     await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
   if (k === 'g.code'){ if (g.owner !== m.id) return json({ error: 'owner' }, 403); await gCodeNew(env, g); await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
   if (k === 'g.rename'){ if (g.owner !== m.id) return json({ error: 'owner' }, 403); const n = clip(b.name, 24).trim(); if (n) g.name = n; await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
