@@ -41,14 +41,16 @@ const newCode = () => [...rnd(6)].map(x => CODE_CH[x % CODE_CH.length]).join('')
 const newId = n => [...rnd(n)].map(x => (x % 36).toString(36)).join('');
 const clip = (v, n) => String(v == null ? '' : v).slice(0, n);
 async function gLoad(env, gid){ const t = await env.SHARE.get('g:' + gid); return t ? JSON.parse(t) : null; }
-async function gSave(env, g){ g.v = (g.v || 0) + 1; g.up = Date.now(); await env.SHARE.put('g:' + g.id, JSON.stringify(g)); }
+async function gSave(env, g){ g.v = (g.v || 0) + 1; g.up = Date.now();
+  const ttl = g.hostEnd ? Math.max(120, Math.round((g.hostEnd + 37 * 864e5 - Date.now()) / 1000)) : 0;   // 구독이 끝난 그룹: 7일 안내 + 30일 보관 뒤 서버에서 저절로 지워져요
+  await env.SHARE.put('g:' + g.id, JSON.stringify(g), ttl ? { expirationTtl: ttl } : undefined); }
 function gView(g, mid){   // 앱에 돌려줄 모양 (토큰은 빼고)
   const cut = new Date(Date.now() - 40 * 864e5).toISOString().slice(0, 10);
   return { id: g.id, type: g.type, name: g.name, max: g.max, owner: g.owner, v: g.v, me: mid,
     code: g.owner === mid && g.codeExp > Date.now() ? g.code : '', codeExp: g.owner === mid ? g.codeExp || 0 : 0,
     members: g.members.map(m => ({ id: m.id, name: m.name, color: m.color, at: m.at })),
     ev: Object.values(g.ev || {}).filter(e => e.k === 'a' || e.k === 's' || (e.d || '') >= (e.k === 'x' ? new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 10) : cut)),
-    dues: g.dues ? duesView(g) : null, subs: g.subs || [], host: g.host || g.owner, hostEnd: g.hostEnd || 0, frozen: gFrozen(g), mon: g.type === 'room' ? monView(g) : null, monK: g.type === 'room' ? monKView(g) : null };
+    dues: g.dues ? duesView(g) : null, subs: g.subs || [], host: g.host || g.owner, hostEnd: g.hostEnd || 0, frozen: gFrozen(g), keep: HOST_KEEP / 864e5, mon: g.type === 'room' ? monView(g) : null, monK: g.type === 'room' ? monKView(g) : null };
 }
 // ── 모임 회비 (2026-12-16): 총무만 고침 · 잔액 = 시작 잔액 + 받은 회비 + 기타 수입 − 모임에서 쓴 돈(시작일부터)
 // 쉐어하우스 월별 공용요금: 오래된 지출은 달마다 사람별 합계로만 남김 + 최근 지출 더하기
@@ -71,7 +73,7 @@ async function gCodeNew(env, g){
   await env.SHARE.put('c:' + c, g.id, { expirationTtl: 48 * 3600 });
 }
 // 그룹 주인(구독자): 구독이 끝나면 7일 동안은 그대로, 그 뒤엔 보기만 · 누가 구독해서 이어받으면 다시 열림
-const HOST_GRACE = 7 * 864e5;
+const HOST_GRACE = 7 * 864e5, HOST_KEEP = 30 * 864e5;
 const gFrozen = g => !!(g.hostEnd && (g.type === 'couple' || Date.now() - g.hostEnd > HOST_GRACE));   // 연인은 끊는 순간부터 7일 동안 보기만
 async function share(env, b){
   if (!env.SHARE) return json({ error: 'noshare' }, 503);
@@ -99,7 +101,7 @@ async function share(env, b){
   // 아래는 멤버만: gid · mid · tok 확인
   const g = await gLoad(env, clip(b.gid, 20)); if (!g) return json({ error: 'gone' }, 404);
   const m = g.members.find(x => x.id === b.mid && x.tok === b.tok); if (!m) return json({ error: 'gone' }, 404);
-  if (g.type === 'couple' && g.hostEnd && Date.now() - g.hostEnd > HOST_GRACE){ await env.SHARE.delete('g:' + g.id); if (g.code) try { await env.SHARE.delete('c:' + g.code); } catch (e) {} return json({ error: 'gone' }, 404); }   // 연인: 7일 지나면 공유 끝
+  if (g.hostEnd && Date.now() - g.hostEnd > HOST_GRACE + HOST_KEEP){ await env.SHARE.delete('g:' + g.id); if (g.code) try { await env.SHARE.delete('c:' + g.code); } catch (e) {} return json({ error: 'gone' }, 404); }   // 7일 안내 + 30일 보관 뒤에도 아무도 구독 안 하면 그룹 기록 삭제
   if (k === 'g.get') return json({ ok: 1, g: gView(g, m.id) });
   if (k === 'g.hostEnd'){   // 그룹 주인 폰이 구독 끝남(on)·다시 구독(off)을 알려요
     if ((g.host || g.owner) !== m.id) return json({ error: 'host' }, 403);
