@@ -33,3 +33,13 @@
 - `docs/음성머니북_지원나라_시장규모_2026-12-15.docx` — 24개국·9개 언어, 인구·안드로이드 사용자 어림값
 
 마지막 정리: 2026-12-15
+
+
+## 언어팩 (앱 화면 번역 · 9개 언어) — 2026-12-16
+- 엑셀: `excel/음성머니북_언어팩_9개언어_v1.0.140.xlsx` (시트: 앱 화면 문구 571 · 공유·그룹 문구 166 · 지출 분류 이름 28 · 날짜·기타)
+- JSON: `ui_translations/ui_pack_v1.0.140.json`
+- 다음 버전 빌드 때 한 번에 넣기: 엑셀을 고친 뒤
+  `python3 tools/langpack.py excel/음성머니북_언어팩_9개언어_v1.0.140.xlsx app/src/main/assets/app.html`
+  → app.html 의 `const LANGPACK = … // @@LANGPACK@@` 한 줄이 채워지고, 앱이 켜질 때 엑셀 번역이 덮어써요.
+- 빼기: `python3 tools/langpack.py --clear app/src/main/assets/app.html`
+- 다른 앱에도: 한국어(기준) 칸을 열쇠로 그대로 가져다 쓰면 돼요.
