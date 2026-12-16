@@ -1079,7 +1079,7 @@ function gGone(G){ GRP = GRP.filter(x => x !== G); gSaveL(); toast(gT('공유 �
 // ── 지출 같이 보기 (2026-12-15): 그룹마다 방법 — all(내 지출 전부, 가족·커플 기본) · pick(같이 쓴 돈만, 셰어하우스·모임 기본) · none
 // 셰어하우스는 관리비·공과금(전기·가스·수도·인터넷·월세)을 누르지 않아도 '공용요금'으로 자동
 let FGS = [];
-const gMode = G => (G.g && G.g.type === 'club') ? 'pick' : G.sm || (G.spend === false ? 'none' : (G.g && (G.g.type === 'room' || G.g.type === 'club')) ? 'pick' : 'all');
+const gMode = G => (G.g && (G.g.type === 'club' || G.g.type === 'room')) ? 'pick' : G.sm || (G.spend === false ? 'none' : (G.g && (G.g.type === 'room' || G.g.type === 'club')) ? 'pick' : 'all');
 const gAuto = e => e.cat === '주거·관리비' || /관리비|전기|가스|수도|인터넷|월세|공과금|공용/.test(e.name || '');
 const gWants = (G, e) => { if (e.lock) return false; const m = gMode(G); return m === 'all' || (m === 'pick' && ((e.gs || []).includes(G.g.id) || (G.g.type === 'room' && gAuto(e)))); };
 const gSecName = G => G.g.type === 'room' ? gT('공용요금') : gMode(G) === 'all' ? gT('같이 본 지출') : gT('같이 쓴 돈');
@@ -1297,7 +1297,7 @@ function gRender(){ if (GV.m !== 'det') GV.ren = 0; const C = $('gCard'), back =
     + gDuesSheet(G)
     + `<div class="gH">${gT('멤버')} ${g.members.length}/${g.max}</div><div class="gMem">${g.members.map(m => `<div><i style="background:${esc(m.color)}"></i><b>${esc(m.name)}</b>${m.id === g.owner ? `<span class="gTag">${g.type === 'club' ? '👑 ' + gT('총무') : gT('만든 사람')}</span>` : (g.subs || []).includes(m.id) ? `<span class="gTag gSub">${gT('부총무')}</span>` : ''}<em>${m.id === g.me ? gT('나') : ''}</em>${own && m.id !== g.me ? `${g.type === 'club' ? `<button class="gSubB${(g.subs || []).includes(m.id) ? ' on' : ''}" data-w="${esc(m.id)}">${gT('부총무')}</button>` : ''}<button class="gGive" data-w="${esc(m.id)}">👑 ${gT('넘기기')}</button><button class="gKick" data-w="${esc(m.id)}" aria-label="내보내기">✕</button>` : ''}</div>`).join('')}</div>`
     + `<div class="gNote">${gT('내 약속·기념일은 모두 같이 봐요 · 🔒 나만 보기로 넣은 것만 빠져요')}</div>`
-    + `<div class="gH">${gT('내 지출을 이 그룹에')}</div>` + [['pick', (g.type === 'room' ? '🏠 ' + gT('공용요금만') : '🤝 ' + gT('같이 쓴 돈만')), g.type === 'room' ? gT('관리비·공과금은 자동 · 다른 건 기록할 때 눌러서 올려요') : gT('기록할 때 이 그룹을 누른 지출만 보여요')], ['all', '👨‍👩‍👧 ' + gT('내 지출 전부'), gT('최근 60일 지출이 멤버에게 보여요')], ['none', '🔒 ' + gT('안 보여 주기'), gT('약속·기념일만 같이 봐요')]].filter(([v]) => g.type !== 'club' || v === 'pick').map(([v, t, d]) => `<button class="gOpt${gMode(G) === v ? ' on' : ''}" data-sm="${v}"><b>${t}</b><small>${d}</small></button>`).join('')
+    + `<div class="gH">${gT('내 지출을 이 그룹에')}</div>` + [['pick', (g.type === 'room' ? '🏠 ' + gT('공용요금만') : '🤝 ' + gT('같이 쓴 돈만')), g.type === 'room' ? gT('관리비·공과금은 자동 · 다른 건 기록할 때 눌러서 올려요') : gT('기록할 때 이 그룹을 누른 지출만 보여요')], ['all', '👨‍👩‍👧 ' + gT('내 지출 전부'), gT('최근 60일 지출이 멤버에게 보여요')], ['none', '🔒 ' + gT('안 보여 주기'), gT('약속·기념일만 같이 봐요')]].filter(([v]) => (g.type !== 'club' && g.type !== 'room') || v === 'pick').map(([v, t, d]) => `<button class="gOpt${gMode(G) === v ? ' on' : ''}" data-sm="${v}"><b>${t}</b><small>${d}</small></button>`).join('')
     + `<button class="gBtn g" id="gRef">🔄 ${gT('새로고침')}</button><div class="gNote" style="text-align:center">${G.at ? gT('마지막 맞춤') + ' ' + new Date(G.at).toTimeString().slice(0, 5) : ''}</div>`
     + `<button class="gLeave" id="gLeave">${gT('그룹 나가기')}</button>`; }
 $('gSheet').addEventListener('click', async e => { const t = e.target;
