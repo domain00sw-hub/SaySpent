@@ -407,6 +407,7 @@ b.pl,.dLed b.pl{color:#E11D48}b.mi,.dLed b.mi{color:#2563EB}
     <div class="hint" style="padding:10px 20px 0"><b style="color:#F2683A">말로 담기</b>로 "우유 삼천원, 계란 육천구백원"처럼 말하거나, <b style="color:#F2683A">영수증</b>을 찍으면 물건과 가격이 한 번에 담겨요. 지출로 저장하기 전까지는 합계만 세요.</div>
     <div class="acts fabs" style="padding:12px 16px 0"><button class="fab" id="cMic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><b>말로 담기</b></button><button class="fab rc2" id="cRc" aria-label="영수증 찍어서 담기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><b>영수증</b></button></div>
     <div class="list cart" id="cartList"></div>
+    <div id="cGsW" style="display:none;padding:6px 16px 4px"><div class="fGsH">어디에 쓴 돈인가요?</div><div class="fGsC" id="cGs"></div></div>
     <div class="btns" style="padding:4px 16px 12px"><button class="btn del" id="cClear">비우기</button><button class="btn pri" id="cSave">지출로 저장</button></div>
   </section>
   <!-- 2026-12-15 일정: 기념일·내 약속 폴더 -->
@@ -1116,11 +1117,17 @@ function gSpendHtml(d){ let H = ''; const mon = d.slice(0, 7);
       + R.map(r => { const c = catOf(r.cat); return `<div class="it gx"><span class="ic" style="${chipCss(c)}">${SHORT[c[0]] || c[0]}</span><span class="nm"><b>${esc(r.t)}</b><small><i class="gDot" style="background:${esc(r.color)}"></i>${esc(r.who)} · ${esc(c[0])}</small></span><span class="won">${won(r.amt)}</span></div>`; }).join('') + S + '</div>'; });
   return H; }
 const gTagHtml = e => GRP.filter(G => G.g && gMode(G) === 'pick' && gWants(G, e)).map(G => `<span class="gTg">${gIcon(G)} ${esc(G.g.type === 'room' ? (gAuto(e) ? gT('공공요금') : gT('공동생활비')) : G.g.name)}</span>`).join('');
-function gSheetChips(){ const P = GRP.filter(G => G.g && gMode(G) === 'pick' && (G.g.members || []).length > 1); /* 혼자뿐인 그룹(아직 아무도 안 들어옴)은 안 보여요 */ $('fGsW').style.display = P.length ? '' : 'none'; if (!P.length) return;
-  const pk = G => G.g.type === 'family' ? ['🧺', gT('가계 생활비')] : G.g.type === 'couple' ? ['💝', gT('데이트 비용')] : G.g.type === 'room' ? ['🧑‍🤝‍🧑', gT('공동생활비')] : ['👥', gT('모임 경비')];
-  $('fGs').innerHTML = `<button data-g="" class="${FGS.length ? '' : 'on'}"><b>🙋 ${gT('내 돈')}</b><small>${gT('나만 봐요')}</small></button>` + P.map(G => { const [ic, t] = pk(G); return `<button data-g="${esc(G.g.id)}" class="${FGS.includes(G.g.id) ? 'on' : ''}"><b>${ic} ${t}</b><small>${esc(G.g.name)}</small></button>`; }).join('')
+function gChipP(){ return GRP.filter(G => G.g && gMode(G) === 'pick' && (G.g.members || []).length > 1); }   // 혼자뿐인 그룹(아직 아무도 안 들어옴)은 안 보여요
+function gChipHtml(sel){ const P = gChipP(), pk = G => G.g.type === 'family' ? ['🧺', gT('가계 생활비')] : G.g.type === 'couple' ? ['💝', gT('데이트 비용')] : G.g.type === 'room' ? ['🧑‍🤝‍🧑', gT('공동생활비')] : ['👥', gT('모임 경비')];
+  return `<button data-g="" class="${sel.length ? '' : 'on'}"><b>🙋 ${gT('내 돈')}</b><small>${gT('나만 봐요')}</small></button>` + P.map(G => { const [ic, t] = pk(G); return `<button data-g="${esc(G.g.id)}" class="${sel.includes(G.g.id) ? 'on' : ''}"><b>${ic} ${t}</b><small>${esc(G.g.name)}</small></button>`; }).join('')
     + (GRP.some(G => G.g && gMode(G) === 'all') ? `<small class="gHint">${gT('가족·커플 그룹은 따로 안 눌러도 다 같이 봐요')}</small>` : ''); }
-$('fGs').onclick = e => { const b = e.target.closest('button[data-g]'); if (!b) return; const id = b.dataset.g; if (!id) FGS = []; else FGS = FGS.includes(id) ? FGS.filter(x => x !== id) : FGS.concat(id); gSheetChips(); };
+const gChipTog = (sel, id) => !id ? [] : sel.includes(id) ? sel.filter(x => x !== id) : sel.concat(id);
+function gSheetChips(){ const n = gChipP().length; $('fGsW').style.display = n ? '' : 'none'; if (n) $('fGs').innerHTML = gChipHtml(FGS); }
+// 장보기 계산 화면에도 같은 고르기: 지출로 저장할 때 그대로 넘어가요
+let CGS = [];
+function cartChips(){ const W = $('cGsW'); if (!W) return; const n = gChipP().length; W.style.display = n && CART.length ? '' : 'none'; if (n) $('cGs').innerHTML = gChipHtml(CGS = CGS.filter(id => GRP.some(G => G.g.id === id))); }
+$('fGs').onclick = e => { const b = e.target.closest('button[data-g]'); if (!b) return; FGS = gChipTog(FGS, b.dataset.g); gSheetChips(); };
+$('cGs').onclick = e => { const b = e.target.closest('button[data-g]'); if (!b) return; CGS = gChipTog(CGS, b.dataset.g); cartChips(); };
 
 // ── 모임 회비 (2026-12-16): 홈 맨 위 카드를 옆으로 넘기면 회비 잔액 · 그룹 창에서 총무가 관리(회원은 보기만)
 const ymNow = () => ymd(new Date()).slice(0, 7);
@@ -1686,12 +1693,12 @@ function cartAdd(t){
 }
 function paintCart(){
   const tot = CART.reduce((s, c) => s + c.v, 0);
-  $('cTot').textContent = won(tot); $('cCnt').textContent = CART.length + '개';
+  $('cTot').textContent = won(tot); $('cCnt').textContent = CART.length + '개'; try { cartChips(); } catch (e) {}
   $('cartList').innerHTML = CART.length ? CART.slice().reverse().map(c => `<div class="ci"><b>${esc(c.n)}</b><span>${won(c.v)}</span><button data-id="${c.id}" aria-label="빼기">✕</button></div>`).join('') : '<div class="empty">아직 담은 게 없어요.<br>카트에 넣을 때마다 말로 담아 보세요.</div>';
 }
 $('cartList').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b){ CART = CART.filter(c => c.id !== b.dataset.id); save('ss.cart', CART); paintCart(); } });
 $('cClear').onclick = () => { if (CART.length && confirm('장보기 계산을 비울까요?')){ CART = []; save('ss.cart', CART); paintCart(); } };
-$('cSave').onclick = () => { const tot = CART.reduce((s, c) => s + c.v, 0); if (!tot){ toast('담긴 게 없어요'); return; } openSheet({ name: '장보기', amt: tot, cat: '장보기', date: ymd(new Date()), memo: CART.length + '개 · ' + CART.slice(0, 4).map(c => c.n).join(', ') + (CART.length > 4 ? ' 외' : ''), text: '' }); };
+$('cSave').onclick = () => { const tot = CART.reduce((s, c) => s + c.v, 0); if (!tot){ toast('담긴 게 없어요'); return; } openSheet({ name: '장보기', amt: tot, cat: '장보기', date: ymd(new Date()), memo: CART.length + '개 · ' + CART.slice(0, 4).map(c => c.n).join(', ') + (CART.length > 4 ? ' 외' : ''), text: '' }); if (CGS.length){ FGS = CGS.slice(); gSheetChips(); } };
 
 // ── 히스토리
 let hk = 'm';
