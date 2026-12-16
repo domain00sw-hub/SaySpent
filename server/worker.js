@@ -48,7 +48,7 @@ function gView(g, mid){   // 앱에 돌려줄 모양 (토큰은 빼고)
     code: g.owner === mid && g.codeExp > Date.now() ? g.code : '', codeExp: g.owner === mid ? g.codeExp || 0 : 0,
     members: g.members.map(m => ({ id: m.id, name: m.name, color: m.color, at: m.at })),
     ev: Object.values(g.ev || {}).filter(e => e.k === 'a' || e.k === 's' || (e.d || '') >= (e.k === 'x' ? new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 10) : cut)),
-    dues: g.dues ? duesView(g) : null, subs: g.subs || [], mon: g.type === 'room' ? monView(g) : null, monK: g.type === 'room' ? monKView(g) : null };
+    dues: g.dues ? duesView(g) : null, subs: g.subs || [], host: g.host || g.owner, hostEnd: g.hostEnd || 0, frozen: gFrozen(g), mon: g.type === 'room' ? monView(g) : null, monK: g.type === 'room' ? monKView(g) : null };
 }
 // ── 모임 회비 (2026-12-16): 총무만 고침 · 잔액 = 시작 잔액 + 받은 회비 + 기타 수입 − 모임에서 쓴 돈(시작일부터)
 // 쉐어하우스 월별 공용요금: 오래된 지출은 달마다 사람별 합계로만 남김 + 최근 지출 더하기
@@ -70,13 +70,16 @@ async function gCodeNew(env, g){
   g.code = c; g.codeExp = Date.now() + 48 * 3600e3;
   await env.SHARE.put('c:' + c, g.id, { expirationTtl: 48 * 3600 });
 }
+// 그룹 주인(구독자): 구독이 끝나면 7일 동안은 그대로, 그 뒤엔 보기만 · 누가 구독해서 이어받으면 다시 열림
+const HOST_GRACE = 7 * 864e5;
+const gFrozen = g => !!(g.hostEnd && Date.now() - g.hostEnd > HOST_GRACE);
 async function share(env, b){
   if (!env.SHARE) return json({ error: 'noshare' }, 503);
   const k = b.kind;
   if (k === 'g.create'){
     const type = GMAX[b.type] ? b.type : 'family', name = clip(b.name, 24).trim(), me = clip(b.me, 12).trim();
     if (!name || !me) return json({ error: 'name' }, 400);
-    const mid = newId(8), tok = newId(24), g = { id: newId(12), type, name, max: GMAX[type], owner: mid, members: [{ id: mid, name: me, color: GCOLORS[0], tok, at: Date.now() }], ev: {}, at: Date.now() };
+    const mid = newId(8), tok = newId(24), g = { id: newId(12), type, name, max: GMAX[type], owner: mid, host: mid, members: [{ id: mid, name: me, color: GCOLORS[0], tok, at: Date.now() }], ev: {}, at: Date.now() };
     await gCodeNew(env, g); await gSave(env, g);
     return json({ ok: 1, tok, g: gView(g, mid) });
   }
@@ -97,6 +100,14 @@ async function share(env, b){
   const g = await gLoad(env, clip(b.gid, 20)); if (!g) return json({ error: 'gone' }, 404);
   const m = g.members.find(x => x.id === b.mid && x.tok === b.tok); if (!m) return json({ error: 'gone' }, 404);
   if (k === 'g.get') return json({ ok: 1, g: gView(g, m.id) });
+  if (k === 'g.hostEnd'){   // 그룹 주인 폰이 구독 끝남(on)·다시 구독(off)을 알려요
+    if ((g.host || g.owner) !== m.id) return json({ error: 'host' }, 403);
+    g.hostEnd = b.on ? (g.hostEnd || Date.now()) : 0; await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
+  if (k === 'g.take'){   // 구독한 멤버가 그룹 주인을 이어받아요
+    if (g.type === 'couple') return json({ error: 'couple' }, 403);   // 연인은 이어받기 없음
+    g.host = m.id; g.hostEnd = 0; if (g.type !== 'club') g.owner = m.id;   // 쉐어하우스·가족은 그룹 권한도 같이 넘어와요 (모임은 총무 그대로)
+    await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
+  if (gFrozen(g) && ['g.put', 'g.dues', 'g.sub', 'g.rename', 'g.code'].includes(k)) return json({ error: 'frozen' }, 423);
   if (k === 'g.put'){   // 약속(k:'p') · 기념일(k:'a') 올리기·고치기·지우기 (올린 사람만)
     const L = (Array.isArray(b.ev) ? b.ev : [b.ev]).filter(Boolean).slice(0, 100); g.ev = g.ev || {};
     for (const e of L){
@@ -141,7 +152,9 @@ async function share(env, b){
   if (k === 'g.leave'){
     g.members = g.members.filter(x => x.id !== m.id); g.subs = (g.subs || []).filter(x => x !== m.id); for (const key in g.ev) if (g.ev[key].by === m.id) delete g.ev[key];
     if (!g.members.length){ await env.SHARE.delete('g:' + g.id); if (g.code) try { await env.SHARE.delete('c:' + g.code); } catch (e) {} return json({ ok: 1 }); }
+    const wasHost = (g.host || g.owner) === m.id;
     if (g.owner === m.id) g.owner = g.members[0].id;   // 만든 사람이 나가면 가장 먼저 들어온 사람이 이어받음
+    if (wasHost){ g.host = g.owner; if (!g.hostEnd) g.hostEnd = Date.now(); }   // 구독자가 나가면 7일 유예 시작
     await gSave(env, g); return json({ ok: 1 });
   }
   return json({ error: 'kind' }, 400);
