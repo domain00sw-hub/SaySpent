@@ -155,14 +155,14 @@ public class CalWidget extends AppWidgetProvider {
         JSONArray chs = CH.optJSONArray(selD);
         if (chs != null) for (int i = 0; i < chs.length(); i++) { JSONArray x = chs.optJSONArray(i); if (x != null && !"p".equals(x.optString(0))) plans.add(new String[]{"", x.optString(1)}); }
         JSONArray rows = obj(o, "dl").optJSONArray(selD);
-        int nPlan = plans.size(), nItem = rows == null ? 0 : rows.length(), n = nPlan + nItem;
-        int room = small ? Math.max(1, ((hDp > 0 ? hDp : 180) - 120) / 22) : Math.max(1, Math.min(10, (H0 - 92 - rowH * weeks - 86) / 22));
+        int nPlan0 = plans.size(), nPlan = nPlan0, nItem = rows == null ? 0 : rows.length(), n = nPlan + nItem;
+        int room = small ? Math.max(1, ((hDp > 0 ? hDp : 180) - 120) / 22) : Math.max(1, Math.min(8, (H0 - 92 - rowH * weeks - 86) / (nPlan0 > 0 ? 40 : 22)));
         if (!hol.isEmpty() && small) room = Math.max(1, room - 1);
         int show = n <= room ? n : room - 1;
         v.removeAllViews(R.id.wItems);
         for (int i = 0; i < show; i++) {
             if (i < nPlan) {
-                RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.wg_plan);
+                RemoteViews r = new RemoteViews(c.getPackageName(), small ? R.layout.wg_plan : R.layout.wg_plan_f);
                 String[] p = plans.get(i);
                 r.setTextViewText(R.id.pT, p[0]); r.setViewVisibility(R.id.pT, p[0].isEmpty() ? View.GONE : View.VISIBLE);
                 r.setTextViewText(R.id.pN, p[1]);

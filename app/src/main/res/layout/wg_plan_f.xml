@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 큰 위젯 오늘 일정 한 줄 (2026-12-17): 글씨 크게, 연한 파랑 바탕 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="3dp" android:paddingBottom="3dp">
+    <LinearLayout android:id="@+id/pRow" android:layout_width="match_parent" android:layout_height="38dp" android:orientation="horizontal" android:gravity="center_vertical"
+        android:background="@drawable/wg_plan_bg" android:paddingStart="12dp" android:paddingEnd="12dp">
+        <TextView android:id="@+id/pT" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="10dp" android:textSize="15sp" android:textStyle="bold" android:textColor="#3B7BFF" android:maxLines="1"/>
+        <TextView android:id="@+id/pN" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textSize="17sp" android:textStyle="bold" android:textColor="#15171C" android:maxLines="1" android:ellipsize="end"/>
+    </LinearLayout>
+</LinearLayout>
