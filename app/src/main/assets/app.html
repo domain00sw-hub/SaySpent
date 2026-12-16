@@ -1074,12 +1074,10 @@ async function gCall(b){ const ac = new AbortController(), t = setTimeout(() => 
   catch (e) { return { error: 'net' }; } finally { clearTimeout(t); } }
 // 그룹 주인(구독자) 구독이 끝났을 때: 7일 동안은 그대로 · 총무(모임) 또는 다른 멤버에게 '구독하고 이어받기' 안내 · 7일 뒤엔 보기만
 const HOST_DAY = 864e5;
-const gHostBadge = G => { const g = G.g; if (!g.hostEnd) return ''; if (g.frozen) return ` <span class="ghB fz">🔒</span>`; return (g.type !== 'club' || g.owner === g.me) && g.host !== g.me ? ` <span class="ghB">${g.type === 'couple' ? '💔' : '⚠'} ${gHostLeft(g)}${gT('일')}</span>` : ''; };
+const gHostBadge = G => { const g = G.g; if (!g.hostEnd) return ''; if (g.frozen) return ` <span class="ghB fz">🔒</span>`; return (g.type !== 'club' || g.owner === g.me) && g.host !== g.me ? ` <span class="ghB">⚠ ${gHostLeft(g)}${gT('일')}</span>` : ''; };
 function gHostLeft(g){ return g.hostEnd ? Math.max(0, 7 - Math.floor((Date.now() - g.hostEnd) / HOST_DAY)) : -1; }
 function gHostBar(G){ const g = G.g; if (!g.hostEnd || g.host === g.me && !g.frozen) return '';
   const hm = g.members.find(m => m.id === g.host), hn = hm ? hm.name : gT('만든 사람'), left = gHostLeft(g);
-  if (g.type === 'couple') return g.frozen || left === 0 ? `<div class="ghBar fz"><b>💔 ${gT('우리 둘 공유가 끝났어요')}</b><small>${gT('지난 기록은 볼 수 있어요')}</small></div>`
-    : `<div class="ghBar cp"><b>💔 ${esc(hn)}${LNG === 'ko' ? '님' : ''} ${gT('구독이 끝났어요')}</b><small>${gT('우리 둘 공유는')} <em>${left}${gT('일 뒤')}</em> ${gT('끝나요')}</small></div>`;
   if (g.frozen || left === 0) return `<div class="ghBar fz"><b>🔒 ${gT('구독이 끝나서 지금은 보기만 할 수 있어요')}</b><small>${gT('누구든 구독하면 이 그룹을 다시 열 수 있어요')}</small><button class="ghTake">${gT('구독하고 다시 열기')} · ${gtPrice()}</button></div>`;
   const mine = g.type === 'club' ? g.owner === g.me : true; if (!mine || GV.ghLater === g.id) return '';
   return `<div class="ghBar"><b>💡 ${esc(hn)}${LNG === 'ko' ? '님' : ''} ${gT('구독이 끝났어요')}</b><small>${g.type === 'club' ? gT('총무님이 구독하면 이 모임을 그대로 이어서 쓸 수 있어요') : gT('구독하면 이 그룹을 그대로 이어서 쓸 수 있어요')} · <em>${left}${gT('일 남음')}</em></small><div><button class="ghTake">${gT('구독하고 이어받기')} · ${gtPrice()}</button><button class="ghLater">${gT('나중에')}</button></div></div>`; }
