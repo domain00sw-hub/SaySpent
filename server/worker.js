@@ -47,8 +47,16 @@ function gView(g, mid){   // 앱에 돌려줄 모양 (토큰은 빼고)
   return { id: g.id, type: g.type, name: g.name, max: g.max, owner: g.owner, v: g.v, me: mid,
     code: g.owner === mid && g.codeExp > Date.now() ? g.code : '', codeExp: g.owner === mid ? g.codeExp || 0 : 0,
     members: g.members.map(m => ({ id: m.id, name: m.name, color: m.color, at: m.at })),
-    ev: Object.values(g.ev || {}).filter(e => e.k === 'a' || (e.d || '') >= (e.k === 'x' ? new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 10) : cut)) };
+    ev: Object.values(g.ev || {}).filter(e => e.k === 'a' || (e.d || '') >= (e.k === 'x' ? new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 10) : cut)),
+    dues: g.dues ? duesView(g) : null };
 }
+// ── 모임 회비 (2026-12-16): 총무만 고침 · 잔액 = 시작 잔액 + 받은 회비 + 기타 수입 − 모임에서 쓴 돈(시작일부터)
+function duesView(g){ const D = g.dues; let paid = 0, inc = 0, out = D.spentOld || 0;
+  for (const ym in D.pays || {}) for (const id in D.pays[ym]) paid += +D.pays[ym][id].amt || 0;
+  (D.inc || []).forEach(x => inc += +x.amt || 0);
+  Object.values(g.ev || {}).forEach(e => { if (e.k === 'x' && e.d >= D.start) out += +e.amt || 0; });
+  const yms = Object.keys(D.pays || {}).sort().slice(-6), pays = {}; yms.forEach(y => pays[y] = D.pays[y]);
+  return { amt: D.amt || 0, startBal: D.startBal || 0, start: D.start, pays, inc: (D.inc || []).slice(-40), bal: (D.startBal || 0) + paid + inc - out, paid, incT: inc, out }; }
 async function gCodeNew(env, g){
   if (g.code) try { await env.SHARE.delete('c:' + g.code); } catch (e) {}
   let c = newCode(); for (let i = 0; i < 5 && await env.SHARE.get('c:' + c); i++) c = newCode();
@@ -95,10 +103,23 @@ async function share(env, b){
       if (old && old.by !== m.id) g.ev[key] = old;
     }
     { const ox = new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 10), op = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);   // 오래된 지출·약속은 서버에서 정리
-      for (const key in g.ev){ const e = g.ev[key]; if ((e.k === 'x' && e.d < ox) || (e.k === 'p' && e.d && e.d < op)) delete g.ev[key]; } }
+      for (const key in g.ev){ const e = g.ev[key]; if ((e.k === 'x' && e.d < ox) || (e.k === 'p' && e.d && e.d < op)){ if (e.k === 'x' && g.dues && e.d >= g.dues.start) g.dues.spentOld = (g.dues.spentOld || 0) + (+e.amt || 0); delete g.ev[key]; } } }
     if (Object.keys(g.ev).length > 3000) return json({ error: 'many' }, 413);
     await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) });
   }
+  if (k === 'g.give'){   // 총무 넘기기
+    if (g.owner !== m.id) return json({ error: 'owner' }, 403); const to = g.members.find(x => x.id === b.who); if (!to) return json({ error: 'who' }, 404);
+    g.owner = to.id; await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
+  if (k === 'g.dues'){   // 회비: set(금액·시작 잔액) · pay(납부 체크) · inc(기타 수입)
+    if (g.owner !== m.id) return json({ error: 'owner' }, 403);
+    const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    g.dues = g.dues || { amt: 0, startBal: 0, start: today, pays: {}, inc: [], spentOld: 0 }; const D = g.dues;
+    if (b.op === 'set'){ D.amt = Math.max(0, Math.round(+b.amt || 0)); if (b.startBal != null) D.startBal = Math.round(+b.startBal || 0); }
+    else if (b.op === 'pay'){ const ym = clip(b.ym, 7); if (!/^20\d\d-\d\d$/.test(ym) || !g.members.some(x => x.id === b.who)) return json({ error: 'bad' }, 400);
+      D.pays[ym] = D.pays[ym] || {}; if (b.on) D.pays[ym][b.who] = { d: /^20\d\d-\d\d-\d\d$/.test(b.d) ? b.d : today, amt: Math.round(+b.amt || D.amt || 0) }; else delete D.pays[ym][b.who]; }
+    else if (b.op === 'inc'){ const id = clip(b.id, 20); D.inc = (D.inc || []).filter(x => x.id !== id);
+      if (!b.del) D.inc.push({ id, d: /^20\d\d-\d\d-\d\d$/.test(b.d) ? b.d : today, amt: Math.round(+b.amt || 0), t: clip(b.t, 30) }); D.inc = D.inc.slice(-200); }
+    await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
   if (k === 'g.code'){ if (g.owner !== m.id) return json({ error: 'owner' }, 403); await gCodeNew(env, g); await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
   if (k === 'g.rename'){ if (g.owner !== m.id) return json({ error: 'owner' }, 403); const n = clip(b.name, 24).trim(); if (n) g.name = n; await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
   if (k === 'g.kick'){ if (g.owner !== m.id || b.who === m.id) return json({ error: 'owner' }, 403); g.members = g.members.filter(x => x.id !== b.who); for (const key in g.ev) if (g.ev[key].by === b.who) delete g.ev[key]; await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
