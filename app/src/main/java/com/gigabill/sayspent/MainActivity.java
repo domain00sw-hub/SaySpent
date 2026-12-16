@@ -723,6 +723,8 @@ public class MainActivity extends Activity {
         public boolean calDel(String id) { try { return calDelNow(Long.parseLong(id)); } catch (Exception e) { return false; } }
 
         @JavascriptInterface
+        public void backupNow() { try { new android.app.backup.BackupManager(MainActivity.this).dataChanged(); } catch (Exception ignored) {} }   // 구글 자동 백업에 "바뀐 게 있어요" 알리기 (다음 백업 때 올라감)
+        @JavascriptInterface
         public void openUrl(final String u) { runOnUiThread(() -> { try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))); } catch (Exception ignored) {} }); }   // 앱 구매(플레이 스토어) 열기
         @JavascriptInterface
         public void toast(final String msg) { runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show()); }
