@@ -2306,7 +2306,7 @@ function calMonth(y, m){ const key = y + '-' + m; if (!CAL.inn || !calCan()) ret
     JSON.parse(Android.calEvents(y + '-' + p(m + 1) + '-01', y + '-' + p(m + 1) + '-' + p(last)) || '[]').forEach(v => { const d = ymd(new Date(v.s)); (R[d] = R[d] || []).push(v); }); } catch (e) {}
   for (const d in R) R[d].sort((a, b) => (b.a - a.a) || (a.s - b.s));
   return calCache[key] = R; }
-window.onCalResume = () => { calCache = {}; if (CAL.inn) try { paintCal(); } catch (e) {} };
+window.onCalResume = () => { calCache = {}; if (CAL.inn) try { paintCal(); window.wgKick(); } catch (e) {} };   // 구글 캘린더에서 지운 일정도 위젯에서 빠지게
 function calPaint(){ { const on = CAL.out || CAL.inn; $('calC').textContent = on ? '켜짐' : '꺼짐'; $('calF').classList.toggle('on', on); }   // 2026-12-15 설정에서 일정 탭으로 옮김
   $('cOut').querySelector('.tg').classList.toggle('on', CAL.out); $('cIn').querySelector('.tg').classList.toggle('on', CAL.inn);
   $('cOutSub').style.display = $('cOutNote').style.display = CAL.out ? '' : 'none';

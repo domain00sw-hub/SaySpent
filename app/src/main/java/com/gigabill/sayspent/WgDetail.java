@@ -250,6 +250,12 @@ public class WgDetail extends Activity {
             JSONObject P = o.optJSONObject("p"); if (P == null) { P = new JSONObject(); o.put("p", P); }
             boolean any = false; for (int i = 0; i < s2.length(); i++) if (!s2.optJSONArray(i).optBoolean(4)) any = true;
             if (any) P.put(day, 1); else P.remove(day);
+            // 큰 위젯 달력 칸의 약속 칩(ch)도 같이 고침 — 안 고치면 지운 약속이 앱을 열 때까지 남아 있었음
+            JSONObject CH = o.optJSONObject("ch"); if (CH == null) { CH = new JSONObject(); o.put("ch", CH); }
+            JSONArray oc = CH.optJSONArray(day), nc = new JSONArray();
+            for (JSONArray x : L) if (!x.optBoolean(4)) nc.put(new JSONArray().put("p").put(x.optString(1)));
+            if (oc != null) for (int i = 0; i < oc.length(); i++) { JSONArray x = oc.optJSONArray(i); if (x != null && !"p".equals(x.optString(0))) nc.put(x); }
+            if (nc.length() > 0) CH.put(day, nc); else CH.remove(day);
             JSONArray ops = new JSONArray(sp.getString("ops", "[]"));
             ops.put(new JSONObject().put("o", kind).put("d", day).put("id", pid).put("tm", tm).put("t", t).put("al", al).put("ev", ev));
             sp.edit().putString("data", o.toString()).putString("ops", ops.toString()).apply();
