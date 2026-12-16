@@ -72,7 +72,7 @@ async function gCodeNew(env, g){
 }
 // 그룹 주인(구독자): 구독이 끝나면 7일 동안은 그대로, 그 뒤엔 보기만 · 누가 구독해서 이어받으면 다시 열림
 const HOST_GRACE = 7 * 864e5;
-const gFrozen = g => !!(g.hostEnd && Date.now() - g.hostEnd > HOST_GRACE);
+const gFrozen = g => !!(g.hostEnd && (g.type === 'couple' || Date.now() - g.hostEnd > HOST_GRACE));   // 연인은 끊는 순간부터 7일 동안 보기만
 async function share(env, b){
   if (!env.SHARE) return json({ error: 'noshare' }, 503);
   const k = b.kind;
@@ -99,6 +99,7 @@ async function share(env, b){
   // 아래는 멤버만: gid · mid · tok 확인
   const g = await gLoad(env, clip(b.gid, 20)); if (!g) return json({ error: 'gone' }, 404);
   const m = g.members.find(x => x.id === b.mid && x.tok === b.tok); if (!m) return json({ error: 'gone' }, 404);
+  if (g.type === 'couple' && g.hostEnd && Date.now() - g.hostEnd > HOST_GRACE){ await env.SHARE.delete('g:' + g.id); if (g.code) try { await env.SHARE.delete('c:' + g.code); } catch (e) {} return json({ error: 'gone' }, 404); }   // 연인: 7일 지나면 공유 끝
   if (k === 'g.get') return json({ ok: 1, g: gView(g, m.id) });
   if (k === 'g.hostEnd'){   // 그룹 주인 폰이 구독 끝남(on)·다시 구독(off)을 알려요
     if ((g.host || g.owner) !== m.id) return json({ error: 'host' }, 403);
