@@ -48,7 +48,7 @@ function gView(g, mid){   // 앱에 돌려줄 모양 (토큰은 빼고)
     code: g.owner === mid && g.codeExp > Date.now() ? g.code : '', codeExp: g.owner === mid ? g.codeExp || 0 : 0,
     members: g.members.map(m => ({ id: m.id, name: m.name, color: m.color, at: m.at })),
     ev: Object.values(g.ev || {}).filter(e => e.k === 'a' || (e.d || '') >= (e.k === 'x' ? new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 10) : cut)),
-    dues: g.dues ? duesView(g) : null };
+    dues: g.dues ? duesView(g) : null, subs: g.subs || [] };
 }
 // ── 모임 회비 (2026-12-16): 총무만 고침 · 잔액 = 시작 잔액 + 받은 회비 + 기타 수입 − 모임에서 쓴 돈(시작일부터)
 function duesView(g){ const D = g.dues; let paid = 0, inc = 0, out = D.spentOld || 0;
@@ -109,9 +109,12 @@ async function share(env, b){
   }
   if (k === 'g.give'){   // 총무 넘기기
     if (g.owner !== m.id) return json({ error: 'owner' }, 403); const to = g.members.find(x => x.id === b.who); if (!to) return json({ error: 'who' }, 404);
-    g.owner = to.id; await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
-  if (k === 'g.dues'){   // 회비: set(금액·시작 잔액) · pay(납부 체크) · inc(기타 수입)
-    if (g.owner !== m.id) return json({ error: 'owner' }, 403);
+    g.owner = to.id; g.subs = (g.subs || []).filter(x => x !== to.id); await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
+  if (k === 'g.sub'){   // 부총무 정하기·풀기 (총무만)
+    if (g.owner !== m.id) return json({ error: 'owner' }, 403); const to = g.members.find(x => x.id === b.who); if (!to || to.id === g.owner) return json({ error: 'who' }, 404);
+    const S = new Set(g.subs || []); if (b.on) S.add(to.id); else S.delete(to.id); g.subs = [...S].slice(0, 5); await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
+  if (k === 'g.dues'){   // 회비: set(금액·시작 잔액) · pay(납부 체크) · inc(기타 수입) — 총무·부총무
+    if (g.owner !== m.id && !(g.subs || []).includes(m.id)) return json({ error: 'owner' }, 403);
     const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
     g.dues = g.dues || { amt: 0, startBal: 0, start: today, pays: {}, inc: [], spentOld: 0 }; const D = g.dues;
     if (b.op === 'set'){ D.amt = Math.max(0, Math.round(+b.amt || 0)); if (b.startBal != null) D.startBal = Math.round(+b.startBal || 0); }
@@ -122,9 +125,9 @@ async function share(env, b){
     await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
   if (k === 'g.code'){ if (g.owner !== m.id) return json({ error: 'owner' }, 403); await gCodeNew(env, g); await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
   if (k === 'g.rename'){ if (g.owner !== m.id) return json({ error: 'owner' }, 403); const n = clip(b.name, 24).trim(); if (n) g.name = n; await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
-  if (k === 'g.kick'){ if (g.owner !== m.id || b.who === m.id) return json({ error: 'owner' }, 403); g.members = g.members.filter(x => x.id !== b.who); for (const key in g.ev) if (g.ev[key].by === b.who) delete g.ev[key]; await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
+  if (k === 'g.kick'){ if (g.owner !== m.id || b.who === m.id) return json({ error: 'owner' }, 403); g.members = g.members.filter(x => x.id !== b.who); g.subs = (g.subs || []).filter(x => x !== b.who); for (const key in g.ev) if (g.ev[key].by === b.who) delete g.ev[key]; await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
   if (k === 'g.leave'){
-    g.members = g.members.filter(x => x.id !== m.id); for (const key in g.ev) if (g.ev[key].by === m.id) delete g.ev[key];
+    g.members = g.members.filter(x => x.id !== m.id); g.subs = (g.subs || []).filter(x => x !== m.id); for (const key in g.ev) if (g.ev[key].by === m.id) delete g.ev[key];
     if (!g.members.length){ await env.SHARE.delete('g:' + g.id); if (g.code) try { await env.SHARE.delete('c:' + g.code); } catch (e) {} return json({ ok: 1 }); }
     if (g.owner === m.id) g.owner = g.members[0].id;   // 만든 사람이 나가면 가장 먼저 들어온 사람이 이어받음
     await gSave(env, g); return json({ ok: 1 });
