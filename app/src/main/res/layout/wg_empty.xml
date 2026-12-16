@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 빈 날짜 안내 (2026-12-17): 기록·일정이 없는 날 → [＋ 일정 추가] [🎙 이날 지출 말하기] -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/eRoot"
     android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="10dp">
     <TextView android:id="@+id/eT" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="#9AA0A8"/>
     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="10dp">

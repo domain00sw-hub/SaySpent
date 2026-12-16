@@ -158,6 +158,7 @@ public class CalWidget extends AppWidgetProvider {
         int nPlan0 = plans.size(), nPlan = nPlan0, nItem = rows == null ? 0 : rows.length(), n = nPlan + nItem;
         int room = small ? Math.max(1, ((hDp > 0 ? hDp : 180) - 120) / 22) : Math.max(1, Math.min(8, (H0 - 92 - rowH * weeks - 86) / (nPlan0 > 0 ? 40 : 22)));
         if (!hol.isEmpty() && small) room = Math.max(1, room - 1);
+        if (!small && n > 0) room = Math.max(1, room - (nPlan0 > 0 ? 1 : 2));   // 아래 버튼 줄 자리
         int show = n <= room ? n : room - 1;
         v.removeAllViews(R.id.wItems);
         for (int i = 0; i < show; i++) {
@@ -196,6 +197,16 @@ public class CalWidget extends AppWidgetProvider {
             r.setTextViewText(R.id.iN, n == 0 ? (en ? "Nothing recorded yet" : ja ? "まだ記録がありません" : "아직 기록이 없어요") : (en ? "+" + (n - show) + " more" : ja ? "ほか" + (n - show) + "件" : "+" + (n - show) + "건 더"));
             r.setTextColor(R.id.iN, C_MUT); r.setTextViewText(R.id.iA, "");
             r.setOnClickPendingIntent(R.id.iRow, det);
+            v.addView(R.id.wItems, r);
+        }
+        if (!small && n > 0) {   // 일정·지출이 있는 날도 아래에 같은 두 버튼 (2026-12-17)
+            RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.wg_empty);
+            r.setViewVisibility(R.id.eT, View.GONE);
+            r.setViewPadding(R.id.eRoot, 0, 0, 0, 0);
+            r.setTextViewText(R.id.eAdd, en ? "＋ Add plan" : ja ? "＋ 予定を追加" : "＋ 일정 추가");
+            r.setTextViewText(R.id.eMic, en ? "🎙 Log spending" : ja ? "🎙 この日の支出を話す" : "🎙 이날 지출 말하기");
+            r.setOnClickPendingIntent(R.id.eAdd, addPlan(c, selD, 9001));
+            r.setOnClickPendingIntent(R.id.eMic, open(c, selD, true, 9002));
             v.addView(R.id.wItems, r);
         }
 
