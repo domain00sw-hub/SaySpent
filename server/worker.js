@@ -47,7 +47,7 @@ function gView(g, mid){   // 앱에 돌려줄 모양 (토큰은 빼고)
   return { id: g.id, type: g.type, name: g.name, max: g.max, owner: g.owner, v: g.v, me: mid,
     code: g.owner === mid && g.codeExp > Date.now() ? g.code : '', codeExp: g.owner === mid ? g.codeExp || 0 : 0,
     members: g.members.map(m => ({ id: m.id, name: m.name, color: m.color, at: m.at })),
-    ev: Object.values(g.ev || {}).filter(e => e.k === 'a' || (e.d || '') >= (e.k === 'x' ? new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 10) : cut)),
+    ev: Object.values(g.ev || {}).filter(e => e.k === 'a' || e.k === 's' || (e.d || '') >= (e.k === 'x' ? new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 10) : cut)),
     dues: g.dues ? duesView(g) : null, subs: g.subs || [], mon: g.type === 'room' ? monView(g) : null };
 }
 // ── 모임 회비 (2026-12-16): 총무만 고침 · 잔액 = 시작 잔액 + 받은 회비 + 기타 수입 − 모임에서 쓴 돈(시작일부터)
@@ -99,7 +99,9 @@ async function share(env, b){
     for (const e of L){
       const id = clip(e.id, 24); if (!id) continue; const key = m.id + ':' + id, old = g.ev[key];
       if (e.del){ delete g.ev[key]; continue; }
-      g.ev[key] = e.k === 'x'   // 지출 (최근 60일)
+      g.ev[key] = e.k === 's'   // 쉐어하우스 정산: 누가(who) 그 달(ym) 몫을 냈다고 표시
+        ? { key, id, by: m.id, k: 's', ym: /^20\d\d-\d\d$/.test(e.ym) ? e.ym : '', who: clip(e.who, 12), amt: Math.round(+e.amt || 0), d: /^20\d\d-\d\d-\d\d$/.test(e.d) ? e.d : '' }
+        : e.k === 'x'   // 지출 (최근 60일)
         ? { key, id, by: m.id, k: 'x', d: /^20\d\d-\d\d-\d\d$/.test(e.d) ? e.d : '', amt: Math.round(+e.amt || 0), cat: clip(e.cat, 12), t: clip(e.t, 40), c: clip(e.c, 2) }
         : e.k === 'a'
         ? { key, id, by: m.id, k: 'a', n: clip(e.n, 40), ic: clip(e.ic, 4), lun: !!e.lun, m: +e.m || 1, d: +e.d || 1 }
@@ -107,7 +109,8 @@ async function share(env, b){
       if (old && old.by !== m.id) g.ev[key] = old;
     }
     { const ox = new Date(Date.now() - 62 * 864e5).toISOString().slice(0, 10), op = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);   // 오래된 지출·약속은 서버에서 정리
-      for (const key in g.ev){ const e = g.ev[key]; if ((e.k === 'x' && e.d < ox) || (e.k === 'p' && e.d && e.d < op)){ if (e.k === 'x' && g.type === 'room'){ const y = e.d.slice(0, 7); g.mon = g.mon || {}; g.mon[y] = g.mon[y] || {}; g.mon[y][e.by] = (g.mon[y][e.by] || 0) + (+e.amt || 0); const ks = Object.keys(g.mon).sort(); while (ks.length > 24) delete g.mon[ks.shift()]; } if (e.k === 'x' && g.dues && e.d >= g.dues.start) { g.dues.spentOld = (g.dues.spentOld || 0) + (+e.amt || 0); const y = e.d.slice(0, 7); g.dues.spentM = g.dues.spentM || {}; g.dues.spentM[y] = (g.dues.spentM[y] || 0) + (+e.amt || 0); } delete g.ev[key]; } } }
+      for (const key in g.ev){ const e = g.ev[key]; if (e.k === 's' && e.ym && e.ym < new Date(Date.now() - 730 * 864e5).toISOString().slice(0, 7)){ delete g.ev[key]; continue; }
+        if ((e.k === 'x' && e.d < ox) || (e.k === 'p' && e.d && e.d < op)){ if (e.k === 'x' && g.type === 'room'){ const y = e.d.slice(0, 7); g.mon = g.mon || {}; g.mon[y] = g.mon[y] || {}; g.mon[y][e.by] = (g.mon[y][e.by] || 0) + (+e.amt || 0); const ks = Object.keys(g.mon).sort(); while (ks.length > 24) delete g.mon[ks.shift()]; } if (e.k === 'x' && g.dues && e.d >= g.dues.start) { g.dues.spentOld = (g.dues.spentOld || 0) + (+e.amt || 0); const y = e.d.slice(0, 7); g.dues.spentM = g.dues.spentM || {}; g.dues.spentM[y] = (g.dues.spentM[y] || 0) + (+e.amt || 0); } delete g.ev[key]; } } }
     if (Object.keys(g.ev).length > 3000) return json({ error: 'many' }, 413);
     await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) });
   }
