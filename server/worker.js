@@ -56,7 +56,7 @@ function duesView(g){ const D = g.dues; let paid = 0, inc = 0, out = D.spentOld 
   (D.inc || []).forEach(x => inc += +x.amt || 0);
   Object.values(g.ev || {}).forEach(e => { if (e.k === 'x' && e.d >= D.start) out += +e.amt || 0; });
   const yms = Object.keys(D.pays || {}).sort().slice(-30), pays = {}; yms.forEach(y => pays[y] = D.pays[y]);
-  return { amt: D.amt || 0, startBal: D.startBal || 0, start: D.start, pays, inc: (D.inc || []).slice(-40), bal: (D.startBal || 0) + paid + inc - out, paid, incT: inc, out }; }
+  return { amt: D.amt || 0, per: D.per || {}, startBal: D.startBal || 0, start: D.start, pays, inc: (D.inc || []).slice(-40), bal: (D.startBal || 0) + paid + inc - out, paid, incT: inc, out }; }
 async function gCodeNew(env, g){
   if (g.code) try { await env.SHARE.delete('c:' + g.code); } catch (e) {}
   let c = newCode(); for (let i = 0; i < 5 && await env.SHARE.get('c:' + c); i++) c = newCode();
@@ -119,7 +119,9 @@ async function share(env, b){
     g.dues = g.dues || { amt: 0, startBal: 0, start: today, pays: {}, inc: [], spentOld: 0 }; const D = g.dues;
     if (b.op === 'set'){ D.amt = Math.max(0, Math.round(+b.amt || 0)); if (b.startBal != null) D.startBal = Math.round(+b.startBal || 0); }
     else if (b.op === 'pay'){ const ym = clip(b.ym, 7); if (!/^20\d\d-\d\d$/.test(ym) || !g.members.some(x => x.id === b.who)) return json({ error: 'bad' }, 400);
-      D.pays[ym] = D.pays[ym] || {}; if (b.on) D.pays[ym][b.who] = { d: /^20\d\d-\d\d-\d\d$/.test(b.d) ? b.d : today, amt: Math.round(+b.amt || D.amt || 0) }; else delete D.pays[ym][b.who]; }
+      D.pays[ym] = D.pays[ym] || {}; if (b.on) D.pays[ym][b.who] = { d: /^20\d\d-\d\d-\d\d$/.test(b.d) ? b.d : today, amt: Math.round(+b.amt || ((D.per || {})[b.who] != null ? D.per[b.who] : D.amt) || 0) }; else delete D.pays[ym][b.who]; }
+    else if (b.op === 'per'){ if (!g.members.some(x => x.id === b.who)) return json({ error: 'bad' }, 400); D.per = D.per || {};   // 사람마다 회비 (0 = 면제, null = 기본)
+      if (b.amt == null || b.amt === '') delete D.per[b.who]; else D.per[b.who] = Math.max(0, Math.round(+b.amt || 0)); }
     else if (b.op === 'inc'){ const id = clip(b.id, 20); D.inc = (D.inc || []).filter(x => x.id !== id);
       if (!b.del) D.inc.push({ id, d: /^20\d\d-\d\d-\d\d$/.test(b.d) ? b.d : today, amt: Math.round(+b.amt || 0), t: clip(b.t, 30) }); D.inc = D.inc.slice(-200); }
     await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
