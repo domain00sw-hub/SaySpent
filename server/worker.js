@@ -107,7 +107,6 @@ async function share(env, b){
     if ((g.host || g.owner) !== m.id) return json({ error: 'host' }, 403);
     g.hostEnd = b.on ? (g.hostEnd || Date.now()) : 0; await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
   if (k === 'g.take'){   // 구독한 멤버가 그룹 주인을 이어받아요
-    if (g.type === 'couple') return json({ error: 'couple' }, 403);   // 연인은 이어받기 없음: 상대는 개인용으로만 구독, 공유는 7일 뒤 끝
     g.host = m.id; g.hostEnd = 0; if (g.type !== 'club') g.owner = m.id;   // 쉐어하우스·가족·연인은 그룹 권한도 같이 넘어와요 (모임은 총무 그대로)
     await gSave(env, g); return json({ ok: 1, g: gView(g, m.id) }); }
   if (gFrozen(g) && ['g.put', 'g.dues', 'g.sub', 'g.rename', 'g.code'].includes(k)) return json({ error: 'frozen' }, 423);
