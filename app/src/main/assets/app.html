@@ -1116,7 +1116,7 @@ function gSpendHtml(d){ let H = ''; const mon = d.slice(0, 7);
       + R.map(r => { const c = catOf(r.cat); return `<div class="it gx"><span class="ic" style="${chipCss(c)}">${SHORT[c[0]] || c[0]}</span><span class="nm"><b>${esc(r.t)}</b><small><i class="gDot" style="background:${esc(r.color)}"></i>${esc(r.who)} · ${esc(c[0])}</small></span><span class="won">${won(r.amt)}</span></div>`; }).join('') + S + '</div>'; });
   return H; }
 const gTagHtml = e => GRP.filter(G => G.g && gMode(G) === 'pick' && gWants(G, e)).map(G => `<span class="gTg">${gIcon(G)} ${esc(G.g.type === 'room' ? (gAuto(e) ? gT('공공요금') : gT('공동생활비')) : G.g.name)}</span>`).join('');
-function gSheetChips(){ const P = GRP.filter(G => G.g && gMode(G) === 'pick'); $('fGsW').style.display = P.length ? '' : 'none'; if (!P.length) return;
+function gSheetChips(){ const P = GRP.filter(G => G.g && gMode(G) === 'pick' && (G.g.members || []).length > 1); /* 혼자뿐인 그룹(아직 아무도 안 들어옴)은 안 보여요 */ $('fGsW').style.display = P.length ? '' : 'none'; if (!P.length) return;
   const pk = G => G.g.type === 'family' ? ['🧺', gT('가계 생활비')] : G.g.type === 'couple' ? ['💝', gT('데이트 비용')] : G.g.type === 'room' ? ['🧑‍🤝‍🧑', gT('공동생활비')] : ['👥', gT('모임 경비')];
   $('fGs').innerHTML = `<button data-g="" class="${FGS.length ? '' : 'on'}"><b>🙋 ${gT('내 돈')}</b><small>${gT('나만 봐요')}</small></button>` + P.map(G => { const [ic, t] = pk(G); return `<button data-g="${esc(G.g.id)}" class="${FGS.includes(G.g.id) ? 'on' : ''}"><b>${ic} ${t}</b><small>${esc(G.g.name)}</small></button>`; }).join('')
     + (GRP.some(G => G.g && gMode(G) === 'all') ? `<small class="gHint">${gT('가족·커플 그룹은 따로 안 눌러도 다 같이 봐요')}</small>` : ''); }
