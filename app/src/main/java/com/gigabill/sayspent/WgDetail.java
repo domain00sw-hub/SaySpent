@@ -43,6 +43,7 @@ public class WgDetail extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         dp = getResources().getDisplayMetrics().density;
+        if (getIntent().getBooleanExtra("add", false)) { eOpen = true; eId = null; }   // 위젯 '＋ 일정 추가'로 열면 넣는 칸부터
         render();
     }
 

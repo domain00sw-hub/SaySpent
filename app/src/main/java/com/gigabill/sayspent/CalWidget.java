@@ -89,6 +89,12 @@ public class CalWidget extends AppWidgetProvider {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         return PendingIntent.getActivity(c, rq, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
+    private static PendingIntent addPlan(Context c, String day, int rq) {   // 세부 창을 일정 넣는 칸이 열린 채로
+        Intent i = new Intent(c, WgDetail.class).putExtra("day", day).putExtra("add", true);
+        i.setData(Uri.parse("moneybook://detail/add/" + day));
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        return PendingIntent.getActivity(c, rq, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
     static String ymd(Calendar k) { return String.format(Locale.US, "%04d-%02d-%02d", k.get(Calendar.YEAR), k.get(Calendar.MONTH) + 1, k.get(Calendar.DAY_OF_MONTH)); }
     private static JSONObject obj(JSONObject o, String k) { JSONObject x = o.optJSONObject(k); return x == null ? new JSONObject() : x; }
 
@@ -171,7 +177,21 @@ public class CalWidget extends AppWidgetProvider {
                 v.addView(R.id.wItems, r);
             }
         }
-        if (n == 0 || n > show) {
+        if (n == 0 && !small) {   // 빈 날 (2026-12-17): 일정 추가 · 이날 지출 말하기 안내
+            RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.wg_empty);
+            r.setTextViewText(R.id.eT, en ? "No spending or plans this day" : ja ? "この日は記録も予定もありません" : "이날은 기록도 일정도 없어요");
+            r.setTextViewText(R.id.eAdd, en ? "＋ Add plan" : ja ? "＋ 予定を追加" : "＋ 일정 추가");
+            r.setTextViewText(R.id.eMic, en ? "🎙 Log spending" : ja ? "🎙 この日の支出を話す" : "🎙 이날 지출 말하기");
+            r.setOnClickPendingIntent(R.id.eAdd, addPlan(c, selD, 9001));
+            r.setOnClickPendingIntent(R.id.eMic, open(c, selD, true, 9002));
+            v.addView(R.id.wItems, r);
+        } else if (n == 0) {   // 작은 위젯은 자리가 좁아 일정 추가 한 줄만
+            RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.wg_item);
+            r.setTextViewText(R.id.iN, en ? "＋ Add plan" : ja ? "＋ 予定を追加" : "＋ 일정 추가");
+            r.setTextColor(R.id.iN, Color.parseColor("#2457C5")); r.setTextViewText(R.id.iA, "");
+            r.setOnClickPendingIntent(R.id.iRow, addPlan(c, selD, 9001));
+            v.addView(R.id.wItems, r);
+        } else if (n > show) {
             RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.wg_item);
             r.setTextViewText(R.id.iN, n == 0 ? (en ? "Nothing recorded yet" : ja ? "まだ記録がありません" : "아직 기록이 없어요") : (en ? "+" + (n - show) + " more" : ja ? "ほか" + (n - show) + "件" : "+" + (n - show) + "건 더"));
             r.setTextColor(R.id.iN, C_MUT); r.setTextViewText(R.id.iA, "");
