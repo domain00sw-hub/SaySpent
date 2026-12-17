@@ -127,12 +127,16 @@ public class CalWidget extends AppWidgetProvider {
         Calendar sk = Calendar.getInstance(); sk.set(sy, sm - 1, sd);
         int sw = sk.get(Calendar.DAY_OF_WEEK) - 1;
         String hol = H.optString(selD, "");
-        String[] WD = en ? new String[]{"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"} : ja ? new String[]{"日", "月", "火", "水", "木", "金", "土"} : new String[]{"일", "월", "화", "수", "목", "금", "토"};
+        String[] WD = en ? new String[]{"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"} : ja ? new String[]{"日", "月", "火", "水", "木", "金", "土"} : new String[]{"일", "월", "화", "수", "목", "금", "토"};
         boolean red = sw == 0 || !hol.isEmpty(), blue = !red && sw == 6;
         v.setTextViewText(R.id.wApp, small ? "" : en ? "Voice Moneybook" : ja ? "音声家計簿" : "음성 머니북");   // 작은 위젯은 앱 이름 없이
         v.setTextViewText(R.id.wDate, en ? sm + "/" + sd : sm + "." + sd);
         v.setTextColor(R.id.wDate, red ? C_RED : blue ? C_BLUE : C_TXT);
         v.setTextViewText(R.id.wWd, WD[sw]);
+        if (en) {   // 영어 요일 세 글자(FRI)가 두 줄로 깨지지 않게 (2026-12-17)
+            v.setTextViewTextSize(R.id.wWd, android.util.TypedValue.COMPLEX_UNIT_SP, 11f);
+            if (small) v.setTextViewTextSize(R.id.wDate, android.util.TypedValue.COMPLEX_UNIT_SP, 31f);
+        }
         v.setInt(R.id.wWd, "setBackgroundResource", red ? R.drawable.wg_bd_r : blue ? R.drawable.wg_bd_b : R.drawable.wg_bd_k);
         if (!hol.isEmpty()) { v.setTextViewText(R.id.wHol, hol); v.setViewVisibility(R.id.wHol, View.VISIBLE); } else v.setViewVisibility(R.id.wHol, View.GONE);
         JSONObject dt = obj(o, "dt");
